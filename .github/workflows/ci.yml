@@ -2,9 +2,7 @@ name: Java CI with Maven
 
 on:
   push:
-    branches: [ "main", "refactor", "initial-project-setup" ]
   pull_request:
-    branches: [ "main" ]
 
 jobs:
   build:

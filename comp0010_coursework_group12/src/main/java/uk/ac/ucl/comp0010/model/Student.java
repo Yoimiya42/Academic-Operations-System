@@ -1,12 +1,17 @@
 package uk.ac.ucl.comp0010.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Represents a student in the system.
@@ -39,6 +44,15 @@ public class Student {
   @Column(name = "email", nullable = false)
   private String email;
 
+  @OneToMany(
+      mappedBy = "student",
+      cascade = CascadeType.ALL,
+      orphanRemoval = true,
+      fetch = FetchType.LAZY
+  )
+  // set is to prevent duplicates, all grades are different
+  private Set<Grade> grades;
+
   /**
    * Default constructor for JPA.
    */
@@ -55,6 +69,8 @@ public class Student {
    * @param email     the student's email address.
    */
   public Student(String firstName, String lastName, String userName, String email) {
+    this.grades = new HashSet<>();
+
     this.firstName = firstName;
     this.lastName = lastName;
     this.userName = userName;
@@ -102,6 +118,10 @@ public class Student {
     this.email = email;
   }
 
+  public Set<Grade> getGrades() {
+    return grades;
+  }
+
   /**
    * Compares this student to another object for equality.
    * Two students are equal if their usernames are equal.
@@ -133,5 +153,60 @@ public class Student {
         + ", username='"
         + userName + '\''
         + '}';
+  }
+
+  /**
+   * Adds a new grade for this student.
+   * This method manages the bidirectional relationship.
+   *
+   * @param score  the numerical score.
+   * @param module the module for which the grade is given.
+   */
+  public void addGrade(Integer score, Module module) {
+    Grade grade = new Grade(score, module);
+    grade.setStudent(this);
+    this.grades.add(grade);
+  }
+
+  public void removeGrade(Grade grade) {
+    grades.remove(grade);
+    grade.setStudent(null);
+  }
+
+  /**
+   * Retrieves a specific grade for this student based on the module.
+   * Compares by module ID if available, otherwise falls back to module code.
+   *
+   * @param module the module to find the grade for.
+   * @return the Grade object if found, or null otherwise.
+   */
+
+  public Grade getGrade(Module module) {
+    if (module == null) {
+      return null;
+    }
+
+    Long moduleId = module.getId();
+    String moduleCode = module.getCode();
+
+    for (Grade grade : grades) {
+      Module m = grade.getModule();
+      if (m == null) {
+        continue;
+      }
+
+      // if both have id, compare id
+      if (moduleId != null && m.getId() != null) {
+        if (moduleId.equals(m.getId())) {
+          return grade;
+        }
+      } else {
+        // else compare code
+        if (moduleCode != null && moduleCode.equals(m.getCode())) {
+          return grade;
+        }
+      }
+    }
+    return null;
   }
 }

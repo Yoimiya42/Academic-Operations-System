@@ -1,0 +1,84 @@
+package uk.ac.ucl.comp0010.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+
+/**
+ * Representing a student's grade for a specific module.
+ * Mapped to the "grade" table.
+ *
+ * @author Tianyi
+ */
+
+@Entity
+@Table(name = "grade")
+public class Grade {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY) // main key, generated in repo
+  private long id;
+
+  @Column(name = "score", nullable = false)
+  private Integer score;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "student_id", nullable = false) // create a col to store student.id
+  private Student student;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "module_id", nullable = false) // create a col to store module.id
+  private Module module;
+
+  /**
+   * Default constructor for JPA.
+   */
+  public Grade() {
+
+  }
+
+  /**
+   * Constructs a new grade.
+   * Note: the student is set separately, often by the owning Student entity.
+   *
+   * @param score the numerical score received.
+   * @param module the module for which the grade was awarded.
+   */
+  public Grade(Integer score, Module module) {
+    this.score = score;
+    this.module = module;
+  }
+
+  // Getters and Setters
+  public Long getId() {
+    return id;
+  }
+
+  public Integer getScore() {
+    return score;
+  }
+
+  public void setScore(Integer score) {
+    this.score = score;
+  }
+
+  public Student getStudent() {
+    return student;
+  }
+
+  // package-private: only classes in package Model can use
+  void setStudent(Student student) {
+    this.student = student;
+  }
+
+  public Module getModule() {
+    return module;
+  }
+
+}

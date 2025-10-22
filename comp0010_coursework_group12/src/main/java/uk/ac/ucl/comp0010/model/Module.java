@@ -2,9 +2,11 @@ package uk.ac.ucl.comp0010.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.HashSet;
 import java.util.Objects;
@@ -33,6 +35,8 @@ public class Module {
   @Column(name = "mnc", nullable = false)
   private Boolean mnc; // mandatory non-condonable
 
+  @OneToMany(mappedBy = "module", fetch = FetchType.LAZY)
+  private Set<Grade> grades;
 
   /**
    * Default constructor for JPA.
@@ -49,6 +53,8 @@ public class Module {
    * @param mnc  flag indicating if the module is mandatory non-condonable.
    */
   public Module(String name, String code, Boolean mnc) {
+    this.grades = new HashSet<>();
+
     this.name = name;
     this.code = code;
     this.mnc = mnc;
@@ -82,6 +88,10 @@ public class Module {
 
   public void setMnc(Boolean mnc) {
     this.mnc = mnc;
+  }
+
+  public Set<Grade> getGrades() {
+    return grades;
   }
 
   /**

@@ -1,0 +1,126 @@
+package uk.ac.ucl.comp0010.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Representing a module in the system.
+ * Mapped to the "module" table.
+ *
+ * @author Tianyi
+ */
+
+@Entity
+@Table(name = "module")
+public class Module {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Column(name = "name", nullable = false)
+  private String name;
+
+  @Column(name = "code", unique = true, nullable = false)
+  private String code;
+
+  @Column(name = "mnc", nullable = false)
+  private Boolean mnc; // mandatory non-condonable
+
+
+  /**
+   * Default constructor for JPA.
+   */
+  public Module() {
+
+  }
+
+  /**
+   * Constructs a new module with specific details.
+   *
+   * @param name name of module.
+   * @param code code of module.
+   * @param mnc  flag indicating if the module is mandatory non-condonable.
+   */
+  public Module(String name, String code, Boolean mnc) {
+    this.name = name;
+    this.code = code;
+    this.mnc = mnc;
+  }
+
+  // Getters and Setters
+
+  public Long getId() {
+    return id;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String name) {
+    this.name = name;
+  }
+
+  public String getCode() {
+    return code;
+  }
+
+  public void setCode(String code) {
+    this.code = code;
+  }
+
+  public Boolean getMnc() {
+    return mnc;
+  }
+
+  public void setMnc(Boolean mnc) {
+    this.mnc = mnc;
+  }
+
+  /**
+   * Compares this module to another object for equality.
+   * Two modules are considered equal if their codes are equal.
+   *
+   * @param o the object to compare with.
+   * @return true if the objects are equal, false otherwise.
+   */
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    Module module = (Module) o;
+    return Objects.equals(code, module.code);
+  }
+
+  /*
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) return true;
+    if (o == null) return false;
+    if (Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
+    Module module = (Module) o;
+    return Objects.equals(code, module.code);
+  }
+
+   */
+  @Override
+  public int hashCode() {
+    return Objects.hash(code);
+  }
+
+  @Override
+  public String toString() {
+    return "Module{" + "code='" + code + '\'' + ", name='" + name + '\'' + '}';
+  }
+}

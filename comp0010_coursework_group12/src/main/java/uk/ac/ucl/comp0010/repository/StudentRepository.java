@@ -21,5 +21,14 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
   @Query("SELECT s FROM Student s LEFT JOIN FETCH s.grades WHERE s.id = :id")
   Optional<Student> findByIdWithGrades(@Param("id") Long id);
 
+  /**
+   * Finds a student by their ID, eagerly fetching the registration collection.
+   *
+   * @param id the ID of the student to find.
+   * @return an {@link Optional} describing the found student, or an empty {@link Optional}.
+   */
+  @Query("SELECT s FROM Student s LEFT JOIN FETCH s.registrations WHERE s.id = :id")
+  Optional<Student> findByIdWithRegistrations(@Param("id") Long id);
+
   //Optional<Student> findByUserName(String userName);
 }

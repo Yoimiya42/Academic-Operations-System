@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
+import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -193,6 +194,104 @@ public class StudentRepositoryTest {
 
 
     assertThat(updatedGrade.getScore()).isEqualTo(95);
+  }
+
+  @Test
+  void testRegisterModuleHelperMethodWorks() {
+    // use helper method to register module
+    testStudent.registerModule(testModule1, LocalDate.now(), "REGISTERED");
+    studentRepo.saveAndFlush(testStudent);
+
+
+    entityManager.clear();
+
+    // use self-defined method to avoid lazy loading issues
+    //Student found = studentRepo.findByIdWithRegistrations(testStudent.getId()).get();
+    Optional<Student> optionalStudent = studentRepo.findByIdWithRegistrations(testStudent.getId());
+    assertThat(optionalStudent).isPresent();
+    Student found = optionalStudent.get();
+
+    assertThat(found.getRegistrations()).hasSize(1);
+    Registration reg = found.getRegistrations().iterator().next();
+
+
+    assertThat(reg.getModule().getCode()).isEqualTo("COMP0010");
+    assertThat(reg.getStudent()).isEqualTo(found);
+  }
+
+  @Test
+  void testDeletingStudentCascadesDeletesRegistrations() {
+    testStudent.registerModule(testModule1, LocalDate.now(), "REGISTERED");
+    studentRepo.saveAndFlush(testStudent);
+
+    //Student found = studentRepo.findByIdWithRegistrations(testStudent.getId()).get();
+    Optional<Student> optionalStudent = studentRepo.findByIdWithRegistrations(testStudent.getId());
+    assertThat(optionalStudent).isPresent();
+    Student found = optionalStudent.get();
+    long regId = found.getRegistrations().iterator().next().getId();
+
+    // Delete student
+    studentRepo.delete(found);
+    studentRepo.flush();
+    entityManager.clear();
+
+    // assert registration has been deleted
+    assertThat(entityManager.find(Registration.class, regId)).isNull();
+    assertThat(entityManager.find(Student.class, testStudent.getId())).isNull();
+  }
+
+  @Test
+  void testOrphanRemovalOnRegistration() {
+    // add a grade and save
+    testStudent.registerModule(testModule2, LocalDate.now(), "REGISTERED");
+    studentRepo.saveAndFlush(testStudent);
+
+    //Student student = studentRepo.findByIdWithRegistrations(testStudent.getId()).get();
+    Optional<Student> optionalStudent = studentRepo.findByIdWithGrades(testStudent.getId());
+    assertThat(optionalStudent).isPresent();
+    Student student = optionalStudent.get();
+
+    assertThat(student.getRegistrations()).hasSize(1);
+    Registration reg = student.getRegistrations().iterator().next();
+    long regId = reg.getId();
+
+    // remove by helper method
+    student.removeRegistration(reg);
+
+    studentRepo.saveAndFlush(student);
+    entityManager.clear();;
+
+    //assertThat(studentRepo.findByIdWithRegistrations(testStudent.getId()).get().getRegistrations()).isEmpty();
+    Optional<Student> anotherOptionalStudent = studentRepo.findByIdWithRegistrations(testStudent.getId());
+    assertThat(anotherOptionalStudent).isPresent();
+    Set<Registration> studentRegistrations = anotherOptionalStudent.get().getRegistrations();
+    assertThat(studentRegistrations.isEmpty());
+
+    assertThat(entityManager.find(Registration.class, regId)).isNull();
+  }
+
+  @Test
+  void testUpdateRegistrationStatus() {
+
+    LocalDate initialDate = LocalDate.now().minusDays(10);
+    testStudent.registerModule(testModule1, initialDate, "REGISTERED");
+    studentRepo.saveAndFlush(testStudent);
+    entityManager.clear();
+
+    Student foundStudent = studentRepo.findByIdWithRegistrations(testStudent.getId()).get();
+    Registration regToUpdate = foundStudent.getRegistrations().iterator().next();
+
+    regToUpdate.setStatus("COMPLETED");
+
+    studentRepo.saveAndFlush(foundStudent);
+    entityManager.clear();
+
+    Student updatedStudent = studentRepo.findByIdWithRegistrations(testStudent.getId()).get();
+    Registration updatedReg = updatedStudent.getRegistrations().iterator().next();
+
+    assertThat(updatedReg.getStatus()).isEqualTo("COMPLETED");
+
+    assertThat(updatedReg.getRegistrationDate()).isEqualTo(initialDate);
   }
 
 }

@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 
 /**
@@ -19,7 +20,9 @@ import jakarta.persistence.Table;
  */
 
 @Entity
-@Table(name = "grade")
+@Table(name = "grade", uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"student_id", "module_id"})
+})
 public class Grade {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY) // main key, generated in repo

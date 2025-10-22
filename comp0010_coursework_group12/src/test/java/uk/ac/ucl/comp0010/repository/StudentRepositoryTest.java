@@ -8,11 +8,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.dao.DataIntegrityViolationException;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DataJpaTest
 public class StudentRepositoryTest {
@@ -292,6 +294,46 @@ public class StudentRepositoryTest {
     assertThat(updatedReg.getStatus()).isEqualTo("COMPLETED");
 
     assertThat(updatedReg.getRegistrationDate()).isEqualTo(initialDate);
+  }
+
+  @Test
+  void testStudentCannotAddDuplicateGradesForSameModule() {
+    // add a grade and save
+    testStudent.addGrade(90, testModule1);
+    studentRepo.saveAndFlush(testStudent);
+    entityManager.clear();
+
+    // try to add another grade for same module
+    //Student found = studentRepo.findByIdWithGrades(testStudent.getId()).get();
+    Optional<Student> optionalStudent = studentRepo.findByIdWithGrades(testStudent.getId());
+    assertThat(optionalStudent).isPresent();
+    Student found = optionalStudent.get();
+    found.addGrade(80, testModule1);
+
+    assertThrows(DataIntegrityViolationException.class, () -> {
+      studentRepo.saveAndFlush(found);
+    });
+  }
+
+  @Test
+  void testStudentCannotRegisterSameModuleTwice() {
+    // first registration
+    testStudent.registerModule(testModule1, LocalDate.now(), "REGISTERED"); //
+    studentRepo.saveAndFlush(testStudent); //
+
+    // second registration
+    entityManager.clear();
+
+    //Student found = studentRepo.findByIdWithRegistrations(testStudent.getId()).get();
+    Optional<Student> optionalStudent = studentRepo.findByIdWithRegistrations(testStudent.getId());
+    assertThat(optionalStudent).isPresent();
+    Student found = optionalStudent.get();
+
+    found.registerModule(testModule1, LocalDate.now(), "DUPLICATE"); //
+
+    assertThrows(DataIntegrityViolationException.class, () -> {
+      studentRepo.saveAndFlush(found);
+    });
   }
 
 }

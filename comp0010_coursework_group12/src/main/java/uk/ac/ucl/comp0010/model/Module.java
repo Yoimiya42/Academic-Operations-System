@@ -38,6 +38,9 @@ public class Module {
   @OneToMany(mappedBy = "module", fetch = FetchType.LAZY)
   private Set<Grade> grades;
 
+  @OneToMany(mappedBy = "module", fetch = FetchType.LAZY)
+  private Set<Registration> registrations;
+
   /**
    * Default constructor for JPA.
    */
@@ -54,6 +57,7 @@ public class Module {
    */
   public Module(String name, String code, Boolean mnc) {
     this.grades = new HashSet<>();
+    this.registrations = new HashSet<>();
 
     this.name = name;
     this.code = code;
@@ -92,6 +96,10 @@ public class Module {
 
   public Set<Grade> getGrades() {
     return grades;
+  }
+
+  public Set<Registration> getRegistrations() {
+    return registrations;
   }
 
   /**

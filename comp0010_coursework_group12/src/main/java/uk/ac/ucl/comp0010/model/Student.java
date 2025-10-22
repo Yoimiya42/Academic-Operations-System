@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -53,6 +54,14 @@ public class Student {
   // set is to prevent duplicates, all grades are different
   private Set<Grade> grades;
 
+  @OneToMany(
+      mappedBy = "student",
+      cascade = CascadeType.ALL,
+      orphanRemoval = true,
+      fetch = FetchType.LAZY
+  )
+  private Set<Registration> registrations;
+
   /**
    * Default constructor for JPA.
    */
@@ -70,6 +79,7 @@ public class Student {
    */
   public Student(String firstName, String lastName, String userName, String email) {
     this.grades = new HashSet<>();
+    this.registrations = new HashSet<>();
 
     this.firstName = firstName;
     this.lastName = lastName;
@@ -122,6 +132,10 @@ public class Student {
     return grades;
   }
 
+  public Set<Registration> getRegistrations() {
+    return registrations;
+  }
+
   /**
    * Compares this student to another object for equality.
    * Two students are equal if their usernames are equal.
@@ -171,6 +185,25 @@ public class Student {
   public void removeGrade(Grade grade) {
     grades.remove(grade);
     grade.setStudent(null);
+  }
+
+  /**
+   * Registers this student for a module.
+   * This method manages the bidirectional relationship.
+   *
+   * @param module           the module to register for.
+   * @param registrationDate the date of registration.
+   * @param status           the initial status of the registration.
+   */
+  public void registerModule(Module module, LocalDate registrationDate, String status) {
+    Registration registration = new Registration(module, registrationDate, status);
+    registration.setStudent(this);
+    this.registrations.add(registration);
+  }
+
+  public void removeRegistration(Registration registration) {
+    registrations.remove(registration);
+    registration.setStudent(null);
   }
 
   /**

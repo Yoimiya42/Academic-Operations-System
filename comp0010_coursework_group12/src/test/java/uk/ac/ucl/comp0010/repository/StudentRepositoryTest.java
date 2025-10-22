@@ -1,11 +1,14 @@
 package uk.ac.ucl.comp0010.repository;
 
+import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Student;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,7 +37,9 @@ public class StudentRepositoryTest {
     testModule2 = new Module("Algebra3", "MATH0014", true);
 
     // save in h2 repo to get id
-
+    studentRepo.saveAndFlush(testStudent);
+    moduleRepo.saveAndFlush(testModule1);
+    moduleRepo.saveAndFlush(testModule2);
   }
 
   @Test
@@ -83,4 +88,111 @@ public class StudentRepositoryTest {
     assertThat(found.getCode()).isEqualTo("COMP0009");
     assertThat(found.getMnc()).isEqualTo(false);
   }
+
+  @Test
+  void testGradeModuleHelperMethodWorks() {
+
+    // use helper method to add grade
+    testStudent.addGrade(90, testModule2);
+    studentRepo.saveAndFlush(testStudent);
+
+    entityManager.clear();
+
+    // use self-defined method to avoid lazy loading issues
+    //Student found = studentRepo.findByIdWithGrades(testStudent.getId()).get();
+    Optional<Student> optionalStudent = studentRepo.findByIdWithGrades(testStudent.getId());
+    assertThat(optionalStudent).isPresent();
+    Student found = optionalStudent.get();
+    assertThat(found.getGrades()).hasSize(1);
+    Grade grade = found.getGrades().iterator().next();
+
+    // Should return grade when module matches
+    assertThat(grade.getModule().getCode()).isEqualTo("MATH0014");
+    assertThat(grade.getStudent()).isEqualTo(found);
+
+    //  test helper
+    assertThat(found.getGrade(testModule2)).isEqualTo(grade);
+
+    assertThat(found.getGrade(testModule1)).isNull();
+
+
+  }
+
+  @Test
+  void testDeletingStudentCascadesDeletesGrades() {
+    testStudent.addGrade(90, testModule1);
+    studentRepo.saveAndFlush(testStudent);
+
+    //Student found = studentRepo.findByIdWithGrades(testStudent.getId()).get();
+    Optional<Student> optionalStudent = studentRepo.findByIdWithGrades(testStudent.getId());
+    assertThat(optionalStudent).isPresent();
+    Student found = optionalStudent.get();
+    long gradeId = found.getGrades().iterator().next().getId();
+
+    // Delete student
+    studentRepo.delete(found);
+    studentRepo.flush();
+    entityManager.clear();
+
+    // Assert grade has been deleted
+    assertThat(entityManager.find(Grade.class, gradeId)).isNull();
+  }
+
+  @Test
+  void testOrphanRemovalOnGrade() {
+    // add a grade and save
+    testStudent.addGrade(90, testModule1);
+    studentRepo.saveAndFlush(testStudent);
+
+    //Student student = studentRepo.findByIdWithGrades(testStudent.getId()).get();
+    Optional<Student> optionalStudent = studentRepo.findByIdWithGrades(testStudent.getId());
+    assertThat(optionalStudent).isPresent();
+    Student student = optionalStudent.get();
+
+    assertThat(student.getGrades()).hasSize(1);
+    Grade grade = student.getGrades().iterator().next();
+    long gradeId = grade.getId();
+
+    // remove by helper method
+    student.removeGrade(grade);
+
+    studentRepo.saveAndFlush(student);
+    entityManager.clear();
+
+    //assertThat(studentRepo.findByIdWithGrades(testStudent.getId()).get().getGrades()).isEmpty();
+    Optional<Student> anotherOptionalStudent = studentRepo.findByIdWithGrades(testStudent.getId());
+    assertThat(anotherOptionalStudent).isPresent();
+    Set<Grade> studentGrades = anotherOptionalStudent.get().getGrades();
+    assertThat(studentGrades.isEmpty());
+    assertThat(entityManager.find(Grade.class, gradeId)).isNull();
+  }
+
+  @Test
+  void testUpdateGradeScoreIsPersisted() {
+    testStudent.addGrade(90, testModule1);
+    studentRepo.saveAndFlush(testStudent);
+    entityManager.clear();
+
+    Optional<Student> optionalStudent = studentRepo.findByIdWithGrades(testStudent.getId());
+    assertThat(optionalStudent).isPresent();
+    Student found = optionalStudent.get();
+
+    // Use helper method to find grade
+    Grade gradeToUpdate = found.getGrade(testModule1);
+    assertThat(gradeToUpdate).isNotNull();
+
+    gradeToUpdate.setScore(95);
+
+    studentRepo.saveAndFlush(found);
+    entityManager.clear();
+
+    Optional<Student> anotherOptionalStudent = studentRepo.findByIdWithGrades(testStudent.getId());
+    assertThat(anotherOptionalStudent).isPresent();
+    Student updated = optionalStudent.get();
+    Grade updatedGrade = updated.getGrade(testModule1);
+
+
+    assertThat(updatedGrade.getScore()).isEqualTo(95);
+  }
+
 }

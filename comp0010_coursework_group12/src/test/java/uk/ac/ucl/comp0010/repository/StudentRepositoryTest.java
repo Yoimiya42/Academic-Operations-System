@@ -336,4 +336,21 @@ public class StudentRepositoryTest {
     });
   }
 
+  @Test
+  void testModuleCanRetrieveItsRegistrationsAndGrades() {
+    testStudent.registerModule(testModule1, LocalDate.now(), "REGISTERED");
+    testStudent.addGrade(90, testModule1);
+    studentRepo.saveAndFlush(testStudent);
+    entityManager.clear();
+
+    Optional<Module> optionalModule = moduleRepo.findById(testModule1.getId());
+    assertThat(optionalModule).isPresent();
+    Module found = optionalModule.get();
+
+    assertThat(found.getRegistrations()).hasSize(1);
+    assertThat(found.getGrades()).hasSize(1);
+    assertThat(found.getRegistrations().iterator().next().getStatus()).isEqualTo("REGISTERED");
+    assertThat(found.getGrades().iterator().next().getScore()).isEqualTo(90);
+  }
+
 }

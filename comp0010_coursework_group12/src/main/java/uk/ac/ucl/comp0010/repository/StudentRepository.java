@@ -35,7 +35,8 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
    * Spring Data JPA automatically generates the query based on the method name.
    *
    * @param userName the username to search for
-   * @return an {@link Optional} containing the {@link Student} if found, or an empty {@link Optional} otherwise
+   * @return an {@link Optional} containing the {@link Student} if found,
+   *         or an empty {@link Optional} otherwise
    */
   Optional<Student> findByUserName(String userName);
 }

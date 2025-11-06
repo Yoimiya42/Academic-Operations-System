@@ -7,19 +7,19 @@ class StudentModelTest {
 
   @Test
   void testToStringCoversAllLines() {
-    Student s1 = new Student("Harry", "Potter", "hpotter", "hp@hogwarts.com");
+    Student s1 = new Student("James", "Wang", "JamesW", "jw@outlook.com");
 
     assertThat(s1.toString())
         .contains("Student{")
-        .contains("username='hpotter'");
+        .contains("username='JamesW'");
   }
 
   @Test
   void testEqualsAndHashCodeLogicCoversAllBranches() {
-    Student s1 = new Student("Harry", "Potter", "hpotter", "hp@hogwarts.com");
-    Student s2_same = new Student("Mr H", "Potter", "hpotter", "hp@gmail.com"); // 名字不同，但userName相同
+    Student s1 = new Student("James", "Wang", "JamesW", "jw@outlook.com");
+    Student s2_same = new Student("Mr J", "Wang", "JamesW", "jw@outlook.com");
 
-    Student s3_diff = new Student("Ron", "Weasley", "rweasley", "rw@hogwarts.com");
+    Student s3_diff = new Student("Peter", "Zhang", "PeterZ", "pz@outlook.com");
 
     assertThat(s1).isEqualTo(s1);
 

@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.util.Objects;
 
 
 /**
@@ -83,5 +84,40 @@ public class Grade {
   public Module getModule() {
     return module;
   }
+
+  /**
+   * Compare this grade to another object for equality.
+   * Two grades are equal if they are for the same student and same module.
+   *
+   * @param o the object to compare with
+   * @return true if object is equal
+   */
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+
+    Grade grade = (Grade) o;
+
+    return Objects.equals(student, grade.student)
+        && Objects.equals(module, grade.module);
+  }
+
+  /**
+   * Generates a hash code for this grade.
+   * Based on same fileds are equals(): student and module.
+   *
+   * @return hashcode
+   */
+  @Override
+  public int hashCode() {
+    return Objects.hash(student, module);
+  }
+
 
 }

@@ -14,10 +14,10 @@ class RegistrationModelTest {
 
   @BeforeEach
   void setUp() {
-    s1 = new Student("Harry", "Potter", "hpotter", "hp@hogwarts.com");
-    s2_diff = new Student("Ron", "Weasley", "rweasley", "rw@hogwarts.com");
+    s1 = new Student("James", "Wang", "JamesW", "jw@outlook.com");
+    s2_diff = new Student("Peter", "Zhang", "PeterZ", "pz@outlook.com");
 
-    m1 = new Module("Potions", "POT101", false);
+    m1 = new Module("SWE", "COMP0010", false);
 
     reg1 = new Registration(m1, LocalDate.now(), "A");
     reg1.setStudent(s1);
@@ -29,7 +29,7 @@ class RegistrationModelTest {
     reg2_equal.setStudent(s1);
 
     Registration reg3_diff_student = new Registration(m1, LocalDate.now(), "A");
-    reg3_diff_student.setStudent(s2_diff); // <-- 使用 s2_diff
+    reg3_diff_student.setStudent(s2_diff);
 
     assertThat(reg1).isEqualTo(reg1);            
     assertThat(reg1).isNotEqualTo(null);  

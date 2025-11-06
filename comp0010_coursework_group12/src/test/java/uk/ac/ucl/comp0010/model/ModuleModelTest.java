@@ -8,9 +8,9 @@ class ModuleModelTest {
   @Test
   void testEqualsAndHashCodeLogicCoversAllBranches() {
     Module m1 = new Module("Software Engineering", "COMP0010", false);
-    Module m2_same = new Module("SWE", "COMP0010", true); // 名字不同，但code相同
+    Module m2_same = new Module("SWE", "COMP0010", true);
 
-    Module m3_diff = new Module("Algebra", "MATH0014", false);
+    Module m3_diff = new Module("Algebra3", "MATH0014", false);
 
     assertThat(m1).isEqualTo(m1);
 

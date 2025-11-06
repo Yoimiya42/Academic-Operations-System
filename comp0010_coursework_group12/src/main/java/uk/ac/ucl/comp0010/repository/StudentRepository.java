@@ -30,5 +30,12 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
   @Query("SELECT s FROM Student s LEFT JOIN FETCH s.registrations WHERE s.id = :id")
   Optional<Student> findByIdWithRegistrations(@Param("id") Long id);
 
-  //Optional<Student> findByUserName(String userName);
+  /**
+   * Finds a student by their username.
+   * Spring Data JPA automatically generates the query based on the method name.
+   *
+   * @param userName the username to search for
+   * @return an {@link Optional} containing the {@link Student} if found, or an empty {@link Optional} otherwise
+   */
+  Optional<Student> findByUserName(String userName);
 }

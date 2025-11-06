@@ -353,4 +353,59 @@ public class StudentRepositoryTest {
     assertThat(found.getGrades().iterator().next().getScore()).isEqualTo(90);
   }
 
+  @Test
+  void testFindByIdWithGrades_Success() {
+    // Add a grade so the collection isn't empty
+    testStudent.addGrade(90, testModule1);
+    studentRepo.saveAndFlush(testStudent);
+    entityManager.clear();
+
+    // Call the method directly
+    Optional<Student> found = studentRepo.findByIdWithGrades(testStudent.getId());
+
+    assertThat(found).isPresent();
+
+    // This assertion proves the "FETCH" part of the query worked,
+    // as the 'grades' collection is immediately accessible.
+    assertThat(found.get().getGrades()).hasSize(1);
+    assertThat(found.get().getGrades().iterator().next().getScore()).isEqualTo(90);
+  }
+
+  @Test
+  void testFindByIdWithRegistrations_Success() {
+    testStudent.registerModule(testModule1, LocalDate.now(), "REGISTERED");
+    studentRepo.saveAndFlush(testStudent);
+    entityManager.clear();
+
+    Optional<Student> found = studentRepo.findByIdWithRegistrations(testStudent.getId());
+
+    assertThat(found).isPresent();
+    // This assertion proves the "FETCH" part of the query worked
+    assertThat(found.get().getRegistrations()).hasSize(1);
+    assertThat(found.get().getRegistrations().iterator().next().getStatus()).isEqualTo("REGISTERED");
+  }
+
+  @Test
+  void testFindByUserName_Success() {
+    // Since in setup we already have one student
+    // we don't need to arrange a new one
+
+    Optional<Student> found = studentRepo.findByUserName("jWang");
+
+
+    assertThat(found).isPresent(); // assert Optional is not empty
+    assertThat(found.get().getFirstName()).isEqualTo("James");
+    assertThat(found.get().getId()).isEqualTo(testStudent.getId());
+  }
+
+  @Test
+  void testFindByUserName_NotFound() {
+    // find a non-exist username
+    Optional<Student> found = studentRepo.findByUserName("a-user-that-does-not-exist");
+
+    // should return empty
+    assertThat(found).isEmpty();
+  }
+
+
 }

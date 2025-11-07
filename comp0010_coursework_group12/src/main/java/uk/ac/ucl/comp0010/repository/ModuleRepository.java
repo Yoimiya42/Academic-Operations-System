@@ -8,6 +8,6 @@ import uk.ac.ucl.comp0010.model.Module;
  *
  * @author Tianyi
  */
-public interface ModuleRepository extends JpaRepository<Module, Long> {
+public interface ModuleRepository extends JpaRepository<Module, String> {
 
 }

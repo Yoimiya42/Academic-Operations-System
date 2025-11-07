@@ -36,8 +36,9 @@ public class Grade {
   @JoinColumn(name = "student_id", nullable = false) // create a col to store student.id
   private Student student;
 
+  // create a col to store module.id
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "module_id", nullable = false) // create a col to store module.id
+  @JoinColumn(name = "module_code", referencedColumnName = "code", nullable = false)
   private Module module;
 
   /**

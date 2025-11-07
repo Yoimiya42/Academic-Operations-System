@@ -23,14 +23,11 @@ import java.util.Set;
 @Table(name = "module")
 public class Module {
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+  @Column(name = "code", nullable = false)
+  private String code;
 
   @Column(name = "name", nullable = false)
   private String name;
-
-  @Column(name = "code", unique = true, nullable = false)
-  private String code;
 
   @Column(name = "mnc", nullable = false)
   private Boolean mnc; // mandatory non-condonable
@@ -65,11 +62,6 @@ public class Module {
   }
 
   // Getters and Setters
-
-  public Long getId() {
-    return id;
-  }
-
   public String getName() {
     return name;
   }

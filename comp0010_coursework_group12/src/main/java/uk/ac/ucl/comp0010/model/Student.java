@@ -24,7 +24,7 @@ import java.util.Set;
 @Table(name = "student")
 public class Student {
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  // @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
   /*
@@ -219,7 +219,6 @@ public class Student {
       return null;
     }
 
-    Long moduleId = module.getId();
     String moduleCode = module.getCode();
 
     for (Grade grade : grades) {
@@ -229,13 +228,8 @@ public class Student {
       }
 
       // if both have id, compare id
-      if (moduleId != null && m.getId() != null) {
-        if (moduleId.equals(m.getId())) {
-          return grade;
-        }
-      } else {
-        // else compare code
-        if (moduleCode != null && moduleCode.equals(m.getCode())) {
+      if (moduleCode != null && m.getCode() != null) {
+        if (moduleCode.equals(m.getCode())) {
           return grade;
         }
       }

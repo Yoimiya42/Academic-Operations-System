@@ -35,7 +35,7 @@ public class Registration {
 
   // Aggregation: one registration connect to one module
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "module_id", nullable = false)
+  @JoinColumn(name = "module_code", referencedColumnName = "code", nullable = false)
   private Module module;
 
   @Column(name = "registration_data", nullable = false)

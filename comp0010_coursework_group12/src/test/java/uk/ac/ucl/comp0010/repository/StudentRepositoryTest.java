@@ -1,5 +1,6 @@
 package uk.ac.ucl.comp0010.repository;
 
+import java.sql.Ref;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.Set;
@@ -9,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.util.ReflectionTestUtils;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
@@ -36,6 +38,9 @@ public class StudentRepositoryTest {
   void setUp() {
     // create test entity
     testStudent = new Student("James", "Wang", "jWang", "jw@outlook.com");
+    // manually set id
+    ReflectionTestUtils.setField(testStudent, "id", 1L);
+
     testModule1 = new Module("SWE", "COMP0010", false);
     testModule2 = new Module("Algebra3", "MATH0014", true);
 
@@ -47,11 +52,12 @@ public class StudentRepositoryTest {
 
   @Test
   void testStudentPropertiesArePersistedCorrectly() {
-    testStudent.setFirstName("Harry");
-    testStudent.setLastName("Potter");
-    testStudent.setUserName("hpotter");
-    testStudent.setEmail("new-email@hogwarts.com");
+    testStudent.setFirstName("Peter");
+    testStudent.setLastName("Zhang");
+    testStudent.setUserName("PeterZ");
+    testStudent.setEmail("pz@outlook.com");
 
+    ReflectionTestUtils.setField(testStudent, "id", 2L);
 
     studentRepo.saveAndFlush(testStudent);
     long studentId = testStudent.getId();
@@ -64,10 +70,10 @@ public class StudentRepositoryTest {
     //Student found = studentRepo.findById(studentId).get();
 
     // test all getters
-    assertThat(found.getFirstName()).isEqualTo("Harry");
-    assertThat(found.getLastName()).isEqualTo("Potter");
-    assertThat(found.getUserName()).isEqualTo("hpotter");
-    assertThat(found.getEmail()).isEqualTo("new-email@hogwarts.com");
+    assertThat(found.getFirstName()).isEqualTo("Peter");
+    assertThat(found.getLastName()).isEqualTo("Zhang");
+    assertThat(found.getUserName()).isEqualTo("PeterZ");
+    assertThat(found.getEmail()).isEqualTo("pz@outlook.com");
     assertThat(found.getStudentId()).isEqualTo(studentId);
   }
 
@@ -78,11 +84,11 @@ public class StudentRepositoryTest {
     testModule1.setMnc(false);
 
     moduleRepo.saveAndFlush(testModule1);
-    long moduleId = testModule1.getId();
+    String moduleCode = testModule1.getCode();
     entityManager.clear();
 
 
-    Optional<Module> optionalModule = moduleRepo.findById(moduleId);
+    Optional<Module> optionalModule = moduleRepo.findById(moduleCode);
     assertThat(optionalModule).isPresent();
     Module found = optionalModule.get();
 
@@ -343,7 +349,7 @@ public class StudentRepositoryTest {
     studentRepo.saveAndFlush(testStudent);
     entityManager.clear();
 
-    Optional<Module> optionalModule = moduleRepo.findById(testModule1.getId());
+    Optional<Module> optionalModule = moduleRepo.findById(testModule1.getCode());
     assertThat(optionalModule).isPresent();
     Module found = optionalModule.get();
 

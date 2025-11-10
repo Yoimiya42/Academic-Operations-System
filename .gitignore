@@ -1,0 +1,56 @@
+# Global/OS ignores
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE - Root level 
+/.idea/
+/.vscode/
+
+# ==================================
+# === Backend (comp0010_coursework_group12)
+# ==================================
+
+/comp0010_coursework_group12/HELP.md
+/comp0010_coursework_group12/target/
+/comp0010_coursework_group12/logs/
+/comp0010_coursework_group12/.mvn/wrapper/maven-wrapper.jar
+
+# Backend IDE files
+/comp0010_coursework_group12/.apt_generated
+/comp0010_coursework_group12/.classpath
+/comp0010_coursework_group12/.factorypath
+/comp0010_coursework_group12/.project
+/comp0010_coursework_group12/.settings
+/comp0010_coursework_group12/.springBeans
+/comp0010_coursework_group12/.sts4-cache
+/comp0010_coursework_group12/.idea/
+/comp0010_coursework_group12/*.iws
+/comp0010_coursework_group12/*.iml
+/comp0010_coursework_group12/*.ipr
+/comp0010_coursework_group12/.vscode/
+
+# Backend NetBeans
+/comp0010_coursework_group12/nbproject/private/
+/comp0010_coursework_group12/nbbuild/
+/comp0010_coursework_group12/dist/
+/comp0010_coursework_group12/nbdist/
+/comp0010_coursework_group12/.nb-gradle/
+/comp0010_coursework_group12/build/
+
+# ==================================
+# === Frontend (cw-frontend-javascript)
+# ==================================
+
+/cw-frontend-javascript/node_modules/
+/cw-frontend-javascript/dist/
+/cw-frontend-javascript/.vite/
+/cw-frontend-javascript/build/
+/cw-frontend-javascript/.idea/
+
+# Environment files
+/cw-frontend-javascript/.env
+/cw-frontend-javascript/.env.*
+!/cw-frontend-javascript/.env.example

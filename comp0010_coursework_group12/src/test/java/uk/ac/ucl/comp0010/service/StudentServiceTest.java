@@ -8,12 +8,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import ch.qos.logback.classic.boolex.StubEventEvaluator;
-import java.sql.Ref;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import javax.swing.text.html.Option;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,6 +19,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import uk.ac.ucl.comp0010.dto.StudentCreateDto;
+import uk.ac.ucl.comp0010.dto.StudentResponseDto;
 import uk.ac.ucl.comp0010.exception.StudentNotFoundException;
 import uk.ac.ucl.comp0010.exception.UsernameAlreadyExistsException;
 import uk.ac.ucl.comp0010.model.Student;
@@ -59,40 +58,53 @@ public class StudentServiceTest {
    */
   @Test
   void testAddStudent_Success() {
-    String firstName = "James";
-    String lastName = "Wang";
-    String userName = "JamesW";
-    String email = "jw@outlook.com";
+    // Arrange: create DTO as input
+    StudentCreateDto createDto = new StudentCreateDto(
+        1L, "James", "Wang", "JamesW", "jw@outlook.com"
+    );
 
-    Student savedStudent = new Student(firstName, lastName, userName, email);
+    Student savedStudent = new Student(
+        createDto.getId(),
+        createDto.getFirstName(),
+        createDto.getLastName(),
+        createDto.getUserName(),
+        createDto.getEmail()
+    );
 
-    when(studentRepository.findByUserName(userName)).thenReturn(Optional.empty());
+    when(studentRepository.findByUserName(createDto.getUserName())).thenReturn(Optional.empty());
+    when(studentRepository.existsById(createDto.getId())).thenReturn(false);
 
     when(studentRepository.save(any(Student.class))).thenReturn(savedStudent);
 
-    Student result = studentService.addStudent(firstName, lastName, userName, email);
+    StudentResponseDto resultDto = studentService.addStudent(createDto);
 
     verify(studentRepository, times(1)).save(any(Student.class));
+
+    assertThat(resultDto).isNotNull();
+    assertThat(resultDto.getUserName()).isEqualTo(createDto.getUserName());
+    assertThat(resultDto.getId()).isEqualTo(1L);
 
     ArgumentCaptor<Student> studentArgumentCaptor = ArgumentCaptor.forClass(Student.class);
     verify(studentRepository).save(studentArgumentCaptor.capture());
     Student studentPassedtoSave = studentArgumentCaptor.getValue();
 
-    assertThat(studentPassedtoSave.getFirstName()).isEqualTo(firstName);
-    assertThat(studentPassedtoSave.getUserName()).isEqualTo(userName);
-
-    assertThat(result).isEqualTo(savedStudent);
+    assertThat(studentPassedtoSave.getFirstName()).isEqualTo(createDto.getFirstName());
+    assertThat(studentPassedtoSave.getUserName()).isEqualTo(createDto.getUserName());
   }
 
   @Test
   void testStudent_ThrowsException_WhenUserNameExists() {
+    StudentCreateDto createDto = new StudentCreateDto(
+        2L, "New", "User", "JamesW", "nu@outlook.com"
+    );
+
     String existingUsername = testStudent.getUserName();
 
     when(studentRepository.findByUserName(existingUsername))
         .thenReturn(Optional.of(testStudent));
 
     assertThatThrownBy(() -> {
-      studentService.addStudent("New", "User", existingUsername, "nu@outlook.com");
+      studentService.addStudent(createDto);
     })
         .isInstanceOf(UsernameAlreadyExistsException.class)
         .hasMessageContaining("Username already exists:" + existingUsername);
@@ -105,11 +117,11 @@ public class StudentServiceTest {
   void testGetStudentById_Success() {
     when(studentRepository.findById(1L)).thenReturn(Optional.of(testStudent));
 
-    Student found = studentService.getStudentById(1L);
+    StudentResponseDto resultDto = studentService.getStudentById(1L);
 
-    assertThat(found).isNotNull();
-    assertThat(found.getUserName()).isEqualTo("JamesW");
-    verify(studentRepository).findById(1L);
+    assertThat(resultDto).isNotNull();
+    assertThat(resultDto.getUserName()).isEqualTo("JamesW");
+    assertThat(resultDto.getId()).isEqualTo(1L);
   }
 
   @Test
@@ -122,8 +134,6 @@ public class StudentServiceTest {
     })
         .isInstanceOf(StudentNotFoundException.class)
         .hasMessageContaining("Student Not Found with Id:" + id);
-
-    verify(studentRepository).findById(id);
   }
 
   @Test
@@ -133,10 +143,11 @@ public class StudentServiceTest {
     ReflectionTestUtils.setField(student2, "id", 2L);
     when(studentRepository.findAll()).thenReturn(List.of(testStudent, student2));
 
-    List<Student> results = studentService.getAllStudents();
+    List<StudentResponseDto> results = studentService.getAllStudents();
 
-    assertThat(results).hasSize(2).contains(testStudent, student2);
-    verify(studentRepository).findAll();
+    assertThat(results).hasSize(2);
+    assertThat(results.get(0).getUserName()).isEqualTo("JamesW");
+    assertThat(results.get(1).getUserName()).isEqualTo("PeterZ");
   }
 
   @Test
@@ -144,10 +155,9 @@ public class StudentServiceTest {
     // return an empty list when findAll()
     when(studentRepository.findAll()).thenReturn(Collections.emptyList());
 
-    List<Student> results = studentService.getAllStudents();
+    List<StudentResponseDto> results = studentService.getAllStudents();
 
     assertThat(results).isEmpty();
-    verify(studentRepository).findAll();
   }
 
 

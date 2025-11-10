@@ -4,8 +4,6 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -85,6 +83,21 @@ public class Student {
     this.lastName = lastName;
     this.userName = userName;
     this.email = email;
+  }
+
+  /**
+   * Another constructor to create a new Student with existing or manually assigned id.
+   * Used in Service layer when converting from a DTO.
+   *
+   * @param id        the student's id
+   * @param firstName the student's first name.
+   * @param lastName  the student's last name.
+   * @param userName  the student's unique username.
+   * @param email     the student's email address.
+   */
+  public Student(Long id, String firstName, String lastName, String userName, String email) {
+    this(firstName, lastName, userName, email);
+    this.id = id;
   }
 
   // Getter and Setter

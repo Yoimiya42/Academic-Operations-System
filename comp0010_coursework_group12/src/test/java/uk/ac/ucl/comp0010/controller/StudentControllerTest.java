@@ -1,100 +1,162 @@
 package uk.ac.ucl.comp0010.controller;
 
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.hamcrest.Matchers.is;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import uk.ac.ucl.comp0010.dto.StudentCreateDto;
-import uk.ac.ucl.comp0010.dto.StudentResponseDto;
-import uk.ac.ucl.comp0010.exception.StudentNotFoundException;
+import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.model.Student;
-import uk.ac.ucl.comp0010.service.StudentService;
+import uk.ac.ucl.comp0010.repository.StudentRepository;
 
-// tell WebMvcTest to exclude security config
-@WebMvcTest(controllers = StudentController.class, excludeAutoConfiguration = {
-    SecurityAutoConfiguration.class})
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
 public class StudentControllerTest {
   @Autowired
-  private MockMvc mockMvc; // mock send http request
+  private MockMvc mockMvc; // 注入 MockMvc 来模拟 HTTP 请求
 
   @Autowired
-  private ObjectMapper objectMapper; // Java DTO to Json and vice versa
+  private StudentRepository studentRepository; // 直接操作数据库进行设置和验证
 
-  @MockitoBean
-  private StudentService studentService;
+  @Autowired
+  private ObjectMapper objectMapper; // Spring Boot 自动配置的 JSON 转换器
 
-  private StudentCreateDto createDTO;
-  private StudentResponseDto responseDTO;
+  private Student testStudent;
 
   @BeforeEach
   void setUp() {
-    Student student = new Student(1L, "James", "Wang", "JamesW", "jw@outlook.com");
-    responseDTO = new StudentResponseDto(student);
+    // 在每个测试运行前，先清理并创建一个已知的学生
+    studentRepository.deleteAll();
+    testStudent = new Student(1L, "James", "Wang", "JamesW", "jw@outlook.com");
+    studentRepository.save(testStudent);
+  }
 
-    createDTO = new StudentCreateDto(1L, "James", "Wang", "JamesW", "jw@outlook.com");
+  @AfterEach
+  void tearDown() {
+    studentRepository.deleteAll();
   }
 
   @Test
-  void whenCreateStudent_withValidDTO_shouldReturn201CreatedAndDTO() throws Exception {
-    when(studentService.addStudent(any(StudentCreateDto.class)))
-        .thenReturn(responseDTO);
+  void testGetStudentById_SdrEndpoint() throws Exception {
+    mockMvc.perform(get("/students/" + testStudent.getId()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.userName", is("JamesW")))
+        .andExpect(jsonPath("$.firstName", is("James")));
+  }
 
-    mockMvc.perform(post("/api/students")
+  @Test
+  void testGetAllStudents_SdrEndpoint() throws Exception {
+    // HATEOAS 格式返回数据，在 _embedded.students 列表里
+    mockMvc.perform(get("/students"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$._embedded.students[0].userName", is("JamesW")));
+  }
+
+  @Test
+  void testCreateStudent_SdrEndpoint() throws Exception {
+    Student newStudent = new Student(2L, "Peter", "Zhang", "PeterZ", "pz@outlook.com");
+    String studentJson = objectMapper.writeValueAsString(newStudent);
+
+    mockMvc.perform(post("/students")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(createDTO)))
-        .andExpect(status().isCreated()) // HTTP code is 201
-        .andExpect(jsonPath("$.id", is(1))) // JSON id is 1
-        .andExpect(jsonPath("$.userName", is("JamesW"))); // JSON username is JamesW
+            .content(studentJson))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.userName", is("PeterZ")));
+  }
+
+
+  @Test
+  void testDeleteStudent_SdrEndpoint() throws Exception {
+    mockMvc.perform(delete("/students/" + testStudent.getId()))
+        .andExpect(status().isNoContent());
+
+    assertFalse(studentRepository.findById(testStudent.getId()).isPresent());
   }
 
   @Test
-  void whenGetStudentById_withExistingId_shouldReturn200OkAndDto() throws Exception {
-    when(studentService.getStudentById(1L)).thenReturn(responseDTO);
+  void testCreateStudent_FailsWhenUsernameAlreadyExists() throws Exception {
+    Student duplicateStudent = new Student(2L, "New", "Student", "JamesW", "ns@outlook.com");
+    String studentJson = objectMapper.writeValueAsString(duplicateStudent);
 
-    mockMvc.perform(get("/api/students/1"))
-        .andExpect(status().isOk()) // HTTP code is 200
-        .andExpect(jsonPath("$.id", is(1)))
-        .andExpect(jsonPath("$.userName", is("JamesW")));
+    mockMvc.perform(post("/students")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(studentJson))
+        // Expect to get 409 Conflict Code
+        .andExpect(status().isConflict());
   }
 
   @Test
-  void whenGetStudentById_withNonExistingId_shouldReturn404NotFound() throws Exception {
-    Long id = 99L;
-    when(studentService.getStudentById(id))
-        .thenThrow(new StudentNotFoundException("Student Not Found with Id:" + id));
+  void testCreateStudent_FailsWhenIdIsNull() throws Exception {
 
-    mockMvc.perform(get("/api/students/{id}", id))
-        .andExpect(status().isNotFound()); // HTTP code is 404
+    Map<String, String> badStudent = new HashMap<>();
+    badStudent.put("id", null); // ID is null
+    badStudent.put("firstName", "Null");
+    badStudent.put("lastName", "Id");
+    badStudent.put("userName", "nullid");
+    badStudent.put("email", "nullid@outlook.com");
+
+    String studentJson = objectMapper.writeValueAsString(badStudent);
+
+    mockMvc.perform(post("/students")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(studentJson))
+        // Expect 400 Bad Request
+        .andExpect(status().isBadRequest())
+        .andExpect(content().string(containsString("Student ID is required and cannot be null.")));
   }
 
   @Test
-  void whenGetAllStudents_shouldReturn200OkAndDtoList() throws Exception {
-    // Arrange
-    List<StudentResponseDto> dtoList = List.of(responseDTO);
-    when(studentService.getAllStudents()).thenReturn(dtoList);
+  void testCreateStudent_FailsWhenUsernameIsNull() throws Exception {
+    Map<String, Object> badStudent = new HashMap<>();
+    badStudent.put("id", 2L);
+    badStudent.put("firstName", "No");
+    badStudent.put("lastName", "User");
+    badStudent.put("username", null); // Username is null
+    badStudent.put("email", "nouser@test.com");
 
-    // Act & Assert
-    mockMvc.perform(get("/api/students"))
-        .andExpect(status().isOk()) // HTTP code is 200
-        .andExpect(jsonPath("$", hasSize(1))) // JSON is a list with size 1
-        .andExpect(jsonPath("$[0].userName", is("JamesW")));
+    String studentJson = objectMapper.writeValueAsString(badStudent);
+
+    mockMvc.perform(post("/students")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(studentJson))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().string(containsString("Username is required.")));
   }
 
+  @Test
+  void testCreateStudent_FailsWhenIdAlreadyExists() throws Exception {
+    Map<String, Object> badStudent = new HashMap<>();
+    badStudent.put("id", 1L);
+    badStudent.put("firstName", "Duplicate");
+    badStudent.put("lastName", "Id");
+    badStudent.put("userName", "dupeid");
+    badStudent.put("email", "dupeid@outlook.com");
 
+    String studentJson = objectMapper.writeValueAsString(badStudent);
+
+    mockMvc.perform(post("/students")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(studentJson))
+        .andExpect(status().isBadRequest()) // 400
+        .andExpect(content().string(containsString("Student ID 1 already exists.")));
+  }
 
 }

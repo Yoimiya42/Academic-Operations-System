@@ -4,6 +4,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import uk.ac.ucl.comp0010.model.Student;
 
 /**
@@ -11,6 +12,7 @@ import uk.ac.ucl.comp0010.model.Student;
  *
  * @author Tianyi
  */
+@RepositoryRestResource(collectionResourceRel = "students", path = "students")
 public interface StudentRepository extends JpaRepository<Student, Long> {
   /**
    * Finds a student by their ID, eagerly fetching the grade collection.

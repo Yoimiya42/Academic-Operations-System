@@ -1,6 +1,7 @@
 package uk.ac.ucl.comp0010.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import uk.ac.ucl.comp0010.model.Module;
 
 /**
@@ -8,6 +9,7 @@ import uk.ac.ucl.comp0010.model.Module;
  *
  * @author Tianyi
  */
+@RepositoryRestResource(collectionResourceRel = "modules", path = "modules")
 public interface ModuleRepository extends JpaRepository<Module, String> {
 
 }

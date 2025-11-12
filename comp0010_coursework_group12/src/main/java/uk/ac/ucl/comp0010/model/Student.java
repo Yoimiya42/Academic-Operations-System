@@ -1,5 +1,6 @@
 package uk.ac.ucl.comp0010.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -50,6 +51,7 @@ public class Student {
       fetch = FetchType.LAZY
   )
   // set is to prevent duplicates, all grades are different
+  @JsonManagedReference(value = "student-grade")
   private Set<Grade> grades;
 
   @OneToMany(
@@ -58,13 +60,15 @@ public class Student {
       orphanRemoval = true,
       fetch = FetchType.LAZY
   )
+  @JsonManagedReference(value = "student-registration")
   private Set<Registration> registrations;
 
   /**
    * Default constructor for JPA.
    */
   public Student() {
-
+    this.grades = new HashSet<>();
+    this.registrations = new HashSet<>();
   }
 
   /**
@@ -76,8 +80,7 @@ public class Student {
    * @param email     the student's email address.
    */
   public Student(String firstName, String lastName, String userName, String email) {
-    this.grades = new HashSet<>();
-    this.registrations = new HashSet<>();
+    this();
 
     this.firstName = firstName;
     this.lastName = lastName;

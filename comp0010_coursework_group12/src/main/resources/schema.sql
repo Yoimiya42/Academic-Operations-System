@@ -6,23 +6,23 @@ DROP TABLE IF EXISTS module CASCADE;
 
 CREATE TABLE student(
   id INT PRIMARY KEY,
-  first_name VARCHAR(30),
-  last_name VARCHAR(30),
-  username VARCHAR(30),
-  email VARCHAR(50)
+  first_name VARCHAR(30) NOT NULL,
+  last_name VARCHAR(30) NOT NULL,
+  username VARCHAR(30) NOT NULL UNIQUE,
+  email VARCHAR(50) NOT NULL
 );
 
 CREATE TABLE module(
   code VARCHAR(10) PRIMARY KEY,
-  name VARCHAR(100),
-  mnc BOOLEAN
+  name VARCHAR(100) NOT NULL,
+  mnc BOOLEAN NOT NULL
 );
 
 CREATE TABLE grade(
   id SERIAL PRIMARY KEY,
-  score INT,
-  student_id INT,
-  module_code VARCHAR(10),
+  score INT NOT NULL,
+  student_id INT NOT NULL,
+  module_code VARCHAR(10) NOT NULL,
   FOREIGN KEY (student_id)
     REFERENCES student (id),
   FOREIGN KEY (module_code)
@@ -33,8 +33,8 @@ CREATE TABLE grade(
 
 CREATE TABLE registration(
   id SERIAL PRIMARY KEY,
-  student_id INT,
-  module_code VARCHAR(10),
+  student_id INT NOT NULL,
+  module_code VARCHAR(10) NOT NULL,
   registration_data DATE NOT NULL,
   status VARCHAR(50) NOT NULL,
   FOREIGN KEY (student_id)

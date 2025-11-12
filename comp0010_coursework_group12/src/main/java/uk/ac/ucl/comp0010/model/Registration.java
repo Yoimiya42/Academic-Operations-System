@@ -1,5 +1,6 @@
 package uk.ac.ucl.comp0010.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -31,6 +32,7 @@ public class Registration {
   // Composition: one registration belongs to one student
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "student_id", nullable = false)
+  @JsonBackReference(value = "student-registration")
   private Student student;
 
   // Aggregation: one registration connect to one module

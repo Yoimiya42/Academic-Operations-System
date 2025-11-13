@@ -1,7 +1,9 @@
 package uk.ac.ucl.comp0010.repository;
 
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.rest.core.annotation.RepositoryRestResource;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import uk.ac.ucl.comp0010.model.Module;
 
 /**
@@ -9,7 +11,13 @@ import uk.ac.ucl.comp0010.model.Module;
  *
  * @author Tianyi
  */
-@RepositoryRestResource(collectionResourceRel = "modules", path = "modules")
 public interface ModuleRepository extends JpaRepository<Module, String> {
-
+  /**
+   * Finds a module by their ModuleCode.
+   *
+   * @param code
+   * @return an {@link Optional} containing the {@link Module} if found,
+   *         or an empty {@link Optional} otherwise
+   */
+  Optional<Module> findByCode(String code);
 }

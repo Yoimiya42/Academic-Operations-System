@@ -64,6 +64,11 @@
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
@@ -182,6 +187,7 @@
                             <goal>report</goal>
                         </goals>
                     </execution>
+
                     <!-- Add this checking -->
                     <execution>
                         <id>jacoco-check</id>
@@ -246,11 +252,6 @@
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>0.8.12</version>
-                <configuration>
-                    <excludes>
-                        <exclude>**/*Application*</exclude>
-                    </excludes>
-                </configuration>
                 <reportSets>
                     <reportSet>
                         <reports>

@@ -1,65 +1,147 @@
 import React from "react";
 import axios from "axios";
-import { Paper, TextField, Button, Typography, Alert } from "@mui/material";
+import {
+  Paper,
+  TextField,
+  Button,
+  Typography,
+  Alert,
+  Stack,
+} from "@mui/material";
 import { API_ENDPOINT } from "../config";
 
 function AddStudent(props) {
-  const [student, setStudent] = React.useState({});
-  const [error, setError] = React.useState();
+  const emptyStudent = {
+    id: "",
+    userName: "",
+    email: "",
+    firstName: "",
+    lastName: "",
+  };
 
-  function request() {
+  const [student, setStudent] = React.useState(emptyStudent);
+  const [error, setError] = React.useState();
+  const [success, setSuccess] = React.useState();
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    // id must be number
+    const val = name === "id" ? (value ? Number(value) : "") : value;
+    setStudent({ ...student, [name]: val });
+  }
+
+  function addRequest() {
+    // clear status
+    setError(null);
+    setSuccess(null);
+
+    if (props.onError) props.onError(null);
+    if (props.onSuccess) props.onSuccess(null);
+
     axios
       .post(`${API_ENDPOINT}/students`, student)
       .then(() => {
+        const successMsg = `Student ${student.userName} added successfully!`;
+        setSuccess(successMsg);
+        if (props.onSuccess) props.onSuccess(successMsg);
+
         props.update();
+        setStudent(emptyStudent);
       })
       .catch((response) => {
-        setError(response.message);
+        // use message from backend
+        const errorMsg = `ADD Error: ${response.message} - ${
+          response.response?.data || "(Check if ID or Username already exists)"
+        }`;
+        setError(errorMsg);
+        if (props.onError) props.onError(errorMsg);
+      });
+  }
+
+  function updateRequest() {
+    setError(null);
+    setSuccess(null);
+    if (props.onError) props.onError(null);
+    if (props.onSuccess) props.onSuccess(null);
+
+    if (!student.id) {
+      const errorMsg = "Student ID is required to perform an update.";
+      setError(errorMsg);
+      if (props.onError) props.onError(errorMsg);
+      return;
+    }
+
+    axios
+      .put(`${API_ENDPOINT}/students/${student.id}`, student)
+      .then(() => {
+        const successMsg = `Student ${student.id} updated successfully!`;
+        setSuccess(successMsg);
+        if (props.onSuccess) props.onSuccess(successMsg);
+
+        props.update();
+        setStudent(emptyStudent);
+      })
+      .catch((response) => {
+        const errorMsg = `UPDATE Error: ${response.message} - ${
+          response.response?.data || "(Check if student ID exists)"
+        }`;
+        setError(errorMsg);
+        if (props.onError) props.onError(errorMsg);
       });
   }
 
   return (
     <Paper sx={{ padding: "30px" }}>
-      <Typography variant="h5">Add/Update Student</Typography>
+      <Typography variant="h5">Manage Student</Typography>
       <br />
       <TextField
         label="Student ID"
-        onChange={(e) => {
-          setStudent({ ...student, id: Number(e.target.value) });
-        }}
+        name="id"
+        value={student.id}
+        onChange={handleChange}
+        helperText="Required for Add and Update."
+        type="number" 
       />
       <TextField
         label="Username"
-        onChange={(e) => {
-          setStudent({ ...student, username: e.target.value });
-        }}
+        name="userName"
+        value={student.userName}
+        onChange={handleChange}
       />
       <TextField
         label="email"
-        onChange={(e) => {
-          setStudent({ ...student, email: e.target.value });
-        }}
+        name="email"
+        value={student.email}
+        onChange={handleChange}
       />
       <br />
       <br />
       <TextField
         label="First Name"
-        onChange={(e) => {
-          setStudent({ ...student, firstName: e.target.value });
-        }}
+        name="firstName"
+        value={student.firstName}
+        onChange={handleChange}
       />
       <TextField
         label="Last Name"
-        onChange={(e) => {
-          setStudent({ ...student, lastName: e.target.value });
-        }}
+        name="lastName"
+        value={student.lastName}
+        onChange={handleChange}
       />
       <br />
       <br />
-      <Button onClick={request}>Add/Update</Button>
+      <Stack direction="row" spacing={2}>
+        <Button onClick={addRequest} variant="contained" color="primary">
+          Add New Student
+        </Button>
+        <Button onClick={updateRequest} variant="contained" color="secondary">
+          Update Existing Student
+        </Button>
+      </Stack>
       <br />
       <br />
       {error && <Alert color="error">{error}</Alert>}
+      {success && <Alert color="success">{success}</Alert>}
     </Paper>
   );
 }

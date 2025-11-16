@@ -31,19 +31,18 @@ import uk.ac.ucl.comp0010.repository.StudentRepository;
 @Transactional
 public class StudentControllerTest {
   @Autowired
-  private MockMvc mockMvc; // 注入 MockMvc 来模拟 HTTP 请求
+  private MockMvc mockMvc;
 
   @Autowired
-  private StudentRepository studentRepository; // 直接操作数据库进行设置和验证
+  private StudentRepository studentRepository;
 
   @Autowired
-  private ObjectMapper objectMapper; // Spring Boot 自动配置的 JSON 转换器
+  private ObjectMapper objectMapper;
 
   private Student testStudent;
 
   @BeforeEach
   void setUp() {
-    // 在每个测试运行前，先清理并创建一个已知的学生
     studentRepository.deleteAll();
     testStudent = new Student(1L, "James", "Wang", "JamesW", "jw@outlook.com");
     studentRepository.save(testStudent);
@@ -64,7 +63,6 @@ public class StudentControllerTest {
 
   @Test
   void testGetAllStudents_SdrEndpoint() throws Exception {
-    // HATEOAS 格式返回数据，在 _embedded.students 列表里
     mockMvc.perform(get("/students"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$._embedded.students[0].userName", is("JamesW")));

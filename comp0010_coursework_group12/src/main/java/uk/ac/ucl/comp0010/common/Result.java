@@ -1,7 +1,7 @@
 package uk.ac.ucl.comp0010.common;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import uk.ac.ucl.comp0010.enums.ResultCode;
 
 /**
@@ -18,7 +18,7 @@ import uk.ac.ucl.comp0010.enums.ResultCode;
  * @author Fangming Luan
  */
 
-@Data
+@Getter
 @AllArgsConstructor
 public class Result<T> {
 

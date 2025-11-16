@@ -38,6 +38,7 @@ public class Registration {
   // Aggregation: one registration connect to one module
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "module_code", referencedColumnName = "code", nullable = false)
+  @JsonBackReference(value = "module-registration")
   private Module module;
 
   @Column(name = "registration_data", nullable = false)

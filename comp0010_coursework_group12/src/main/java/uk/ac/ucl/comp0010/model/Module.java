@@ -1,5 +1,6 @@
 package uk.ac.ucl.comp0010.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -33,9 +34,11 @@ public class Module {
   private Boolean mnc; // mandatory non-condonable
 
   @OneToMany(mappedBy = "module", fetch = FetchType.LAZY)
+  @JsonManagedReference(value = "module-grade")
   private Set<Grade> grades;
 
   @OneToMany(mappedBy = "module", fetch = FetchType.LAZY)
+  @JsonManagedReference(value = "module-registration")
   private Set<Registration> registrations;
 
   /**

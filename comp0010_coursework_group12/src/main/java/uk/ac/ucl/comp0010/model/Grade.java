@@ -41,6 +41,7 @@ public class Grade {
   // create a col to store module.id
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "module_code", referencedColumnName = "code", nullable = false)
+  @JsonBackReference(value = "module-grade")
   private Module module;
 
   /**

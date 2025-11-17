@@ -83,4 +83,13 @@ class GradeRepositoryTest {
 
     assertEquals(2, grades.size());
   }
+
+  @Test
+  void testExistsByStudentIdAndModuleCode_detectsDuplicates() {
+    persistGrade(student, 42, module);
+    boolean ifExists = gradeRepository.existsByStudentIdAndModuleCode(
+        student.getId(), module.getCode());
+
+    assertTrue(ifExists);
+  }
 }

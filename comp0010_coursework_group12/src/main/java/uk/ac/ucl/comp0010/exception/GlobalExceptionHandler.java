@@ -8,8 +8,7 @@ import org.springframework.web.context.request.WebRequest;
 
 /**
  * Global Exception Handler.
- *
- * @ControllerAdvice this class will intercept exceptions thrown by all Controllers.
+ * ControllerAdvice this class will intercept exceptions thrown by all Controllers.
  */
 @ControllerAdvice
 public class GlobalExceptionHandler {

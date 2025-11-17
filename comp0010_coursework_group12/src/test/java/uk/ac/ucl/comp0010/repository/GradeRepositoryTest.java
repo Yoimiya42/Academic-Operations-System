@@ -31,17 +31,23 @@ class GradeRepositoryTest {
   private ModuleRepository moduleRepository;
 
   private Student student;
+  private Student anotherStudent;
   private Module module;
+  private Module anotherModule;
 
   @BeforeEach
   void setUp() {
     student = studentRepository.saveAndFlush(
         new Student(42L,"Fangming", "Luan", "Yoimiya", "yoimiyacyy@gmail.com"));
+    anotherStudent = studentRepository.saveAndFlush(
+        new Student(77L, "Xinming", "Xu", "Cecelia", "ceceliaxxm@gmail.com"));
     module = moduleRepository.saveAndFlush(
         new Module("Software Engineering","COMP0010", true));
+    anotherModule = moduleRepository.saveAndFlush(
+        new Module("Database", "COMP0042", false));
   }
 
-  private Grade persistGrade(int score, Module module) {
+  private Grade persistGrade(Student student, int score, Module module) {
     Grade grade = new Grade(score, module);
     grade.setStudent(student);
     return gradeRepository.save(grade);
@@ -49,7 +55,7 @@ class GradeRepositoryTest {
 
   @Test
   void testFindByStudentIdAndModuleCode_returnsMatchingGrade() {
-    Grade grade = persistGrade(82, module);
+    Grade grade = persistGrade(student, 82, module);
 
     Optional<Grade> result = gradeRepository.findByStudentIdAndModuleCode(
         student.getId(), module.getCode());
@@ -60,13 +66,17 @@ class GradeRepositoryTest {
 
   @Test
   void testFindAllByStudentId_returnsAllStudentGrades() {
-    persistGrade(42, module);
-    Module anotherModule = moduleRepository.saveAndFlush(
-        new Module("Database", "COMP0042", false));
-    persistGrade(99, anotherModule);
+    persistGrade(student, 42, module);
+    persistGrade(student, 99, anotherModule);
 
     List<Grade> grades = gradeRepository.findAllByStudentId(student.getId());
 
     assertEquals(2, grades.size());
+  }
+
+  @Test
+  void testFindAllByModuleCode_returnsAllGradesForModule() {
+    persistGrade(student,95, module);
+    persistGrade(anotherStudent, 100, module);
   }
 }

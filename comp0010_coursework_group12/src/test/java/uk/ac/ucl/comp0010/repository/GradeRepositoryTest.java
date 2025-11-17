@@ -2,6 +2,7 @@ package uk.ac.ucl.comp0010.repository;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,6 @@ class GradeRepositoryTest {
     return gradeRepository.save(grade);
   }
 
-
   @Test
   void testFindByStudentIdAndModuleCode_returnsMatchingGrade() {
     Grade grade = persistGrade(82, module);
@@ -58,4 +58,15 @@ class GradeRepositoryTest {
     assertEquals(grade.getId(), result.get().getId());
   }
 
+  @Test
+  void testFindAllByStudentId_returnsAllStudentGrades() {
+    persistGrade(42, module);
+    Module anotherModule = moduleRepository.saveAndFlush(
+        new Module("Database", "COMP0042", false));
+    persistGrade(99, anotherModule);
+
+    List<Grade> grades = gradeRepository.findAllByStudentId(student.getId());
+
+    assertEquals(2, grades.size());
+  }
 }

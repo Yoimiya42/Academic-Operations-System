@@ -4,15 +4,12 @@ import lombok.Getter;
 
 /**
  * Enumeration of business-level status code and default messages.
- *
- * <p>
  * Status codes follow the convention:
  * <ul>
  *   <li>0 - success </li>
  *   <li>400xxx - client/business-related errors </li>
  *   <li>500xxx - server errors </li>
  * </ul>
- * </p>
  *
  * @author Fangming Luan
  */

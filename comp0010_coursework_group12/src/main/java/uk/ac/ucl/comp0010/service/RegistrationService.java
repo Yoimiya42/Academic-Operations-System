@@ -23,8 +23,8 @@ import java.util.Set;
  * Registration Service:
  * -Add a registration for a student on a module: addRegistration
  * -Unregister a student on a module: deleteRegistration
- * -Check a student's all registrations: List<Registration> getStudentRegistration(String userName)
- * -Check a module's all registered students: List<Registration> getModuleRegistration(String moduleCode)
+ * -Check a student's all registrations: getStudentRegistration(String userName)
+ * -Check a module's all registered students: getModuleRegistration(String moduleCode)
  *
  *
  * @author Waiwai

@@ -81,7 +81,7 @@ public class RegistrationService {
         .orElseThrow(() -> new ModuleNotFoundException(
             "Module not found with moduleCode: " + moduleCode));
 
-    if(student.getRegistrations().size()==0) {
+    if (student.getRegistrations().size() == 0) {
       throw new RegistrationNotFoundException(
          "Empty registration for the student");
     }

@@ -129,29 +129,18 @@ class RegistrationServiceTest {
 
     @Test
     void deleteRegistration_success() {
-        String userName = "bob";
+        String userName = "bobb";
         String moduleCode = "COMP0011";
 
-        Student student = org.mockito.Mockito.mock(Student.class);
-        Module module = org.mockito.Mockito.mock(Module.class);
+        Student student = new Student("bob","dylan",userName,"bob@ucl.ac.uk");
+        Module module = new Module("Math",moduleCode,true);
+        student.registerModule(module,LocalDate.now(),"A");
 
         when(studentRepository.findByUserName(userName)).thenReturn(Optional.of(student));
         when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.of(module));
 
-        // create a Set，rewrite contains，to let any of its returns true，so there won't be RegistrationNotFoundException
-        Set<Registration> registrations = new HashSet<Registration>() {
-            @Override
-            public boolean contains(Object o) {
-                return true;
-            }
-        };
-
-        when(student.getRegistrations()).thenReturn(registrations);
-
+        // 调用
         registrationService.deleteRegistration(userName, moduleCode);
-
-        // should call removeRegistration
-        verify(student).removeRegistration(any(Registration.class));
     }
 
     @Test

@@ -1,10 +1,11 @@
 package uk.ac.ucl.comp0010.exception;
 
 /**
- * When module not found, throw this exception.
+ * Thrown when a student cannot be found.
  */
 public class StudentNotFoundException extends RuntimeException {
-    public StudentNotFoundException(String message) {
-        super(message);
-    }
+
+  public StudentNotFoundException(String message) {
+    super(message);
+  }
 }

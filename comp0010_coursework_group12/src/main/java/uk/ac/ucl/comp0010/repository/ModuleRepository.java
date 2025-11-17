@@ -15,7 +15,7 @@ public interface ModuleRepository extends JpaRepository<Module, String> {
   /**
    * Finds a module by their ModuleCode.
    *
-   * @param code
+   * @param code the code for the module
    * @return an {@link Optional} containing the {@link Module} if found,
    *         or an empty {@link Optional} otherwise
    */

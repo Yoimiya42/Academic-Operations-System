@@ -1,4 +1,12 @@
 
+## Code Integrity
+
+Before pushing your codebase to the remote repository, please run **successfully** the following commands in your local environment:
+
+```Bash
+mvn compile test checkstyle:check spotbugs:check verify site
+```
+
 ## Commit Messages Guidelines
 
 We use **Conventional Commits** for clear history and automatic changelog generation.

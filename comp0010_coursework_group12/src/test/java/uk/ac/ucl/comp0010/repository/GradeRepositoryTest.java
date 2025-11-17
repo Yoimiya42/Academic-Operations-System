@@ -35,7 +35,7 @@ class GradeRepositoryTest {
   @BeforeEach
   void setUp() {
     student = studentRepository.saveAndFlush(
-        new Student("Fangming", "Luan", "Yoimiya", "yoimiyacyy@gmail.com"));
+        new Student(42L,"Fangming", "Luan", "Yoimiya", "yoimiyacyy@gmail.com"));
     module = moduleRepository.saveAndFlush(
         new Module("Software Engineering","COMP0010", true));
   }

@@ -78,5 +78,9 @@ class GradeRepositoryTest {
   void testFindAllByModuleCode_returnsAllGradesForModule() {
     persistGrade(student,95, module);
     persistGrade(anotherStudent, 100, module);
+
+    List<Grade> grades = gradeRepository.FindAllByModuleCode(module.getCode());
+
+    assertEquals(2, grades.size());
   }
 }

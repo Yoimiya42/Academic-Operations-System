@@ -28,7 +28,7 @@ import java.util.Objects;
 public class Grade {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY) // main key, generated in repo
-  private long id;
+  private Long id;
 
   @Column(name = "score", nullable = false)
   private Integer score;
@@ -79,8 +79,8 @@ public class Grade {
     return student;
   }
 
-  // package-private: only classes in package Model can use
-  void setStudent(Student student) {
+
+  public void setStudent(Student student) {
     this.student = student;
   }
 

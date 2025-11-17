@@ -16,4 +16,6 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
   Optional<Grade> findByStudentIdAndModuleCode(Long studentId, String moduleCode);
 
   List<Grade> findAllByStudentId(Long studentId);
+
+  List<Grade> findAllByModuleCode(String moduleCode);
 }

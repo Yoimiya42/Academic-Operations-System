@@ -8,58 +8,143 @@ import {
   Button,
   Typography,
   Alert,
+  Collapse,
+  Stack, 
 } from "@mui/material";
 import { API_ENDPOINT } from "../config";
 
-function AddModule(props) {
-  const [module, setModule] = React.useState({});
-  const [error, setError] = React.useState();
 
-  function request() {
+function AddModule(props) {
+  const emptyModule = {
+    code: "",
+    name: "",
+    mnc: false,
+  };
+
+  const [module, setModule] = React.useState(emptyModule);
+  const [formError, setFormError] = React.useState();
+
+ 
+  function handleChange(e) {
+    const { name, value, checked, type } = e.target;
+
+    if (type === "checkbox") {
+      setModule({ ...module, [name]: checked });
+    } else if (name === "code") {
+      setModule({ ...module, [name]: value.toUpperCase() });
+    } else {
+      setModule({ ...module, [name]: value });
+    }
+  }
+
+  function validateForm() {
+    if (!module.code || !module.name) {
+      setFormError("Module Code and Module Name are required.");
+      return false;
+    }
+    setFormError(null);
+    return true;
+  }
+
+  /**
+   * Add Post.
+   */
+  function addRequest() {
+    if (props.onError) props.onError(null);
+    if (props.onSuccess) props.onSuccess(null);
+
+    if (!validateForm()) return; 
+
     axios
       .post(`${API_ENDPOINT}/modules`, module)
       .then(() => {
+        props.onSuccess(`Module ${module.code} added successfully!`);
         props.update();
+        setModule(emptyModule); 
       })
       .catch((response) => {
-        setError(response.message);
+        props.onError(
+          `ADD Error: ${response.message} - ${
+            response.response?.data || "(Check if Module Code already exists)"
+          }`
+        );
+      });
+  }
+
+  /**
+   * Add Update function.
+   */
+  function updateRequest() {
+    if (props.onError) props.onError(null);
+    if (props.onSuccess) props.onSuccess(null);
+
+    if (!validateForm()) return;
+
+    axios
+      .put(`${API_ENDPOINT}/modules/${module.code}`, module)
+      .then(() => {
+        props.onSuccess(`Module ${module.code} updated successfully!`);
+        props.update();
+        setModule(emptyModule);
+      })
+      .catch((response) => {
+        props.onError(
+          `UPDATE Error: ${response.message} - ${
+            response.response?.data || "(Check if Module Code exists)"
+          }`
+        );
       });
   }
 
   return (
     <Paper sx={{ padding: "30px" }}>
-      <Typography variant="h5">Add/Update Module</Typography>
+      <Typography variant="h5">Manage Module</Typography>
       <br />
       <TextField
         label="Module Code"
-        onChange={(e) => {
-          setModule({ ...module, code: e.target.value.toUpperCase() });
-        }}
+        name="code"
+        value={module.code}
+        onChange={handleChange}
+        helperText="Required for Add and Update. Will be UPPERCASE."
+        error={formError && !module.code}
       />
       <TextField
         label="Module Name"
-        onChange={(e) => {
-          setModule({ ...module, name: e.target.value });
-        }}
+        name="name"
+        value={module.name}
+        onChange={handleChange}
+        helperText="Required."
+        error={formError && !module.name}
       />
       <br />
       <FormControlLabel
         control={
           <Switch
-            checked={module.mnc ?? false}
+            name="mnc"
+            checked={module.mnc}
+            onChange={handleChange}
             id="is_mnc"
-            onChange={(e) => {
-              setModule({ ...module, mnc: e.target.checked });
-            }}
           />
         }
         label="MNC?"
       />
       <br />
-      <Button onClick={request}>Add/Update</Button>
+      <br />
+      <Stack direction="row" spacing={2}>
+        <Button onClick={addRequest} variant="contained" color="primary">
+          Add New Module
+        </Button>
+        <Button onClick={updateRequest} variant="contained" color="secondary">
+          Update Existing Module
+        </Button>
+      </Stack>
       <br />
       <br />
-      {error && <Alert color="error">{error}</Alert>}
+      <Collapse in={!!formError}>
+        <Alert severity="warning" onClose={() => setFormError(null)}>
+          {formError}
+        </Alert>
+      </Collapse>
     </Paper>
   );
 }

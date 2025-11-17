@@ -81,16 +81,19 @@ public class RegistrationService {
         .orElseThrow(() -> new ModuleNotFoundException(
             "Module not found with moduleCode: " + moduleCode));
 
-    Registration currentRegistration =
-        new Registration(module, LocalDate.now(), "A");
-
-    if (!student.getRegistrations().contains(currentRegistration)) {
+    if(student.getRegistrations().size()==0) {
       throw new RegistrationNotFoundException(
-          "Registration not found for " + userName
-              + " on moduleCode " + moduleCode);
+         "Empty registration for the student");
     }
-
-    student.removeRegistration(currentRegistration);
+    for (Registration registration : student.getRegistrations()) {
+      if (registration.getModule().getCode().equals(moduleCode)) {
+        student.removeRegistration(registration);
+        return;
+      }
+    }
+    throw new RegistrationNotFoundException(
+        "Registration not found for " + userName
+            + " on moduleCode " + moduleCode);
   }
 
   /**

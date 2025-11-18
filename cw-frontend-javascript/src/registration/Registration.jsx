@@ -119,7 +119,7 @@ function Registration() {
 
   return (
     <App>
-      {/* 面包屑，保持和 Students 一致的风格 */}
+      {/* Breadcrumbs */}
       <Breadcrumbs sx={{ marginBottom: "30px" }}>
         <Link underline="hover" color="inherit" href="/">
           Home

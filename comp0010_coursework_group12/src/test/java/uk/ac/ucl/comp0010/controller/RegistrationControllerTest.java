@@ -21,12 +21,12 @@ class RegistrationControllerTest {
   @Autowired
   private MockMvc mockMvc;
 
-  // 用 @MockBean 注入假的 RegistrationService，让 Spring MVC 能正常启动 controller
+  // use @MockBean to inject RegistrationService, for the Spring MVC to enable controller
   @MockBean
   private RegistrationService registrationService;
 
   @Test
-  @DisplayName("POST /registrations 正常创建 registration，返回 201，并调用 service.addRegistration")
+  @DisplayName("POST /registrations creates registration,return 201, and call service.addRegistration")
   void addRegistration_shouldReturn201AndCallService() throws Exception {
 
     mockMvc.perform(
@@ -36,18 +36,18 @@ class RegistrationControllerTest {
         )
         .andExpect(status().isCreated());
 
-    // 校验 service 被正确调用
+    // check service correctly called
     verify(registrationService, times(1))
         .addRegistration("alice", "CS101");
     verifyNoMoreInteractions(registrationService);
   }
 
   @Test
-  @DisplayName("POST /registrations 缺少参数时，返回 400，并且不会调用 service")
+  @DisplayName("POST /registrations lacks para, return 400 without calling service")
   void addRegistration_missingParams_shouldReturn400() throws Exception {
     mockMvc.perform(
             post("/registrations")
-            // 不传 userName / moduleCode
+            // no userName / moduleCode
         )
         .andExpect(status().isBadRequest());
 
@@ -55,7 +55,7 @@ class RegistrationControllerTest {
   }
 
   @Test
-  @DisplayName("DELETE /registrations 正常删除 registration，返回 204，并调用 service.deleteRegistration")
+  @DisplayName("DELETE /registrations delete registration normally returns 204, and calls service.deleteRegistration")
   void deleteRegistration_shouldReturn204AndCallService() throws Exception {
     mockMvc.perform(
             delete("/registrations")
@@ -70,11 +70,10 @@ class RegistrationControllerTest {
   }
 
   @Test
-  @DisplayName("DELETE /registrations 缺少参数时，返回 400，并且不会调用 service")
+  @DisplayName("when DELETE /registrations lacks para, return 400 without calling service")
   void deleteRegistration_missingParams_shouldReturn400() throws Exception {
     mockMvc.perform(
             delete("/registrations")
-            // 不传参数
         )
         .andExpect(status().isBadRequest());
 

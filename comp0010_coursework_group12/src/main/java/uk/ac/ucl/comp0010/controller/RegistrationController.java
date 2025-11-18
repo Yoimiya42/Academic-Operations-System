@@ -1,13 +1,17 @@
 package uk.ac.ucl.comp0010.controller;
 
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.ucl.comp0010.service.RegistrationService;
+import uk.ac.ucl.comp0010.model.Registration;
 
 /**
  * REST controller for managing user registrations.
@@ -57,5 +61,20 @@ public class RegistrationController {
 
     registrationService.deleteRegistration(userName, moduleCode);
     return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/student/{userName}")
+  public ResponseEntity<Set<Registration>> getStudentRegistrations(
+      @PathVariable String userName) {
+    Set<Registration> list = registrationService.getStudentRegistrations(userName);
+    return ResponseEntity.ok(list);
+  }
+
+  @GetMapping("/module/{moduleCode}")
+  public ResponseEntity<Set<Registration>> getModuleRegistrations(
+      @PathVariable String moduleCode) {
+
+    Set<Registration> list = registrationService.getModuleRegistrations(moduleCode);
+    return ResponseEntity.ok(list);
   }
 }

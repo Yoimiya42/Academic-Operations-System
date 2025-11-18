@@ -21,7 +21,6 @@ public class StudentBeforeCreateValidator {
 
   /**
    * This method is called *Before* a Student entity is *Created*.
-   * This is exactly the logic that was in your original StudentService!
    *
    * @param student The student object about to be created via POST /students
    */

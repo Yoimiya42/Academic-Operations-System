@@ -1,6 +1,8 @@
 package uk.ac.ucl.comp0010.model;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -22,6 +24,9 @@ import java.util.Set;
 
 @Entity
 @Table(name = "module")
+@JsonIdentityInfo(
+    generator = ObjectIdGenerators.PropertyGenerator.class,
+    property = "code")
 public class Module {
   @Id
   @Column(name = "code", nullable = false)
@@ -34,11 +39,9 @@ public class Module {
   private Boolean mnc; // mandatory non-condonable
 
   @OneToMany(mappedBy = "module", fetch = FetchType.LAZY)
-  @JsonManagedReference(value = "module-grade")
   private Set<Grade> grades;
 
   @OneToMany(mappedBy = "module", fetch = FetchType.LAZY)
-  @JsonManagedReference(value = "module-registration")
   private Set<Registration> registrations;
 
   /**

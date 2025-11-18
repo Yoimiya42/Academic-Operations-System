@@ -1,6 +1,8 @@
 package uk.ac.ucl.comp0010.model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -25,6 +27,9 @@ import java.util.Objects;
 @Table(name = "grade", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"student_id", "module_id"})
 })
+@JsonIdentityInfo(
+    generator = ObjectIdGenerators.PropertyGenerator.class,
+    property = "id")
 public class Grade {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY) // main key, generated in repo
@@ -35,13 +40,11 @@ public class Grade {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "student_id", nullable = false) // create a col to store student.id
-  @JsonBackReference(value = "student-grade")
   private Student student;
 
   // create a col to store module.id
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "module_code", referencedColumnName = "code", nullable = false)
-  @JsonBackReference(value = "module-grade")
   private Module module;
 
   /**

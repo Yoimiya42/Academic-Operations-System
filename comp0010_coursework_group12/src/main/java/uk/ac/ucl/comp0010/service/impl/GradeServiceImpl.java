@@ -5,6 +5,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
+import uk.ac.ucl.comp0010.model.Grade;
+import uk.ac.ucl.comp0010.model.Module;
+import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.service.GradeService;
 
 @Service
@@ -44,5 +47,23 @@ public class GradeServiceImpl implements GradeService {
   @Override
   public List<GradeResponseDto> listAllGrades() {
     return List.of();
+  }
+
+
+
+
+
+  private GradeResponseDto toGradeResponseDto(Grade grade) {
+    Student student = grade.getStudent();
+    Module module = grade.getModule();
+
+    return new GradeResponseDto(
+        grade.getId(),
+        grade.getScore(),
+        student.getStudentId(),
+        student.getFirstName() + " " + student.getLastName(),
+        module.getCode(),
+        module.getName()
+    );
   }
 }

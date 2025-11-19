@@ -25,6 +25,9 @@ function Home() {
         <ListItemButton href="/grades">
           <ListItemText>Grades</ListItemText>
         </ListItemButton>
+        <ListItemButton href="/registration">
+                  <ListItemText>Registration</ListItemText>
+                </ListItemButton>
       </List>
     </App>
   );

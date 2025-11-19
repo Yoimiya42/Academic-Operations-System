@@ -126,3 +126,4 @@ public class Registration {
     return Objects.hash(student, module);
   }
 }
+

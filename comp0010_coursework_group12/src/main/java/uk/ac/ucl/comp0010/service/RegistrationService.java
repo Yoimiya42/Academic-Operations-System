@@ -1,0 +1,128 @@
+package uk.ac.ucl.comp0010.service;
+
+import java.time.LocalDate;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import uk.ac.ucl.comp0010.exception.ModuleNotFoundException;
+import uk.ac.ucl.comp0010.exception.RegistrationAlreadyExistsException;
+import uk.ac.ucl.comp0010.exception.RegistrationNotFoundException;
+import uk.ac.ucl.comp0010.exception.StudentNotFoundException;
+import uk.ac.ucl.comp0010.model.Module;
+import uk.ac.ucl.comp0010.model.Registration;
+import uk.ac.ucl.comp0010.model.Student;
+import uk.ac.ucl.comp0010.repository.ModuleRepository;
+import uk.ac.ucl.comp0010.repository.StudentRepository;
+
+/**
+ * Registration Service.
+ * <ul>
+ *   <li>Add a registration for a student on a module: addRegistration</li>
+ *   <li>Unregister a student on a module: deleteRegistration</li>
+ *   <li>Check a student's all registrations: getStudentRegistrations(String userName)</li>
+ *   <li>Check a module's all registered students: getModuleRegistrations(String moduleCode)</li>
+ * </ul>
+ */
+@Service
+public class RegistrationService {
+
+  @Autowired
+  private StudentRepository studentRepository;
+
+  @Autowired
+  private ModuleRepository moduleRepository;
+
+  /**
+   * Add a registration for a student on a module.
+   *
+   * @param userName   the student's username
+   * @param moduleCode the module code
+   */
+  @Transactional
+  public void addRegistration(String userName, String moduleCode) {
+    Student student = studentRepository.findByUserName(userName)
+        .orElseThrow(() -> new StudentNotFoundException(
+            "Student not found with userName: " + userName));
+
+    Module module = moduleRepository.findByCode(moduleCode)
+        .orElseThrow(() -> new ModuleNotFoundException(
+            "Module not found with moduleCode: " + moduleCode));
+
+    for (Registration existingRegistration : student.getRegistrations()) {
+      boolean sameModule =
+          existingRegistration.getModule().getCode().equals(moduleCode);
+      boolean sameUser =
+          existingRegistration.getStudent().getUserName().equals(userName);
+
+      if (sameModule && sameUser) {
+        throw new RegistrationAlreadyExistsException(
+            "Registration for " + userName + " on module "
+                + module.getName() + " already exists");
+      }
+    }
+
+    student.registerModule(module, LocalDate.now(), "A");
+  }
+
+  /**
+   * Delete a registration by student username and module code.
+   *
+   * @param userName   the student's username
+   * @param moduleCode the module code
+   */
+  @Transactional
+  public void deleteRegistration(String userName, String moduleCode) {
+    Student student = studentRepository.findByUserName(userName)
+        .orElseThrow(() -> new StudentNotFoundException(
+            "Student not found with userName: " + userName));
+
+    Module module = moduleRepository.findByCode(moduleCode)
+        .orElseThrow(() -> new ModuleNotFoundException(
+            "Module not found with moduleCode: " + moduleCode));
+
+    if (student.getRegistrations().size() == 0) {
+      throw new RegistrationNotFoundException(
+         "Empty registration for the student");
+    }
+    for (Registration registration : student.getRegistrations()) {
+      if (registration.getModule().getCode().equals(moduleCode)) {
+        student.removeRegistration(registration);
+        return;
+      }
+    }
+    throw new RegistrationNotFoundException(
+        "Registration not found for " + userName
+            + " on moduleCode " + moduleCode);
+  }
+
+  /**
+   * Get all registrations of a student.
+   *
+   * @param userName the student's username
+   * @return set of registrations
+   */
+  @Transactional
+  public Set<Registration> getStudentRegistrations(String userName) {
+    Student student = studentRepository.findByUserName(userName)
+        .orElseThrow(() -> new StudentNotFoundException(
+            "Student not found with userName: " + userName));
+
+    return student.getRegistrations();
+  }
+
+  /**
+   * Get all registrations of a module.
+   *
+   * @param moduleCode the module code
+   * @return set of registrations
+   */
+  @Transactional
+  public Set<Registration> getModuleRegistrations(String moduleCode) {
+    Module module = moduleRepository.findByCode(moduleCode)
+        .orElseThrow(() -> new ModuleNotFoundException(
+            "Module not found with moduleCode: " + moduleCode));
+
+    return module.getRegistrations();
+  }
+}

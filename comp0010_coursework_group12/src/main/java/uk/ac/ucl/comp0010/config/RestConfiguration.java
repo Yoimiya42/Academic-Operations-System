@@ -6,8 +6,8 @@ import org.springframework.data.rest.webmvc.config.RepositoryRestConfigurer;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
+import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;
-
 
 /**
  * Customizes Spring Data REST (SDR) configuration by implementing {@link RepositoryRestConfigurer}.
@@ -30,6 +30,7 @@ public class RestConfiguration implements RepositoryRestConfigurer {
     config.exposeIdsFor(Student.class);
     config.exposeIdsFor(Module.class);
     config.exposeIdsFor(Grade.class);
+    config.exposeIdsFor(Registration.class);
   }
 
 }

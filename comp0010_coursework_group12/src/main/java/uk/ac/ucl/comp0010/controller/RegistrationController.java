@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import uk.ac.ucl.comp0010.service.RegistrationService;
 import uk.ac.ucl.comp0010.model.Registration;
+import uk.ac.ucl.comp0010.service.RegistrationService;
 
 /**
  * REST controller for managing user registrations.
@@ -63,6 +63,12 @@ public class RegistrationController {
     return ResponseEntity.noContent().build();
   }
 
+  /**
+   * return the registered module by a student.
+   *
+   * @param userName the username
+   * @return HTTP 204 (No Content) with an empty body
+   */
   @GetMapping("/student/{userName}")
   public ResponseEntity<Set<Registration>> getStudentRegistrations(
       @PathVariable String userName) {
@@ -70,6 +76,12 @@ public class RegistrationController {
     return ResponseEntity.ok(list);
   }
 
+  /**
+   * return the registered student for a module.
+   *
+   * @param moduleCode the module code
+   * @return HTTP 204 (No Content) with an empty body
+   */
   @GetMapping("/module/{moduleCode}")
   public ResponseEntity<Set<Registration>> getModuleRegistrations(
       @PathVariable String moduleCode) {

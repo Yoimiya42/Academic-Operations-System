@@ -60,7 +60,8 @@ public class Student {
       orphanRemoval = true,
       fetch = FetchType.LAZY
   )
-  @JsonManagedReference(value = "student-registration")
+  //@JsonManagedReference(value = "student-registration")
+  //这玩意跟我们伟大的sdr左右脑互搏了 不删不行 具体为啥互搏我也说不清楚反正互搏了删掉就好了
   private Set<Registration> registrations;
 
   /**

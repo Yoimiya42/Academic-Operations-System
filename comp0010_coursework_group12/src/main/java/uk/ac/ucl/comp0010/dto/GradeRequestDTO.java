@@ -10,7 +10,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Request payload for creating or updating a grade.
+ * Data transfer object representing the payload required to create or update
+ * a grade record in the system. This DTO is sent from the client to the server.
  *
  * @author Fangming Luan
  */

@@ -19,15 +19,14 @@ import App from "../App";
 import { API_ENDPOINT } from "../config";
 
 function Registration() {
-  // --- Add Registration 表单状态 ---
+  // --- Add Registration ---
   const [addUserName, setAddUserName] = React.useState("");
   const [addModuleCode, setAddModuleCode] = React.useState("");
 
-  // --- Delete Registration 表单状态 ---
+  // --- Delete Registration ---
   const [delUserName, setDelUserName] = React.useState("");
   const [delModuleCode, setDelModuleCode] = React.useState("");
 
-  // 统一的提示状态（两个表单共用）
   const [error, setError] = React.useState(null);
   const [success, setSuccess] = React.useState(null);
   const [loading, setLoading] = React.useState(false);
@@ -35,7 +34,7 @@ function Registration() {
   const closeError = () => setError(null);
   const closeSuccess = () => setSuccess(null);
 
-  // === Add Registration 提交 ===
+  // === Add Registration ===
   function handleAddSubmit(e) {
     e.preventDefault();
     setError(null);
@@ -78,7 +77,7 @@ function Registration() {
       });
   }
 
-  // === Delete Registration 提交 ===
+  // === Delete Registration ===
   function handleDeleteSubmit(e) {
     e.preventDefault();
     setError(null);

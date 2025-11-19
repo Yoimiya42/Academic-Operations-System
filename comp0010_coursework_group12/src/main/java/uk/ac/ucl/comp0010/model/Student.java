@@ -64,6 +64,7 @@ public class Student {
       orphanRemoval = true,
       fetch = FetchType.LAZY
   )
+
   private Set<Registration> registrations;
 
   /**

@@ -38,7 +38,7 @@ public class Registration {
   // Composition: one registration belongs to one student
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "student_id", nullable = false)
-  @JsonIgnore
+
   private Student student;
 
   // Aggregation: one registration connect to one module

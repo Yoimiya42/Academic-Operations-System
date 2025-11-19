@@ -42,7 +42,7 @@ function Registration() {
     setSuccess(null);
 
     if (!addUserName || !addModuleCode) {
-      setError("（Add）User name 和 module code 都是必填项。");
+      setError("（Add）User name and module code are all must-fill");
       return;
     }
 
@@ -61,7 +61,7 @@ function Registration() {
       )
       .then(() => {
         setSuccess(
-          `（Add）Registration 创建成功：userName = ${addUserName}, moduleCode = ${addModuleCode}`
+          `（Add）Registration creation success：userName = ${addUserName}, moduleCode = ${addModuleCode}`
         );
         setAddUserName("");
         setAddModuleCode("");
@@ -70,7 +70,7 @@ function Registration() {
         const msg =
           err.response?.data?.message ||
           err.message ||
-          "（Add）创建 registration 失败。";
+          "（Add）Creating registration failed";
         setError(msg);
       })
       .finally(() => {
@@ -85,7 +85,7 @@ function Registration() {
     setSuccess(null);
 
     if (!delUserName || !delModuleCode) {
-      setError("（Delete）User name 和 module code 都是必填项。");
+      setError("（Delete）User name and module code are all must have");
       return;
     }
 
@@ -100,7 +100,7 @@ function Registration() {
       })
       .then(() => {
         setSuccess(
-          `（Delete）Registration 删除成功：userName = ${delUserName}, moduleCode = ${delModuleCode}`
+          `（Delete）Registration deletion success: userName = ${delUserName}, moduleCode = ${delModuleCode}`
         );
         setDelUserName("");
         setDelModuleCode("");
@@ -109,7 +109,7 @@ function Registration() {
         const msg =
           err.response?.data?.message ||
           err.message ||
-          "（Delete）删除 registration 失败。";
+          "（Delete）Delete registration failed";
         setError(msg);
       })
       .finally(() => {
@@ -127,7 +127,7 @@ function Registration() {
         <Typography sx={{ color: "text.primary" }}>Registration</Typography>
       </Breadcrumbs>
 
-      {/* 统一的错误 / 成功提示 */}
+      {/* hint */}
       <Collapse in={!!error}>
         <Alert severity="error" onClose={closeError} sx={{ mb: 2 }}>
           {error}
@@ -139,7 +139,7 @@ function Registration() {
         </Alert>
       </Collapse>
 
-      {/* ====== Add Registration 表单 ====== */}
+      {/* ====== Add Registration form ====== */}
       <form onSubmit={handleAddSubmit}>
         <Grid container spacing={2} sx={{ maxWidth: 600, mb: 4 }}>
           <Grid item xs={12}>
@@ -174,7 +174,7 @@ function Registration() {
 
       <Divider sx={{ my: 2 }} />
 
-      {/* ====== Delete Registration 表单 ====== */}
+      {/* ====== Delete Registration Form ====== */}
       <form onSubmit={handleDeleteSubmit}>
         <Grid container spacing={2} sx={{ maxWidth: 600 }}>
           <Grid item xs={12}>

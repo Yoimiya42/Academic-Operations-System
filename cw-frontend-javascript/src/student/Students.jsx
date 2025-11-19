@@ -1,25 +1,25 @@
 import React from "react";
 import axios from "axios";
-// 1. 从 @mui/material 导入 Grid (v1) 和其他所需组件
+
 import {
   Breadcrumbs,
   Link,
   Typography,
   Alert,
-  Grid, // 1a. 确保这是 Grid v1
-  IconButton, // 1b. 为删除按钮导入
-  Collapse, // 1c. 为提示信息导入
+  Grid, 
+  IconButton, 
+  Collapse, 
 } from "@mui/material";
-import DeleteIcon from "@mui/icons-material/Delete"; // 1d. 导入删除图标
+import DeleteIcon from "@mui/icons-material/Delete"; 
 import App from "../App";
 import { API_ENDPOINT } from "../config";
 import AddStudent from "./AddStudent";
-import GetStudentById from "./GetStudentById"; // 2. 导入 GetStudentById 组件
+import GetStudentById from "./GetStudentById"; 
 
 function Students() {
   const [students, setStudents] = React.useState([]);
   const [error, setError] = React.useState();
-  const [success, setSuccess] = React.useState(); // 3. 添加 success 状态
+  const [success, setSuccess] = React.useState(); 
 
   React.useEffect(() => {
     updateStudents();
@@ -29,39 +29,37 @@ function Students() {
     axios
       .get(`${API_ENDPOINT}/students`)
       .then((response) => {
-        // 确保 Spring Data REST 结构存在
         if (response.data && response.data._embedded) {
           setStudents(response.data._embedded.students);
         } else {
-          setStudents([]); // 如果没有 _embedded 结构，则设置为空
+          setStudents([]); 
         }
       })
       .catch((response) => {
         setError(response.message);
-        setStudents([]); // 出错时也清空列表
+        setStudents([]); 
       });
   }
 
   /**
-   * 4. 添加删除学生的函数 (deleteStudent 功能)
-   * @param {number} id 要删除的学生 ID
+   * Add Delete function
+   * @param {number} id Studen id which would be deleted
    */
   function handleDelete(id) {
-    setError(null); // 清除旧错误
-    setSuccess(null); // 清除旧成功信息
+    setError(null); 
+    setSuccess(null); 
 
     axios
       .delete(`${API_ENDPOINT}/students/${id}`)
       .then(() => {
         setSuccess(`Student ${id} deleted successfully.`);
-        updateStudents(); // 删除成功后刷新列表
+        updateStudents(); 
       })
       .catch((response) => {
         setError(response.message);
       });
   }
 
-  // 5. 添加辅助函数来关闭提示
   const closeError = () => setError(null);
   const closeSuccess = () => setSuccess(null);
 
@@ -74,7 +72,6 @@ function Students() {
         <Typography sx={{ color: "text.primary" }}>Students</Typography>
       </Breadcrumbs>
 
-      {/* 6. 添加可关闭的提示信息 */}
       <Collapse in={!!error}>
         <Alert severity="error" onClose={closeError} sx={{ mb: 2 }}>
           {error}
@@ -91,7 +88,6 @@ function Students() {
       )}
       {students.length > 0 && (
         <>
-          {/* 7. 修改列表标题，增加 "Actions" 列 */}
           <Grid container style={{ padding: "10px 0", fontWeight: "bold", borderBottom: "2px solid black" }}>
             <Grid item xs={2}>
               Student ID
@@ -105,14 +101,13 @@ function Students() {
             <Grid item xs={2}>
               Username
             </Grid>
-            <Grid item xs={3}> {/* 宽度从 4 改为 3 */}
+            <Grid item xs={3}>
               email
             </Grid>
-            <Grid item xs={1}> {/* 新增 "Actions" 列 */}
+            <Grid item xs={1}> 
               Actions
             </Grid>
           </Grid>
-          {/* 8. 渲染学生列表，增加删除按钮 */}
           {students.map((s) => {
             return (
               <Grid
@@ -121,7 +116,7 @@ function Students() {
                 style={{
                   padding: "10px 0",
                   borderBottom: "1px solid #eee",
-                  alignItems: "center", // 让按钮垂直居中
+                  alignItems: "center", 
                 }}
               >
                 <Grid item xs={2}>
@@ -136,10 +131,10 @@ function Students() {
                 <Grid item xs={2}>
                   {s.userName}
                 </Grid>
-                <Grid item xs={3}> {/* 宽度从 4 改为 3 */}
+                <Grid item xs={3}> 
                   {s.email}
                 </Grid>
-                <Grid item xs={1}> {/* 新增删除按钮 */}
+                <Grid item xs={1}> 
                   <IconButton
                     aria-label="delete student"
                     color="error"
@@ -155,11 +150,9 @@ function Students() {
       )}
       <br />
       
-      {/* 9. 添加 GetStudentById 组件 (getStudentById 功能) */}
       <GetStudentById />
 
       <br />
-      {/* 10. 修改 AddStudent，传递提示处理器 */}
       <AddStudent
         update={updateStudents}
         onError={setError}

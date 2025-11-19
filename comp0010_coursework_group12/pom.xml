@@ -182,7 +182,6 @@
                             <goal>report</goal>
                         </goals>
                     </execution>
-
                     <!-- Add this checking -->
                     <execution>
                         <id>jacoco-check</id>

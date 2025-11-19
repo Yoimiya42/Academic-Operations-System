@@ -2,6 +2,8 @@ package uk.ac.ucl.comp0010.model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -25,6 +27,9 @@ import java.util.Objects;
 @Table(name = "registration", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"student_id", "module_id"})
 })
+@JsonIdentityInfo(
+    generator = ObjectIdGenerators.PropertyGenerator.class,
+    property = "id")
 public class Registration {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)

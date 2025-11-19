@@ -1,6 +1,8 @@
 package uk.ac.ucl.comp0010.model;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,6 +23,9 @@ import java.util.Set;
  */
 @Entity
 @Table(name = "student")
+@JsonIdentityInfo(
+    generator = ObjectIdGenerators.PropertyGenerator.class,
+    property = "id")
 public class Student {
   @Id
   // @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -51,7 +56,6 @@ public class Student {
       fetch = FetchType.LAZY
   )
   // set is to prevent duplicates, all grades are different
-  @JsonManagedReference(value = "student-grade")
   private Set<Grade> grades;
 
   @OneToMany(

@@ -8,11 +8,27 @@ import uk.ac.ucl.comp0010.dto.GradeResponseDto;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Student;
+import uk.ac.ucl.comp0010.repository.GradeRepository;
+import uk.ac.ucl.comp0010.repository.ModuleRepository;
+import uk.ac.ucl.comp0010.repository.StudentRepository;
 import uk.ac.ucl.comp0010.service.GradeService;
 
 @Service
 @Transactional
 public class GradeServiceImpl implements GradeService {
+
+  private final GradeRepository gradeRepository;
+  private final StudentRepository studentRepository;
+  private final ModuleRepository moduleRepository;
+
+  public GradeServiceImpl(
+      GradeRepository gradeRepository,
+      StudentRepository studentRepository,
+      ModuleRepository moduleRepository) {
+    this.gradeRepository = gradeRepository;
+    this.studentRepository = studentRepository;
+    this.moduleRepository = moduleRepository;
+  }
 
   @Override
   public GradeResponseDto createGrade(GradeRequestDto gradeRequestDto) {

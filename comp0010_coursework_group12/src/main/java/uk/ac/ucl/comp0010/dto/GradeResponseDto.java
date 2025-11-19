@@ -13,7 +13,7 @@ import lombok.Value;
  */
 
 @Value
-public class GradeResponseDTO {
+public class GradeResponseDto {
   Long gradeId;
   Integer score;
 

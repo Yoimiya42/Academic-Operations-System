@@ -201,6 +201,11 @@ public class Student {
     this.grades.add(grade);
   }
 
+  public void addGrade(Grade grade) {
+    grade.setStudent(this);
+    this.grades.add(grade);
+  }
+
   public void removeGrade(Grade grade) {
     grades.remove(grade);
     grade.setStudent(null);

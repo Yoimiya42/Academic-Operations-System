@@ -1,22 +1,22 @@
 package uk.ac.ucl.comp0010.service;
 
 import java.util.List;
-import uk.ac.ucl.comp0010.dto.GradeRequestDTO;
-import uk.ac.ucl.comp0010.dto.GradeResponseDTO;
+import uk.ac.ucl.comp0010.dto.GradeRequestDto;
+import uk.ac.ucl.comp0010.dto.GradeResponseDto;
 
 public interface GradeService {
 
-  GradeResponseDTO createGrade(GradeRequestDTO gradeRequestDTO);
+  GradeResponseDto createGrade(GradeRequestDto gradeRequestDto);
 
-  GradeResponseDTO readGrade(Long gradeId);
+  GradeResponseDto readGrade(Long gradeId);
 
   void deleteGrade(Long gradeId);
 
-  GradeResponseDTO updateGrade(Long gradeId, GradeRequestDTO gradeRequestDTO);
+  GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto);
 
-  List<GradeResponseDTO> listGradesByStudent(Long studentId);
+  List<GradeResponseDto> listGradesByStudent(Long studentId);
 
-  List<GradeResponseDTO> listGradesByModule(String moduleCode);
+  List<GradeResponseDto> listGradesByModule(String moduleCode);
 
-  List<GradeResponseDTO> listAllGrades();
+  List<GradeResponseDto> listAllGrades();
 }

@@ -3,8 +3,8 @@ package uk.ac.ucl.comp0010.service.impl;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import uk.ac.ucl.comp0010.dto.GradeRequestDTO;
-import uk.ac.ucl.comp0010.dto.GradeResponseDTO;
+import uk.ac.ucl.comp0010.dto.GradeRequestDto;
+import uk.ac.ucl.comp0010.dto.GradeResponseDto;
 import uk.ac.ucl.comp0010.service.GradeService;
 
 @Service
@@ -12,12 +12,12 @@ import uk.ac.ucl.comp0010.service.GradeService;
 public class GradeServiceImpl implements GradeService {
 
   @Override
-  public GradeResponseDTO createGrade(GradeRequestDTO gradeRequestDTO) {
+  public GradeResponseDto createGrade(GradeRequestDto gradeRequestDto) {
     return null;
   }
 
   @Override
-  public GradeResponseDTO readGrade(Long gradeId) {
+  public GradeResponseDto readGrade(Long gradeId) {
     return null;
   }
 
@@ -27,22 +27,22 @@ public class GradeServiceImpl implements GradeService {
   }
 
   @Override
-  public GradeResponseDTO updateGrade(Long gradeId, GradeRequestDTO gradeRequestDTO) {
+  public GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto) {
     return null;
   }
 
   @Override
-  public List<GradeResponseDTO> listGradesByStudent(Long studentId) {
+  public List<GradeResponseDto> listGradesByStudent(Long studentId) {
     return List.of();
   }
 
   @Override
-  public List<GradeResponseDTO> listGradesByModule(String moduleCode) {
+  public List<GradeResponseDto> listGradesByModule(String moduleCode) {
     return List.of();
   }
 
   @Override
-  public List<GradeResponseDTO> listAllGrades() {
+  public List<GradeResponseDto> listAllGrades() {
     return List.of();
   }
 }

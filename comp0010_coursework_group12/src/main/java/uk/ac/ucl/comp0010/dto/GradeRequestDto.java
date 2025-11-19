@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class GradeRequestDTO {
+public class GradeRequestDto {
 
   @NotNull
   private Long studentId;

@@ -1,7 +1,6 @@
 package uk.ac.ucl.comp0010.service.impl;
 
 import java.util.List;
-import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
@@ -78,7 +77,7 @@ public class GradeServiceImpl implements GradeService {
 
   private Student queryStudent(Long studentId) {
     return studentRepository.findById(studentId)
-        .orElseThrow(() -> new ResourceNotFoundException("Student " + studentId + " not found" ));
+        .orElseThrow(() -> new ResourceNotFoundException("Student " + studentId + " not found"));
   }
 
   private Module queryModule(String moduleCode) {
@@ -88,7 +87,7 @@ public class GradeServiceImpl implements GradeService {
 
   private Grade queryGrade(Long gradeId) {
     return gradeRepository.findById(gradeId)
-        .orElseThrow(() -> new ResourceNotFoundException("Grade not found" ));
+        .orElseThrow(() -> new ResourceNotFoundException("Grade not found"));
   }
 
   private void ensureUnique(Long currentGradeId, Long studentId, String moduleCode) {

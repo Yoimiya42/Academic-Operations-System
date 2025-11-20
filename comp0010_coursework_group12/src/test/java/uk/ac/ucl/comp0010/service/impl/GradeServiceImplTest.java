@@ -20,7 +20,6 @@ import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.repository.GradeRepository;
 import uk.ac.ucl.comp0010.repository.ModuleRepository;
 import uk.ac.ucl.comp0010.repository.StudentRepository;
-import uk.ac.ucl.comp0010.service.GradeService;
 
 class GradeServiceImplTest {
 
@@ -166,6 +165,65 @@ class GradeServiceImplTest {
     assertThrows(ResourceNotFoundException.class, () -> {
       gradeService.readGrade(999L);
     }, "Grade not found");
+  }
+
+  @Test
+  void updateGrade_Success() {
+    when(gradeRepository.findById(grade.getId())).thenReturn(Optional.of(grade));
+    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
+    when(gradeRepository.findByStudentIdAndModuleCode(
+        student.getId(), module.getCode())).thenReturn(Optional.of(grade));
+    when(gradeRepository.save(any(Grade.class))).thenReturn(grade);
+    Integer newScore = 100;
+    grade.setScore(newScore);
+
+    GradeRequestDto anotherRequestDto = new GradeRequestDto(
+        student.getId(),
+        module.getCode(),
+        newScore
+    );
+
+    GradeResponseDto updatedGradeResponseDto = gradeService.updateGrade(
+        grade.getId(), anotherRequestDto);
+
+    assertNotNull(updatedGradeResponseDto);
+    assertEquals(newScore, updatedGradeResponseDto.getScore());
+    assertEquals(student.getId(), updatedGradeResponseDto.getStudentId());
+    assertEquals(module.getCode(), updatedGradeResponseDto.getModuleCode());
+    assertEquals(newScore, grade.getScore());
+    verify(gradeRepository, times(1)).findById(grade.getId());
+    verify(gradeRepository, times(1)).save(grade);
+  }
+
+  @Test
+  void updateGrade_DuplicateGrade_ThrowsDuplicateResourceException()
+      throws NoSuchFieldException, IllegalAccessException {
+    Integer newScore = 100;
+
+    GradeRequestDto anotherRequestDto = new GradeRequestDto(
+        student.getStudentId(),
+        module.getCode(),
+        newScore
+    );
+
+    when(gradeRepository.findById(grade.getId())).thenReturn(Optional.of(grade));
+    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
+
+    Grade otherGrade = new Grade(70, module);
+    Field idField = Grade.class.getDeclaredField("id");
+    idField.setAccessible(true);
+    idField.set(otherGrade, 11L);
+    student.addGrade(otherGrade);
+    when(gradeRepository.findByStudentIdAndModuleCode(student.getId(), module.getCode()))
+        .thenReturn(Optional.of(otherGrade));
+
+    assertThrows(DuplicateResourceException.class, () -> {
+      gradeService.updateGrade(grade.getId(), anotherRequestDto);
+    }, "Grade already exists for student 1 and module COMP0010");
+
+    verify(gradeRepository, never()).save(any(Grade.class));
   }
 
 

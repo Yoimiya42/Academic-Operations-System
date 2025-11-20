@@ -226,5 +226,29 @@ class GradeServiceImplTest {
     verify(gradeRepository, never()).save(any(Grade.class));
   }
 
+  @Test
+  void deleteGrade_Success() {
+
+    when(gradeRepository.findById(grade.getId())).thenReturn(Optional.of(grade));
+    doNothing().when(gradeRepository).deleteById(grade.getId());
+
+    gradeService.deleteGrade(grade.getId());
+
+    verify(gradeRepository, times(1)).deleteById(grade.getId());
+
+    assertFalse(student.getGrades().contains(grade));
+  }
+
+  @Test
+  void deleteGrade_ThrowsResourceNotFoundException() {
+
+    when(gradeRepository.findById(anyLong())).thenReturn(Optional.empty());
+
+    assertThrows(ResourceNotFoundException.class, () -> {
+      gradeService.deleteGrade(999L);
+    }, "Grade not found");
+
+    verify(gradeRepository, never()).deleteById(anyLong());
+  }
 
 }

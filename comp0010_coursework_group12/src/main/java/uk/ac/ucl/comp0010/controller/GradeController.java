@@ -1,0 +1,127 @@
+package uk.ac.ucl.comp0010.controller;
+
+
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import uk.ac.ucl.comp0010.common.Result;
+import uk.ac.ucl.comp0010.dto.GradeRequestDto;
+import uk.ac.ucl.comp0010.dto.GradeResponseDto;
+import uk.ac.ucl.comp0010.service.GradeService;
+
+/**
+ * REST endpoints for managing grade resources.
+ *
+ * @author Fangming Luan
+ */
+
+@RestController
+@RequestMapping("/grades")
+public class GradeController {
+
+  private final GradeService gradeService;
+
+  public GradeController(GradeService gradeService) {
+    this.gradeService = gradeService;
+  }
+
+  /**
+   * Create a new grade.
+   *
+   * @param gradeRequestDto grade creation request
+   * @return                201 with created grade wrapped in Result
+   */
+  @PostMapping
+  public ResponseEntity<Result<GradeResponseDto>> createGrade(
+      @Valid @RequestBody GradeRequestDto gradeRequestDto) {
+    GradeResponseDto gradeResponseDto = gradeService.createGrade(gradeRequestDto);
+    return ResponseEntity
+        .status(HttpStatus.CREATED)
+        .body(Result.success(gradeResponseDto));
+  }
+
+  /**
+   * Read a grade by ID.
+   *
+   * @param gradeId grade identifier
+   * @return        200 with grade data wrapped in Result
+   */
+  @GetMapping("/{gradeId}")
+  public ResponseEntity<Result<GradeResponseDto>> readGrade(
+      @PathVariable Long gradeId) {
+    GradeResponseDto gradeResponseDto = gradeService.readGrade(gradeId);
+
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(Result.success(gradeResponseDto));
+  }
+
+  /**
+   * Update an existing grade.
+   *
+   * @param gradeId           ID of the grade to update
+   * @param gradeRequestDto   grade update request
+   * @return                  200 with updated grade wrapped in Result
+   */
+  @PutMapping("/{gradeId}")
+  public ResponseEntity<Result<GradeResponseDto>> updateGrade(
+      @PathVariable Long gradeId,
+      @Valid @RequestBody GradeRequestDto gradeRequestDto) {
+
+    GradeResponseDto gradeResponseDto = gradeService.updateGrade(gradeId, gradeRequestDto);
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(Result.success(gradeResponseDto));
+  }
+
+  /**
+   * Delete a grade by ID.
+   *
+   * @param gradeId grade identifier
+   * @return        204 with empty data payload
+   */
+  @DeleteMapping("/{gradeId}")
+  public ResponseEntity<Result<GradeResponseDto>> deleteGrade(
+      @PathVariable Long gradeId) {
+    gradeService.deleteGrade(gradeId);
+    return ResponseEntity
+        .status(HttpStatus.NO_CONTENT)
+        .body(Result.success(null));
+  }
+
+  /**
+   * List grades with optional filter.
+   *
+   * @param studentId optional studentId filter
+   * @param moduleCode optional moduleCode filter
+   * @return          list of grades wrapped in Result
+   */
+  @GetMapping
+  public ResponseEntity<Result<List<GradeResponseDto>>> listGrades(
+      @RequestParam(required = false) Long studentId,
+      @RequestParam(required = false) String moduleCode) {
+
+    List<GradeResponseDto> list;
+    if (studentId != null) {
+      list = gradeService.listGradesByStudent(studentId);
+    } else if (moduleCode != null) {
+      list = gradeService.listGradesByModule(moduleCode);
+    } else {
+      list = gradeService.listAllGrades();
+    }
+
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(Result.success(list));
+  }
+}

@@ -75,7 +75,12 @@ public class GradeServiceImpl implements GradeService {
    */
   @Override
   public void deleteGrade(Long gradeId) {
-
+    Grade grade = queryGrade(gradeId);
+    Student student = grade.getStudent();
+    if (student != null) {
+      student.removeGrade(grade);
+    }
+    gradeRepository.deleteById(gradeId);
   }
 
   /**

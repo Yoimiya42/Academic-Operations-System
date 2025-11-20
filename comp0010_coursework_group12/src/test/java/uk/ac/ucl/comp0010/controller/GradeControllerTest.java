@@ -2,11 +2,13 @@ package uk.ac.ucl.comp0010.controller;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -100,7 +102,7 @@ class GradeControllerTest {
   }
 
   @Test
-  @DisplayName("GET/grades/{id} readGrade (returnn 200)")
+  @DisplayName("GET/grades/{gradeId} readGrade (returnn 200)")
   void testReadGrade() throws Exception {
     when(gradeService.readGrade(10L)).thenReturn(gradeResponseDto);
 
@@ -115,4 +117,31 @@ class GradeControllerTest {
 
     verify(gradeService, times(1)).readGrade(10L);
   }
+
+  @Test
+  @DisplayName("PUT/grades/{gradeId} updateGrade (return 200)")
+  void testUpdateGrade() throws Exception {
+
+    GradeResponseDto updated = new GradeResponseDto(
+        10L,
+        100,         // updated score
+        student.getId(),
+        student.getFirstName() + " " + student.getLastName(),
+        module.getCode(),
+        module.getName()
+    );
+
+    when(gradeService.updateGrade(eq(10L), any())).thenReturn(updated);
+
+    mockMvc.perform(
+            put("/api/grades/10")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(gradeRequestDto))
+        )
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.score").value(100));
+
+    verify(gradeService).updateGrade(eq(10L), any());
+  }
+  
 }

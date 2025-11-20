@@ -15,6 +15,13 @@ import uk.ac.ucl.comp0010.repository.ModuleRepository;
 import uk.ac.ucl.comp0010.repository.StudentRepository;
 import uk.ac.ucl.comp0010.service.GradeService;
 
+/**
+ * Implementation of the {@link GradeService} interface.
+ * Handles the business logic for CRUD operations on {@link Grade} entities, including
+ * interaction with repositories and DTO conversions.
+ *
+ * @author Fangming Luan
+ */
 @Service
 @Transactional
 public class GradeServiceImpl implements GradeService {
@@ -23,6 +30,13 @@ public class GradeServiceImpl implements GradeService {
   private final StudentRepository studentRepository;
   private final ModuleRepository moduleRepository;
 
+  /**
+   * Constructs a new GradeServiceImpl.
+   *
+   * @param gradeRepository Repository for Grade entities.
+   * @param studentRepository Repository for Student entities.
+   * @param moduleRepository Repository for Module entities.
+   */
   public GradeServiceImpl(
       GradeRepository gradeRepository,
       StudentRepository studentRepository,
@@ -32,6 +46,9 @@ public class GradeServiceImpl implements GradeService {
     this.moduleRepository = moduleRepository;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public GradeResponseDto createGrade(GradeRequestDto gradeRequestDto) {
     Student student = queryStudent(gradeRequestDto.getStudentId());
@@ -45,16 +62,25 @@ public class GradeServiceImpl implements GradeService {
     return toGradeResponseDto(gradeRepository.save(grade));
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public GradeResponseDto readGrade(Long gradeId) {
     return toGradeResponseDto(queryGrade(gradeId));
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void deleteGrade(Long gradeId) {
 
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto) {
     Grade grade = queryGrade(gradeId);
@@ -70,16 +96,25 @@ public class GradeServiceImpl implements GradeService {
     return toGradeResponseDto(gradeRepository.save(grade));
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public List<GradeResponseDto> listGradesByStudent(Long studentId) {
     return List.of();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public List<GradeResponseDto> listGradesByModule(String moduleCode) {
     return List.of();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public List<GradeResponseDto> listAllGrades() {
     return List.of();

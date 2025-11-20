@@ -1,8 +1,10 @@
 package uk.ac.ucl.comp0010.dto;
 
 
-import lombok.Value;
-
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * Data Transfer Object representing a grade returned to the client.
@@ -12,7 +14,10 @@ import lombok.Value;
  * @author Fangming Luan
  */
 
-@Value
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
 public class GradeResponseDto {
   Long gradeId;
   Integer score;

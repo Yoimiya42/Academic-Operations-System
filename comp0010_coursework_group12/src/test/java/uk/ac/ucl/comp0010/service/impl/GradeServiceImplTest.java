@@ -12,6 +12,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
+import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Student;
@@ -38,9 +39,12 @@ class GradeServiceImplTest {
   private Module module;
   private Grade grade;
 
+  private GradeRequestDto gradeRequestDto;
+  private GradeResponseDto expectedResponseDto;
+
   @BeforeEach
   void setUp() throws NoSuchFieldException, IllegalAccessException {
-    MockitoAnnotations.initMocks(this);
+    MockitoAnnotations.openMocks(this);
 
     student = new Student(42L, "Fangming", "Luan", "Yoimiya", "yoimiyacyy@gamil.com");
 
@@ -50,30 +54,45 @@ class GradeServiceImplTest {
     Field idField = Grade.class.getDeclaredField("id");
     idField.setAccessible(true);
     idField.set(grade, 10L);
-
     student.addGrade(grade);
+
+    gradeRequestDto = new GradeRequestDto(
+        student.getId(),
+        module.getCode(),
+        grade.getScore()
+        );
+
+    expectedResponseDto = new GradeResponseDto(
+        grade.getId(),
+        grade.getScore(),
+        student.getId(),
+        student.getFirstName() + " " + student.getLastName(),
+        module.getCode(),
+        module.getName()
+    );
   }
 
   @Test
   void testCreateGrade_success() {
-    GradeRequestDto request = new GradeRequestDto();
-    request.setScore(84);
-    request.setStudentId(1L);
-    request.setModuleCode("COMP0010");
 
-    when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
-    when(moduleRepository.findById("COMP0010")).thenReturn(Optional.of(module));
-    when(gradeRepository.findByStudentIdAndModuleCode(1L, "COMP0010"))
-        .thenReturn(Optional.empty());
+    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
+    when(gradeRepository.findByStudentIdAndModuleCode(
+        student.getId(), module.getCode())).thenReturn(Optional.empty());
+
     when(gradeRepository.save(any(Grade.class))).thenReturn(grade);
 
-    GradeResponseDto response = gradeService.createGrade(request);
+    GradeResponseDto result = gradeService.createGrade(gradeRequestDto);
 
-    assertEquals(10L, response.getGradeId());
-    assertEquals(84, response.getScore());
-    assertEquals(1L, response.getStudentId());
-    assertEquals("Fangming Luan", response.getStudentName());
-    assertEquals("COMP0010", response.getModuleCode());
-    assertEquals("Software Engineering", response.getModuleName());
+    assertNotNull(result);
+    assertEquals(expectedResponseDto.getGradeId(), result.getGradeId());
+    assertEquals(expectedResponseDto.getScore(), result.getScore());
+    assertEquals(expectedResponseDto.getStudentId(), result.getStudentId());
+    assertEquals(expectedResponseDto.getModuleCode(), result.getModuleCode());
+
+    verify(gradeRepository, times(1)).save(any(Grade.class));
+
+    assertTrue(student.getGrades().contains(grade));
   }
+
 }

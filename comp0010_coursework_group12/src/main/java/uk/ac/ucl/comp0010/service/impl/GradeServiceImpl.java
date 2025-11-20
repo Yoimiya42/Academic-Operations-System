@@ -1,6 +1,7 @@
 package uk.ac.ucl.comp0010.service.impl;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
@@ -32,7 +33,7 @@ public class GradeServiceImpl implements GradeService {
 
   @Override
   public GradeResponseDto createGrade(GradeRequestDto gradeRequestDto) {
-    return null;
+
   }
 
   @Override

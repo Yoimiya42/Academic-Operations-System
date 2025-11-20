@@ -121,7 +121,6 @@ class GradeControllerTest {
   @Test
   @DisplayName("PUT/grades/{gradeId} updateGrade (return 200)")
   void testUpdateGrade() throws Exception {
-
     GradeResponseDto updated = new GradeResponseDto(
         10L,
         100,         // updated score
@@ -134,7 +133,7 @@ class GradeControllerTest {
     when(gradeService.updateGrade(eq(10L), any())).thenReturn(updated);
 
     mockMvc.perform(
-            put("/api/grades/10")
+            put("/grades/10")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(gradeRequestDto))
         )
@@ -143,5 +142,5 @@ class GradeControllerTest {
 
     verify(gradeService).updateGrade(eq(10L), any());
   }
-  
+
 }

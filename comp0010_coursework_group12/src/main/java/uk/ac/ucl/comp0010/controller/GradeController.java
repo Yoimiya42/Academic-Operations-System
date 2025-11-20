@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,7 +37,7 @@ public class GradeController {
    * @return                201 with created grade wrapped in Result
    */
   @PostMapping
-  public ResponseEntity<Result<GradeResponseDto>> createRequestDto(
+  public ResponseEntity<Result<GradeResponseDto>> createGrade(
       @Valid @RequestBody GradeRequestDto gradeRequestDto) {
     GradeResponseDto gradeResponseDto = gradeService.createGrade(gradeRequestDto);
     return ResponseEntity
@@ -51,7 +52,7 @@ public class GradeController {
    * @return        200 with grade data wrapped in Result
    */
   @GetMapping("/{gradeId}")
-  public ResponseEntity<Result<GradeResponseDto>> readRequestDto(
+  public ResponseEntity<Result<GradeResponseDto>> readGrade(
       @PathVariable Long gradeId) {
     GradeResponseDto gradeResponseDto = gradeService.readGrade(gradeId);
 
@@ -60,4 +61,21 @@ public class GradeController {
         .body(Result.success(gradeResponseDto));
   }
 
+  /**
+   * Update an existing grade.
+   *
+   * @param gradeId           ID of the grade to update
+   * @param gradeRequestDto   grade update request
+   * @return                  200 with updated grade wrapped in Result
+   */
+  @PutMapping("/{gradeId}")
+  public ResponseEntity<Result<GradeResponseDto>> updateGrade(
+      @PathVariable Long gradeId,
+      @Valid @RequestBody GradeRequestDto gradeRequestDto) {
+
+    GradeResponseDto gradeResponseDto = gradeService.updateGrade(gradeId, gradeRequestDto);
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(Result.success(gradeResponseDto));
+  }
 }

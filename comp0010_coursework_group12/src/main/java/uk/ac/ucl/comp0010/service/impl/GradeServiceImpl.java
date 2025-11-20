@@ -1,0 +1,173 @@
+package uk.ac.ucl.comp0010.service.impl;
+
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import uk.ac.ucl.comp0010.dto.GradeRequestDto;
+import uk.ac.ucl.comp0010.dto.GradeResponseDto;
+import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
+import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
+import uk.ac.ucl.comp0010.model.Grade;
+import uk.ac.ucl.comp0010.model.Module;
+import uk.ac.ucl.comp0010.model.Student;
+import uk.ac.ucl.comp0010.repository.GradeRepository;
+import uk.ac.ucl.comp0010.repository.ModuleRepository;
+import uk.ac.ucl.comp0010.repository.StudentRepository;
+import uk.ac.ucl.comp0010.service.GradeService;
+
+/**
+ * Implementation of the {@link GradeService} interface.
+ * Handles the business logic for CRUD operations on {@link Grade} entities, including
+ * interaction with repositories and DTO conversions.
+ *
+ * @author Fangming Luan
+ */
+@Service
+@Transactional
+public class GradeServiceImpl implements GradeService {
+
+  private final GradeRepository gradeRepository;
+  private final StudentRepository studentRepository;
+  private final ModuleRepository moduleRepository;
+
+  /**
+   * Constructs a new GradeServiceImpl.
+   *
+   * @param gradeRepository Repository for Grade entities.
+   * @param studentRepository Repository for Student entities.
+   * @param moduleRepository Repository for Module entities.
+   */
+  public GradeServiceImpl(
+      GradeRepository gradeRepository,
+      StudentRepository studentRepository,
+      ModuleRepository moduleRepository) {
+    this.gradeRepository = gradeRepository;
+    this.studentRepository = studentRepository;
+    this.moduleRepository = moduleRepository;
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public GradeResponseDto createGrade(GradeRequestDto gradeRequestDto) {
+    Student student = queryStudent(gradeRequestDto.getStudentId());
+    Module module = queryModule(gradeRequestDto.getModuleCode());
+
+    ensureUnique(null, student.getId(), module.getCode());
+
+    Grade grade = new Grade(gradeRequestDto.getScore(), module);
+    student.addGrade(grade);
+
+    return toGradeResponseDto(gradeRepository.save(grade));
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public GradeResponseDto readGrade(Long gradeId) {
+    return toGradeResponseDto(queryGrade(gradeId));
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto) {
+    Grade grade = queryGrade(gradeId);
+    Student student = queryStudent(gradeRequestDto.getStudentId());
+    Module module = queryModule(gradeRequestDto.getModuleCode());
+
+    ensureUnique(gradeId, student.getId(), module.getCode());
+
+    grade.setScore(gradeRequestDto.getScore());
+
+    return toGradeResponseDto(gradeRepository.save(grade));
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void deleteGrade(Long gradeId) {
+    Grade grade = queryGrade(gradeId);
+    Student student = grade.getStudent();
+    student.removeGrade(grade);
+    gradeRepository.deleteById(gradeId);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public List<GradeResponseDto> listAllGrades() {
+    return gradeRepository.findAll()
+        .stream()
+        .map(this::toGradeResponseDto)
+        .toList();
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public List<GradeResponseDto> listGradesByStudent(Long studentId) {
+    queryStudent(studentId);
+    return gradeRepository.findAllByStudentId(studentId)
+        .stream()
+        .map(this::toGradeResponseDto)
+        .toList();
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public List<GradeResponseDto> listGradesByModule(String moduleCode) {
+    queryModule(moduleCode);
+    return gradeRepository.findAllByModuleCode(moduleCode)
+        .stream()
+        .map(this::toGradeResponseDto)
+        .toList();
+  }
+
+
+  private Student queryStudent(Long studentId) {
+    return studentRepository.findById(studentId)
+        .orElseThrow(() -> new ResourceNotFoundException("Student " + studentId + " not found"));
+  }
+
+  private Module queryModule(String moduleCode) {
+    return moduleRepository.findById(moduleCode)
+        .orElseThrow(() -> new ResourceNotFoundException("Module " + moduleCode + " not found"));
+  }
+
+  private Grade queryGrade(Long gradeId) {
+    return gradeRepository.findById(gradeId)
+        .orElseThrow(() -> new ResourceNotFoundException("Grade not found"));
+  }
+
+  private void ensureUnique(Long currentGradeId, Long studentId, String moduleCode) {
+    gradeRepository.findByStudentIdAndModuleCode(studentId, moduleCode)
+        .filter(grade -> ! grade.getId().equals(currentGradeId))
+        .ifPresent(grade -> {
+          throw new DuplicateResourceException(
+              "Grade already exists for student " + studentId + " and module " + moduleCode);
+        });
+  }
+
+  private GradeResponseDto toGradeResponseDto(Grade grade) {
+    Student student = grade.getStudent();
+    Module module = grade.getModule();
+
+    return new GradeResponseDto(
+        grade.getId(),
+        grade.getScore(),
+        student.getStudentId(),
+        student.getFirstName() + " " + student.getLastName(),
+        module.getCode(),
+        module.getName()
+    );
+  }
+}

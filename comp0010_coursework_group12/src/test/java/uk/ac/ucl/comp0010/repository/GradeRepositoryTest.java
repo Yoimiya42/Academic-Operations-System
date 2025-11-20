@@ -49,7 +49,7 @@ class GradeRepositoryTest {
 
   private Grade persistGrade(Student student, int score, Module module) {
     Grade grade = new Grade(score, module);
-    grade.setStudent(student);
+    student.addGrade(grade);
     return gradeRepository.save(grade);
   }
 

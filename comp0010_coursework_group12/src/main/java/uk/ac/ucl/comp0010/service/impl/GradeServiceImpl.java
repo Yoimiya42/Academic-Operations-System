@@ -81,8 +81,6 @@ public class GradeServiceImpl implements GradeService {
 
     ensureUnique(gradeId, student.getId(), module.getCode());
 
-    grade.setStudent(student);
-    grade.setModule(module);
     grade.setScore(gradeRequestDto.getScore());
 
     return toGradeResponseDto(gradeRepository.save(grade));

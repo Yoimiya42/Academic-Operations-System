@@ -54,6 +54,13 @@ public interface GradeService {
   GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto);
 
   /**
+   * Retrieves a list of all grades in the system.
+   *
+   * @return A list of all GradeResponseDto objects.
+   */
+  List<GradeResponseDto> listAllGrades();
+
+  /**
    * Retrieves a list of all grades for a specific student.
    *
    * @param studentId The unique ID of the student.
@@ -70,11 +77,4 @@ public interface GradeService {
    * @throws ResourceNotFoundException if the module is not found.
    */
   List<GradeResponseDto> listGradesByModule(String moduleCode);
-
-  /**
-   * Retrieves a list of all grades in the system.
-   *
-   * @return A list of all GradeResponseDto objects.
-   */
-  List<GradeResponseDto> listAllGrades();
 }

@@ -105,6 +105,14 @@ public class GradeServiceImpl implements GradeService {
    * {@inheritDoc}
    */
   @Override
+  public List<GradeResponseDto> listAllGrades() {
+    return List.of();
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public List<GradeResponseDto> listGradesByStudent(Long studentId) {
     return List.of();
   }
@@ -117,13 +125,6 @@ public class GradeServiceImpl implements GradeService {
     return List.of();
   }
 
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public List<GradeResponseDto> listAllGrades() {
-    return List.of();
-  }
 
   private Student queryStudent(Long studentId) {
     return studentRepository.findById(studentId)

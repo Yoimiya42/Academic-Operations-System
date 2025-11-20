@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -151,6 +152,48 @@ class GradeControllerTest {
             .andExpect(status().isNoContent());
 
     verify(gradeService).deleteGrade(10L);
+  }
+
+  @Test
+  @DisplayName("GET/grades?studentId=42 - list by student")
+  void testListByStudent() throws Exception {
+
+    when(gradeService.listGradesByStudent(42L))
+        .thenReturn(List.of(gradeResponseDto));
+
+    mockMvc.perform(get("/grades").param("studentId", "42"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data[0].studentId").value(42L));
+
+    verify(gradeService).listGradesByStudent(42L);
+  }
+
+  @Test
+  @DisplayName("GET/grades?ModuleCode=COMP0010 - list by module")
+  void testListByModule() throws Exception {
+
+    when(gradeService.listGradesByModule("COMP0010"))
+        .thenReturn(List.of(gradeResponseDto));
+
+    mockMvc.perform(get("/grades").param("ModuleCode", "COMP0010"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data[0].moduleCode").value("COMP0010"));
+
+    verify(gradeService).listGradesByModule("COMP0010");
+  }
+
+  @Test
+  @DisplayName("GET/grades - list all")
+  void testListAll() throws Exception {
+
+    when(gradeService.listAllGrades())
+        .thenReturn(List.of(gradeResponseDto));
+
+    mockMvc.perform(get("/grades"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data[0].gradeId").value(10L));
+
+    verify(gradeService).listAllGrades();
   }
 
 }

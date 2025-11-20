@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -141,6 +142,15 @@ class GradeControllerTest {
         .andExpect(jsonPath("$.data.score").value(100));
 
     verify(gradeService).updateGrade(eq(10L), any());
+  }
+
+  @Test
+  @DisplayName("DELETE/grades/{gradeId} deleteGrade (return 204)")
+  void testDeleteGrade() throws Exception {
+    mockMvc.perform(delete("/grades/10"))
+            .andExpect(status().isNoContent());
+
+    verify(gradeService).deleteGrade(10L);
   }
 
 }

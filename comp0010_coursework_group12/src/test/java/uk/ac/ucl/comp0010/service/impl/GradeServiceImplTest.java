@@ -133,8 +133,8 @@ class GradeServiceImplTest {
     Grade existingGrade = new Grade(60, module);
     Field idField = Grade.class.getDeclaredField("id");
     idField.setAccessible(true);
-    idField.set(grade, 11L);
-    student.addGrade(grade);
+    idField.set(existingGrade, 11L);
+    student.addGrade(existingGrade);
     when(gradeRepository.findByStudentIdAndModuleCode(student.getId(), module.getCode()))
         .thenReturn(Optional.of(existingGrade));
 

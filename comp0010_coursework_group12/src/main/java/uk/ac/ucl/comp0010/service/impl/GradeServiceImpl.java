@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
+import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
@@ -36,6 +37,8 @@ public class GradeServiceImpl implements GradeService {
   public GradeResponseDto createGrade(GradeRequestDto gradeRequestDto) {
     Student student = queryStudent(gradeRequestDto.getStudentId());
     Module module = queryModule(gradeRequestDto.getModuleCode());
+
+    ensureUnique(null, student.getId(), module.getCode());
 
     Grade grade = new Grade(gradeRequestDto.getScore(), module);
     student.addGrade(grade);
@@ -81,6 +84,15 @@ public class GradeServiceImpl implements GradeService {
   private Module queryModule(String moduleCode) {
     return moduleRepository.findById(moduleCode)
         .orElseThrow(() -> new ResourceNotFoundException("Module " + moduleCode + " not found"));
+  }
+
+  private void ensureUnique(Long currentGradeId, Long studentId, String moduleCode) {
+    gradeRepository.findByStudentIdAndModuleCode(studentId, moduleCode)
+        .filter(grade -> ! grade.getId().equals(currentGradeId))
+        .ifPresent(grade -> {
+          throw new DuplicateResourceException(
+              "Grade already exists for student " + studentId + " and module " + moduleCode);
+        });
   }
 
   private GradeResponseDto toGradeResponseDto(Grade grade) {

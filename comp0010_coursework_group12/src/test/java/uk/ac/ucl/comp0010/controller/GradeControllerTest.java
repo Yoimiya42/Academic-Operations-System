@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -96,5 +97,19 @@ class GradeControllerTest {
 
     verify(gradeService, times(1)).
         createGrade(any(GradeRequestDto.class));
+  }
+
+  @Test
+  @DisplayName("GET/grades/{id} readGrade (returnn 200)")
+  void testReadGrade() throws Exception {
+    when(gradeService.readGrade(10L)).thenReturn(gradeResponseDto);
+
+    mockMvc.perform(get("/grades/10"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.gradeId").value(42L))
+        .andExpect(jsonPath("$.data.studentName").value("Fangming Luan"))
+        .andExpect(jsonPath("$.data.score").value(99));
+
+    verify(gradeService, times(1)).readGrade(10L);
   }
 }

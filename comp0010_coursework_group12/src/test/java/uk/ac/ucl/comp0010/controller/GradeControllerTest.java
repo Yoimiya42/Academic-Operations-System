@@ -106,9 +106,12 @@ class GradeControllerTest {
 
     mockMvc.perform(get("/grades/10"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.data.gradeId").value(42L))
+        .andExpect(jsonPath("$.data.gradeId").value(10L))
+        .andExpect(jsonPath("$.data.score").value(99))
+        .andExpect(jsonPath("$.data.studentId").value(42L))
         .andExpect(jsonPath("$.data.studentName").value("Fangming Luan"))
-        .andExpect(jsonPath("$.data.score").value(99));
+        .andExpect(jsonPath("$.data.moduleCode").value("COMP0010"))
+        .andExpect(jsonPath("$.data.moduleName").value("Software Engineering"));
 
     verify(gradeService, times(1)).readGrade(10L);
   }

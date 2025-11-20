@@ -29,6 +29,11 @@ import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.service.GradeService;
 
+/**
+ * Tests for {@link GradeController}.
+ *
+ * @author Fangming Luan
+ */
 
 @WebMvcTest(controllers = GradeController.class)
 @AutoConfigureMockMvc(addFilters = false)

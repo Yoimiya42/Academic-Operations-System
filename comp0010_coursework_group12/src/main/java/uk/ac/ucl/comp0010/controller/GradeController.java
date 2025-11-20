@@ -21,6 +21,8 @@ import uk.ac.ucl.comp0010.service.GradeService;
 
 /**
  * REST endpoints for managing grade resources.
+ *
+ * @author Fangming Luan
  */
 
 @RestController
@@ -97,6 +99,13 @@ public class GradeController {
         .body(Result.success(null));
   }
 
+  /**
+   * List grades with optional filter.
+   *
+   * @param studentId optional studentId filter
+   * @param moduleCode optional moduleCode filter
+   * @return          list of grades wrapped in Result
+   */
   @GetMapping
   public ResponseEntity<Result<List<GradeResponseDto>>> listGrades(
       @RequestParam(required = false) Long studentId,
@@ -105,9 +114,9 @@ public class GradeController {
     List<GradeResponseDto> list;
     if (studentId != null) {
       list = gradeService.listGradesByStudent(studentId);
-    } else if (moduleCode != null){
+    } else if (moduleCode != null) {
       list = gradeService.listGradesByModule(moduleCode);
-    }else{
+    } else {
       list = gradeService.listAllGrades();
     }
 

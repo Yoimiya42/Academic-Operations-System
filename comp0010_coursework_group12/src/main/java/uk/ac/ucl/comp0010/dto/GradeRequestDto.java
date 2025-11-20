@@ -17,7 +17,6 @@ import lombok.Setter;
  * @author Fangming Luan
  */
 
-@NoArgsConstructor
 @AllArgsConstructor
 @Getter
 public class GradeRequestDto {

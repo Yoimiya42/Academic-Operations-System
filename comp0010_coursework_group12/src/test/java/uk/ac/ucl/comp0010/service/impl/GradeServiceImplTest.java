@@ -300,6 +300,7 @@ class GradeServiceImplTest {
     assertEquals(1, results.size());
     assertEquals(99, results.getFirst().getScore());
     assertEquals("COMP0010", results.getFirst().getModuleCode());
+    assertEquals("Software Engineering", results.getFirst().getModuleName());
 
     verify(studentRepository, times(1)).findById(student.getId());
     verify(gradeRepository, times(1)).findAllByStudentId(student.getId());

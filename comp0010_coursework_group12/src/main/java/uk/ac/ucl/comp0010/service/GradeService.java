@@ -35,14 +35,6 @@ public interface GradeService {
   GradeResponseDto readGrade(Long gradeId);
 
   /**
-   * Deletes a grade identified by its unique ID.
-   *
-   * @param gradeId The unique ID of the grade to delete.
-   * @throws ResourceNotFoundException if the grade with the given ID is not found.
-   */
-  void deleteGrade(Long gradeId);
-
-  /**
    * Updates an existing grade identified by its ID with new details.
    *
    * @param gradeId The unique ID of the grade to update.
@@ -52,6 +44,14 @@ public interface GradeService {
    * @throws DuplicateResourceException if the update would create a duplicate grade entry.
    */
   GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto);
+
+  /**
+   * Deletes a grade identified by its unique ID.
+   *
+   * @param gradeId The unique ID of the grade to delete.
+   * @throws ResourceNotFoundException if the grade with the given ID is not found.
+   */
+  void deleteGrade(Long gradeId);
 
   /**
    * Retrieves a list of all grades in the system.

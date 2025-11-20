@@ -74,17 +74,6 @@ public class GradeServiceImpl implements GradeService {
    * {@inheritDoc}
    */
   @Override
-  public void deleteGrade(Long gradeId) {
-    Grade grade = queryGrade(gradeId);
-    Student student = grade.getStudent();
-    student.removeGrade(grade);
-    gradeRepository.deleteById(gradeId);
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
   public GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto) {
     Grade grade = queryGrade(gradeId);
     Student student = queryStudent(gradeRequestDto.getStudentId());
@@ -97,6 +86,17 @@ public class GradeServiceImpl implements GradeService {
     grade.setScore(gradeRequestDto.getScore());
 
     return toGradeResponseDto(gradeRepository.save(grade));
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void deleteGrade(Long gradeId) {
+    Grade grade = queryGrade(gradeId);
+    Student student = grade.getStudent();
+    student.removeGrade(grade);
+    gradeRepository.deleteById(gradeId);
   }
 
   /**

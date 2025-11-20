@@ -95,4 +95,29 @@ class GradeServiceImplTest {
     assertTrue(student.getGrades().contains(grade));
   }
 
+  void createGrade_StudentNotFound_ThrowsResourceNotFoundException() {
+    when(studentRepository.findById(student.getId())).thenReturn(Optional.empty());
+    
+    assertThrows(ResourceNotFoundException.class, () -> {
+      gradeService.createGrade(gradeRequestDto);
+    }, "Student 1 not found");
+
+    verify(moduleRepository, never()).findById(anyString());
+    verify(gradeRepository, never()).save(any(Grade.class));
+  }
+
+  @Test
+  void createGrade_ModuleNotFound_ThrowsResourceNotFoundException() {
+
+    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(moduleRepository.findById(module.getCode())).thenReturn(Optional.empty());
+
+    assertThrows(ResourceNotFoundException.class, () -> {
+      gradeService.createGrade(gradeRequestDto);
+    }, "Module COMP0010 not found");
+
+    verify(gradeRepository, never()).findByStudentIdAndModuleCode(anyLong(), anyString()); // 确保 ensureUnique 未被调用
+    verify(gradeRepository, never()).save(any(Grade.class));
+  }
+
 }

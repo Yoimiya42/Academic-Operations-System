@@ -34,7 +34,13 @@ public class GradeServiceImpl implements GradeService {
 
   @Override
   public GradeResponseDto createGrade(GradeRequestDto gradeRequestDto) {
+    Student student = queryStudent(gradeRequestDto.getStudentId());
+    Module module = queryModule(gradeRequestDto.getModuleCode());
 
+    Grade grade = new Grade(gradeRequestDto.getScore(), module);
+    student.addGrade(grade);
+
+    return toGradeResponseDto(gradeRepository.save(grade));
   }
 
   @Override
@@ -67,8 +73,15 @@ public class GradeServiceImpl implements GradeService {
     return List.of();
   }
 
+  private Student queryStudent(Long studentId) {
+    return studentRepository.findById(studentId)
+        .orElseThrow(() -> new ResourceNotFoundException("Student " + studentId + " not found" ));
+  }
 
-
+  private Module queryModule(String moduleCode) {
+    return moduleRepository.findById(moduleCode)
+        .orElseThrow(() -> new ResourceNotFoundException("Module " + moduleCode + " not found"));
+  }
 
   private GradeResponseDto toGradeResponseDto(Grade grade) {
     Student student = grade.getStudent();

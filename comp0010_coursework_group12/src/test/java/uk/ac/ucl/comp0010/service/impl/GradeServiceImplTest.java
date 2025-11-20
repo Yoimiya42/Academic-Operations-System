@@ -12,6 +12,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
+import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
@@ -60,7 +61,7 @@ class GradeServiceImplTest {
         student.getId(),
         module.getCode(),
         grade.getScore()
-        );
+    );
 
     expectedResponseDto = new GradeResponseDto(
         grade.getId(),
@@ -117,8 +118,30 @@ class GradeServiceImplTest {
       gradeService.createGrade(gradeRequestDto);
     }, "Module COMP0010 not found");
 
-    verify(gradeRepository, never()).findByStudentIdAndModuleCode(anyLong(), anyString()); // 确保 ensureUnique 未被调用
+    verify(gradeRepository, never()).findByStudentIdAndModuleCode(anyLong(),
+        anyString()); // 确保 ensureUnique 未被调用
     verify(gradeRepository, never()).save(any(Grade.class));
   }
 
+  @Test
+  void createGrade_DuplicateGrade_ThrowsDuplicateResourceException()
+      throws NoSuchFieldException, IllegalAccessException {
+
+    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
+
+    Grade existingGrade = new Grade(60, module);
+    Field idField = Grade.class.getDeclaredField("id");
+    idField.setAccessible(true);
+    idField.set(grade, 11L);
+    student.addGrade(grade);
+    when(gradeRepository.findByStudentIdAndModuleCode(student.getId(), module.getCode()))
+        .thenReturn(Optional.of(existingGrade));
+
+    assertThrows(DuplicateResourceException.class, () -> {
+      gradeService.createGrade(gradeRequestDto);
+    }, "Grade already exists for student 1 and module COMP0010");
+
+    verify(gradeRepository, never()).save(any(Grade.class));
+  }
 }

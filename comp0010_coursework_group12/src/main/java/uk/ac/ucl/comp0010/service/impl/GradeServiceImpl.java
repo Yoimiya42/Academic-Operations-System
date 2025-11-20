@@ -57,7 +57,17 @@ public class GradeServiceImpl implements GradeService {
 
   @Override
   public GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto) {
-    return null;
+    Grade grade = queryGrade(gradeId);
+    Student student = queryStudent(gradeRequestDto.getStudentId());
+    Module module = queryModule(gradeRequestDto.getModuleCode());
+
+    ensureUnique(gradeId, student.getId(), module.getCode());
+
+    grade.setStudent(student);
+    grade.setModule(module);
+    grade.setScore(gradeRequestDto.getScore());
+
+    return toGradeResponseDto(gradeRepository.save(grade));
   }
 
   @Override

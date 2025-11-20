@@ -48,7 +48,7 @@ public class GradeServiceImpl implements GradeService {
 
   @Override
   public GradeResponseDto readGrade(Long gradeId) {
-    return null;
+    return toGradeResponseDto(queryGrade(gradeId));
   }
 
   @Override
@@ -84,6 +84,11 @@ public class GradeServiceImpl implements GradeService {
   private Module queryModule(String moduleCode) {
     return moduleRepository.findById(moduleCode)
         .orElseThrow(() -> new ResourceNotFoundException("Module " + moduleCode + " not found"));
+  }
+
+  private Grade queryGrade(Long gradeId) {
+    return gradeRepository.findById(gradeId)
+        .orElseThrow(() -> new ResourceNotFoundException("Grade not found" ));
   }
 
   private void ensureUnique(Long currentGradeId, Long studentId, String moduleCode) {

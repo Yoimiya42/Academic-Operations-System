@@ -74,7 +74,7 @@ class GradeServiceImplTest {
   }
 
   @Test
-  void testCreateGrade_success() {
+  void testCreateGrade_Success() {
 
     when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
     when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
@@ -83,13 +83,13 @@ class GradeServiceImplTest {
 
     when(gradeRepository.save(any(Grade.class))).thenReturn(grade);
 
-    GradeResponseDto result = gradeService.createGrade(gradeRequestDto);
+    GradeResponseDto responseDto = gradeService.createGrade(gradeRequestDto);
 
-    assertNotNull(result);
-    assertEquals(expectedResponseDto.getGradeId(), result.getGradeId());
-    assertEquals(expectedResponseDto.getScore(), result.getScore());
-    assertEquals(expectedResponseDto.getStudentId(), result.getStudentId());
-    assertEquals(expectedResponseDto.getModuleCode(), result.getModuleCode());
+    assertNotNull(responseDto);
+    assertEquals(expectedResponseDto.getGradeId(), responseDto.getGradeId());
+    assertEquals(expectedResponseDto.getScore(), responseDto.getScore());
+    assertEquals(expectedResponseDto.getStudentId(), responseDto.getStudentId());
+    assertEquals(expectedResponseDto.getModuleCode(), responseDto.getModuleCode());
 
     verify(gradeRepository, times(1)).save(any(Grade.class));
 
@@ -144,4 +144,29 @@ class GradeServiceImplTest {
 
     verify(gradeRepository, never()).save(any(Grade.class));
   }
+
+  @Test
+  void readGrade_Success() {
+    when(gradeRepository.findById(grade.getId())).thenReturn(Optional.of(grade));
+
+    GradeResponseDto gradeResponseDto = gradeService.readGrade(grade.getId());
+
+    assertNotNull(gradeResponseDto);
+    assertEquals(expectedResponseDto.getGradeId(), gradeResponseDto.getGradeId());
+    assertEquals(expectedResponseDto.getScore(), gradeResponseDto.getScore());
+    assertEquals(expectedResponseDto.getStudentId(), gradeResponseDto.getStudentId());
+    assertEquals(expectedResponseDto.getModuleCode(), gradeResponseDto.getModuleCode());
+    verify(gradeRepository, times(1)).findById(grade.getId());
+  }
+
+  @Test
+  void readGrade_ThrowsResourceNotFoundException() {
+    when(gradeRepository.findById(anyLong())).thenReturn(Optional.empty());
+
+    assertThrows(ResourceNotFoundException.class, () -> {
+      gradeService.readGrade(999L);
+    }, "Grade not found");
+  }
+
+
 }

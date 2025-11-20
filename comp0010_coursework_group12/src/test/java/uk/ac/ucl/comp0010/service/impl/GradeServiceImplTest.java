@@ -241,7 +241,6 @@ class GradeServiceImplTest {
 
   @Test
   void testDeleteGrade_Success() {
-
     when(gradeRepository.findById(grade.getId())).thenReturn(Optional.of(grade));
     doNothing().when(gradeRepository).deleteById(grade.getId());
 
@@ -254,7 +253,6 @@ class GradeServiceImplTest {
 
   @Test
   void testDeleteGrade_ThrowsResourceNotFoundException() {
-
     when(gradeRepository.findById(anyLong())).thenReturn(Optional.empty());
 
     assertThrows(ResourceNotFoundException.class, () -> {
@@ -266,7 +264,6 @@ class GradeServiceImplTest {
 
   @Test
   void testListAllGrades_Success() {
-
     List<Grade> grades = List.of(grade, grade2);
     when(gradeRepository.findAll()).thenReturn(grades);
 

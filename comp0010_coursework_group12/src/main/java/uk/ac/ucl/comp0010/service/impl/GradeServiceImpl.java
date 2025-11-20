@@ -77,9 +77,7 @@ public class GradeServiceImpl implements GradeService {
   public void deleteGrade(Long gradeId) {
     Grade grade = queryGrade(gradeId);
     Student student = grade.getStudent();
-    if (student != null) {
-      student.removeGrade(grade);
-    }
+    student.removeGrade(grade);
     gradeRepository.deleteById(gradeId);
   }
 
@@ -106,7 +104,10 @@ public class GradeServiceImpl implements GradeService {
    */
   @Override
   public List<GradeResponseDto> listAllGrades() {
-    return List.of();
+    return gradeRepository.findAll()
+        .stream()
+        .map(this::toGradeResponseDto)
+        .toList();
   }
 
   /**
@@ -114,7 +115,11 @@ public class GradeServiceImpl implements GradeService {
    */
   @Override
   public List<GradeResponseDto> listGradesByStudent(Long studentId) {
-    return List.of();
+    queryStudent(studentId);
+    return gradeRepository.findAllByStudentId(studentId)
+        .stream()
+        .map(this::toGradeResponseDto)
+        .toList();
   }
 
   /**
@@ -122,7 +127,11 @@ public class GradeServiceImpl implements GradeService {
    */
   @Override
   public List<GradeResponseDto> listGradesByModule(String moduleCode) {
-    return List.of();
+    queryModule(moduleCode);
+    return gradeRepository.findAllByModuleCode(moduleCode)
+        .stream()
+        .map(this::toGradeResponseDto)
+        .toList();
   }
 
 

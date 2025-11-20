@@ -175,7 +175,7 @@ class GradeControllerTest {
     when(gradeService.listGradesByModule("COMP0010"))
         .thenReturn(List.of(gradeResponseDto));
 
-    mockMvc.perform(get("/grades").param("ModuleCode", "COMP0010"))
+    mockMvc.perform(get("/grades").param("moduleCode", "COMP0010"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].moduleCode").value("COMP0010"));
 

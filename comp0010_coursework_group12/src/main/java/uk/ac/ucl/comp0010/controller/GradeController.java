@@ -2,6 +2,7 @@ package uk.ac.ucl.comp0010.controller;
 
 
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.ucl.comp0010.common.Result;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
@@ -93,5 +95,24 @@ public class GradeController {
     return ResponseEntity
         .status(HttpStatus.NO_CONTENT)
         .body(Result.success(null));
+  }
+
+  @GetMapping
+  public ResponseEntity<Result<List<GradeResponseDto>>> listGrades(
+      @RequestParam(required = false) Long studentId,
+      @RequestParam(required = false) String moduleCode) {
+
+    List<GradeResponseDto> list;
+    if (studentId != null) {
+      list = gradeService.listGradesByStudent(studentId);
+    } else if (moduleCode != null){
+      list = gradeService.listGradesByModule(moduleCode);
+    }else{
+      list = gradeService.listAllGrades();
+    }
+
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(Result.success(list));
   }
 }

@@ -12,7 +12,7 @@ import uk.ac.ucl.comp0010.service.GradeService;
 @RestController
 @RequestMapping("/grades")
 public class GradeController {
-  
+
   private GradeService gradeService;
 
   public GradeController(GradeService gradeService) {

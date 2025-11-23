@@ -107,10 +107,6 @@ public class Student {
   }
 
   // Getter and Setter
-  public Long getId() {
-    return id;
-  }
-
   public Long getStudentId() {
     return id;
   }

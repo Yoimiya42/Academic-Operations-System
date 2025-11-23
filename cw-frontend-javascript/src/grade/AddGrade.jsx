@@ -1,21 +1,30 @@
 import React from "react";
 import axios from "axios";
 import {
-  Paper,
-  Button,
-  Typography,
-  Select,
-  MenuItem,
-  TextField,
   Alert,
+  Button,
+  MenuItem,
+  Paper,
+  Select,
+  Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
 import { API_ENDPOINT } from "../config";
 
 function AddGrade(props) {
-  const [grade, setGrade] = React.useState({});
+  const emptyGrade = {
+    gradeId: "",
+    studentId: "",
+    moduleCode: "",
+    score: "",
+  };
+
+  const [grade, setGrade] = React.useState(emptyGrade);
   const [students, setStudents] = React.useState([]);
-  const [modules, setModules] = React.useState();
+  const [modules, setModules] = React.useState([]);
   const [error, setError] = React.useState();
+  const [success, setSuccess] = React.useState();
 
   React.useEffect(() => {
     axios
@@ -31,65 +40,161 @@ function AddGrade(props) {
       .catch((response) => setError(response.message));
   }, []);
 
-  function request() {
-    axios
-      .post(`${API_ENDPOINT}/grades/addGrade`, grade)
-      .then(() => {
-        props.update();
-      })
-      .catch((response) => {
-        setError(response.message);
+  React.useEffect(() => {
+    if (props.initialGrade) {
+      setGrade({
+        gradeId: props.initialGrade.gradeId ?? "",
+        studentId: props.initialGrade.studentId ?? "",
+        moduleCode: props.initialGrade.moduleCode ?? "",
+        score: props.initialGrade.score ?? "",
       });
+    }
+  }, [props.initialGrade]);
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setGrade({ ...grade, [name]: value });
+  }
+
+  function addRequest() {
+    clearStatus();
+
+    axios
+      .post(`${API_ENDPOINT}/grades`, {
+        studentId: grade.studentId ? Number(grade.studentId) : null,
+        moduleCode: grade.moduleCode,
+        score: grade.score ? Number(grade.score) : null,
+      })
+      .then(() => {
+        const successMsg = "Grade added successfully.";
+        handleSuccess(successMsg);
+      })
+      .catch((response) => handleError(response, "ADD"));
+  }
+
+  function updateRequest() {
+    clearStatus();
+
+    if (!grade.gradeId) {
+      handleError({ message: "Grade ID is required for update." });
+      return;
+    }
+
+    axios
+      .put(`${API_ENDPOINT}/grades/${grade.gradeId}`, {
+        studentId: grade.studentId ? Number(grade.studentId) : null,
+        moduleCode: grade.moduleCode,
+        score: grade.score ? Number(grade.score) : null,
+      })
+      .then(() => {
+        const successMsg = `Grade ${grade.gradeId} updated successfully.`;
+        handleSuccess(successMsg);
+      })
+      .catch((response) => handleError(response, "UPDATE"));
+  }
+
+  function handleSuccess(message) {
+    setSuccess(message);
+    if (props.onSuccess) props.onSuccess(message);
+
+    props.update();
+    setGrade(emptyGrade);
+    if (props.onClearInitial) props.onClearInitial();
+  }
+
+  function handleError(response, actionLabel) {
+    const prefix = actionLabel ? `${actionLabel} Error: ` : "";
+    const errorMsg = `${prefix}${response.message ?? "Unexpected error"}`;
+    setError(errorMsg);
+    if (props.onError) props.onError(errorMsg);
+  }
+
+  function clearStatus() {
+    setError(null);
+    setSuccess(null);
+    if (props.onError) props.onError(null);
+    if (props.onSuccess) props.onSuccess(null);
+  }
+
+  function resetForm() {
+    clearStatus();
+    setGrade(emptyGrade);
+    if (props.onClearInitial) props.onClearInitial();
   }
 
   return (
     <Paper sx={{ padding: "30px" }}>
-      <Typography variant="h5">Add Grade</Typography>
+      <Typography variant="h5">Manage Grade</Typography>
       <br />
-      <br />
-      <Select
-        sx={{ minWidth: "300px" }}
-        value={grade.student_id ?? ""}
-        onChange={(e) => setGrade({ ...grade, student_id: e.target.value })}
-        label="Student"
-      >
-        {students &&
-          students.map((s) => {
-            return (
-              <MenuItem
-                key={s.id}
-                value={s.id}
-              >{`${s.firstName} ${s.lastName} (${s.id})`}</MenuItem>
-            );
-          })}
-      </Select>
-      <Select
-        sx={{ minWidth: "300px" }}
-        value={grade.module_code ?? ""}
-        onChange={(e) => setGrade({ ...grade, module_code: e.target.value })}
-        label="Module"
-      >
-        {modules &&
-          modules.map((m) => {
-            return (
-              <MenuItem
-                key={m.code}
-                value={m.code}
-              >{`${m.code} ${m.name}`}</MenuItem>
-            );
-          })}
-      </Select>
-      <TextField
-        label="Score"
-        value={grade.score ?? 0}
-        onChange={(e) => setGrade({ ...grade, score: e.target.value })}
-      />
-      <br />
-      <br />
-      <Button onClick={request}>Add</Button>
-      <br />
+      <Stack spacing={2}>
+        <TextField
+          label="Grade ID"
+          name="gradeId"
+          type="number"
+          value={grade.gradeId}
+          onChange={handleChange}
+          helperText="Required for updates"
+        />
+        <Select
+          sx={{ minWidth: "300px" }}
+          name="studentId"
+          value={grade.studentId}
+          onChange={handleChange}
+          displayEmpty
+        >
+          <MenuItem value="" disabled>
+            Select Student
+          </MenuItem>
+          {students &&
+            students.map((s) => {
+              return (
+                <MenuItem
+                  key={s.id}
+                  value={s.id}
+                >{`${s.firstName} ${s.lastName} (${s.id})`}</MenuItem>
+              );
+            })}
+        </Select>
+        <Select
+          sx={{ minWidth: "300px" }}
+          name="moduleCode"
+          value={grade.moduleCode}
+          onChange={handleChange}
+          displayEmpty
+        >
+          <MenuItem value="" disabled>
+            Select Module
+          </MenuItem>
+          {modules &&
+            modules.map((m) => {
+              return (
+                <MenuItem key={m.code} value={m.code}>{`${m.code} ${m.name}`}</MenuItem>
+              );
+            })}
+        </Select>
+        <TextField
+          label="Score"
+          name="score"
+          type="number"
+          value={grade.score}
+          onChange={handleChange}
+          inputProps={{ min: 0, max: 100 }}
+        />
+        <Stack direction="row" spacing={2}>
+          <Button onClick={addRequest} variant="contained" color="primary">
+            Add Grade
+          </Button>
+          <Button onClick={updateRequest} variant="contained" color="secondary">
+            Update Grade
+          </Button>
+          <Button onClick={resetForm} variant="outlined">
+            Reset
+          </Button>
+        </Stack>
+      </Stack>
       <br />
       {error && <Alert color="error">{error}</Alert>}
+      {success && <Alert color="success">{success}</Alert>}
     </Paper>
   );
 }

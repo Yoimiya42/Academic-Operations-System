@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.enums.ResultCode;
 import uk.ac.ucl.comp0010.exception.RegistrationAlreadyExistsException;
-import uk.ac.ucl.comp0010.exception.RegistrationNotFoundException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
@@ -56,7 +55,7 @@ public class RegistrationService {
           existingRegistration.getStudent().getUserName().equals(userName);
 
       if (sameModule && sameUser) {
-        throw new ResourceNotFoundException(ResultCode.REGISTRATION_NOT_FOUND,
+        throw new RegistrationAlreadyExistsException(
             "Registration for " + userName + " on module "
                 + module.getName() + " already exists");
       }

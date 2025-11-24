@@ -23,7 +23,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import uk.ac.ucl.comp0010.enums.ResultCode;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.exception.RegistrationAlreadyExistsException;
-import uk.ac.ucl.comp0010.exception.RegistrationNotFoundException;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;

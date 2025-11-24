@@ -55,7 +55,7 @@ public class GradeServiceImpl implements GradeService {
     Student student = queryStudent(gradeRequestDto.getStudentId());
     Module module = queryModule(gradeRequestDto.getModuleCode());
 
-    ensureUnique(null, student.getStudentId(), module.getCode());
+    ensureUnique(null, student.getId(), module.getCode());
 
     Grade grade = new Grade(gradeRequestDto.getScore(), module);
     student.addGrade(grade);
@@ -80,7 +80,7 @@ public class GradeServiceImpl implements GradeService {
     Student student = queryStudent(gradeRequestDto.getStudentId());
     Module module = queryModule(gradeRequestDto.getModuleCode());
 
-    ensureUnique(gradeId, student.getStudentId(), module.getCode());
+    ensureUnique(gradeId, student.getId(), module.getCode());
 
     grade.setScore(gradeRequestDto.getScore());
 
@@ -168,7 +168,7 @@ public class GradeServiceImpl implements GradeService {
     return new GradeResponseDto(
         grade.getId(),
         grade.getScore(),
-        student.getStudentId(),
+        student.getId(),
         student.getFirstName() + " " + student.getLastName(),
         module.getCode(),
         module.getName()

@@ -1,7 +1,6 @@
 package uk.ac.ucl.comp0010.model;
 
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -107,7 +106,7 @@ public class Student {
   }
 
   // Getter and Setter
-  public Long getStudentId() {
+  public Long getId() {
     return id;
   }
 

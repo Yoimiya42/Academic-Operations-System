@@ -20,10 +20,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import uk.ac.ucl.comp0010.exception.ModuleNotFoundException;
+import uk.ac.ucl.comp0010.enums.ResultCode;
+import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.exception.RegistrationAlreadyExistsException;
 import uk.ac.ucl.comp0010.exception.RegistrationNotFoundException;
-import uk.ac.ucl.comp0010.exception.StudentNotFoundException;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;
@@ -72,7 +72,7 @@ class RegistrationServiceTest {
         // cant find student
         when(studentRepository.findByUserName(userName)).thenReturn(Optional.empty());
 
-        assertThrows(StudentNotFoundException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> registrationService.addRegistration(userName, moduleCode));
 
         // shouldn't check module in this case
@@ -90,7 +90,7 @@ class RegistrationServiceTest {
         // no module found
         when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.empty());
 
-        assertThrows(ModuleNotFoundException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> registrationService.addRegistration(userName, moduleCode));
     }
 
@@ -157,7 +157,7 @@ class RegistrationServiceTest {
         // empty set，contains must be false
         when(student.getRegistrations()).thenReturn(new HashSet<>());
 
-        assertThrows(RegistrationNotFoundException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> registrationService.deleteRegistration(userName, moduleCode));
 
         // not found, cannot call removeRegistration
@@ -172,7 +172,7 @@ class RegistrationServiceTest {
         // cannot find student
         when(studentRepository.findByUserName(userName)).thenReturn(Optional.empty());
 
-        assertThrows(StudentNotFoundException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> registrationService.deleteRegistration(userName, moduleCode));
 
         // shouldn't check module
@@ -190,7 +190,7 @@ class RegistrationServiceTest {
         // cannot find module
         when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.empty());
 
-        assertThrows(ModuleNotFoundException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> registrationService.deleteRegistration(userName, moduleCode));
     }
 
@@ -219,7 +219,7 @@ class RegistrationServiceTest {
 
         when(studentRepository.findByUserName(userName)).thenReturn(Optional.empty());
 
-        assertThrows(StudentNotFoundException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> registrationService.getStudentRegistrations(userName));
     }
 
@@ -248,7 +248,7 @@ class RegistrationServiceTest {
 
         when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.empty());
 
-        assertThrows(ModuleNotFoundException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> registrationService.getModuleRegistrations(moduleCode));
     }
 }

@@ -61,15 +61,15 @@ class GradeServiceImplTest {
     grade2 = createGradeEntity(student2, module2, 20L, 100);
 
     gradeRequestDto = new GradeRequestDto(
-        student.getId(),
+        student.getStudentId(),
         module.getCode(),
         grade.getScore()
     );
 
     expectedResponseDto = new GradeResponseDto(
-        grade.getId(),
+        grade.getStudentId(),
         grade.getScore(),
-        student.getId(),
+        student.getStudentId(),
         student.getFirstName() + " " + student.getLastName(),
         module.getCode(),
         module.getName()
@@ -88,10 +88,10 @@ class GradeServiceImplTest {
   @Test
   void testCreateGrade_Success() {
 
-    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(studentRepository.findById(student.getStudentId())).thenReturn(Optional.of(student));
     when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
     when(gradeRepository.findByStudentIdAndModuleCode(
-        student.getId(), module.getCode())).thenReturn(Optional.empty());
+        student.getStudentId(), module.getCode())).thenReturn(Optional.empty());
 
     when(gradeRepository.save(any(Grade.class))).thenReturn(grade);
 
@@ -110,7 +110,7 @@ class GradeServiceImplTest {
 
   @Test
   void testCreateGrade_StudentNotFound_ThrowsResourceNotFoundException() {
-    when(studentRepository.findById(student.getId())).thenReturn(Optional.empty());
+    when(studentRepository.findById(student.getStudentId())).thenReturn(Optional.empty());
 
     assertThrows(ResourceNotFoundException.class, () -> {
       gradeService.createGrade(gradeRequestDto);
@@ -123,7 +123,7 @@ class GradeServiceImplTest {
   @Test
   void testCreateGrade_ModuleNotFound_ThrowsResourceNotFoundException() {
 
-    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(studentRepository.findById(student.getStudentId())).thenReturn(Optional.of(student));
     when(moduleRepository.findById(module.getCode())).thenReturn(Optional.empty());
 
     assertThrows(ResourceNotFoundException.class, () -> {
@@ -139,7 +139,7 @@ class GradeServiceImplTest {
   void testCreateGrade_DuplicateGrade_ThrowsDuplicateResourceException()
       throws NoSuchFieldException, IllegalAccessException {
 
-    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(studentRepository.findById(student.getStudentId())).thenReturn(Optional.of(student));
     when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
 
     Grade existingGrade = new Grade(60, module);
@@ -147,7 +147,7 @@ class GradeServiceImplTest {
     idField.setAccessible(true);
     idField.set(existingGrade, 11L);
     student.addGrade(existingGrade);
-    when(gradeRepository.findByStudentIdAndModuleCode(student.getId(), module.getCode()))
+    when(gradeRepository.findByStudentIdAndModuleCode(student.getStudentId(), module.getCode()))
         .thenReturn(Optional.of(existingGrade));
 
     assertThrows(DuplicateResourceException.class, () -> {
@@ -159,16 +159,16 @@ class GradeServiceImplTest {
 
   @Test
   void testReadGrade_Success() {
-    when(gradeRepository.findById(grade.getId())).thenReturn(Optional.of(grade));
+    when(gradeRepository.findById(grade.getStudentId())).thenReturn(Optional.of(grade));
 
-    GradeResponseDto gradeResponseDto = gradeService.readGrade(grade.getId());
+    GradeResponseDto gradeResponseDto = gradeService.readGrade(grade.getStudentId());
 
     assertNotNull(gradeResponseDto);
     assertEquals(expectedResponseDto.getGradeId(), gradeResponseDto.getGradeId());
     assertEquals(expectedResponseDto.getScore(), gradeResponseDto.getScore());
     assertEquals(expectedResponseDto.getStudentId(), gradeResponseDto.getStudentId());
     assertEquals(expectedResponseDto.getModuleCode(), gradeResponseDto.getModuleCode());
-    verify(gradeRepository, times(1)).findById(grade.getId());
+    verify(gradeRepository, times(1)).findById(grade.getStudentId());
   }
 
   @Test
@@ -182,30 +182,30 @@ class GradeServiceImplTest {
 
   @Test
   void testUpdateGrade_Success() {
-    when(gradeRepository.findById(grade.getId())).thenReturn(Optional.of(grade));
-    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(gradeRepository.findById(grade.getStudentId())).thenReturn(Optional.of(grade));
+    when(studentRepository.findById(student.getStudentId())).thenReturn(Optional.of(student));
     when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
     when(gradeRepository.findByStudentIdAndModuleCode(
-        student.getId(), module.getCode())).thenReturn(Optional.of(grade));
+        student.getStudentId(), module.getCode())).thenReturn(Optional.of(grade));
     when(gradeRepository.save(any(Grade.class))).thenReturn(grade);
     Integer newScore = 100;
     grade.setScore(newScore);
 
     GradeRequestDto anotherRequestDto = new GradeRequestDto(
-        student.getId(),
+        student.getStudentId(),
         module.getCode(),
         newScore
     );
 
     GradeResponseDto updatedGradeResponseDto = gradeService.updateGrade(
-        grade.getId(), anotherRequestDto);
+        grade.getStudentId(), anotherRequestDto);
 
     assertNotNull(updatedGradeResponseDto);
     assertEquals(newScore, updatedGradeResponseDto.getScore());
-    assertEquals(student.getId(), updatedGradeResponseDto.getStudentId());
+    assertEquals(student.getStudentId(), updatedGradeResponseDto.getStudentId());
     assertEquals(module.getCode(), updatedGradeResponseDto.getModuleCode());
     assertEquals(newScore, grade.getScore());
-    verify(gradeRepository, times(1)).findById(grade.getId());
+    verify(gradeRepository, times(1)).findById(grade.getStudentId());
     verify(gradeRepository, times(1)).save(grade);
   }
 
@@ -220,8 +220,8 @@ class GradeServiceImplTest {
         newScore
     );
 
-    when(gradeRepository.findById(grade.getId())).thenReturn(Optional.of(grade));
-    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(gradeRepository.findById(grade.getStudentId())).thenReturn(Optional.of(grade));
+    when(studentRepository.findById(student.getStudentId())).thenReturn(Optional.of(student));
     when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
 
     Grade otherGrade = new Grade(70, module);
@@ -229,11 +229,11 @@ class GradeServiceImplTest {
     idField.setAccessible(true);
     idField.set(otherGrade, 11L);
     student.addGrade(otherGrade);
-    when(gradeRepository.findByStudentIdAndModuleCode(student.getId(), module.getCode()))
+    when(gradeRepository.findByStudentIdAndModuleCode(student.getStudentId(), module.getCode()))
         .thenReturn(Optional.of(otherGrade));
 
     assertThrows(DuplicateResourceException.class, () -> {
-      gradeService.updateGrade(grade.getId(), anotherRequestDto);
+      gradeService.updateGrade(grade.getStudentId(), anotherRequestDto);
     }, "Grade already exists for student 1 and module COMP0010");
 
     verify(gradeRepository, never()).save(any(Grade.class));
@@ -241,12 +241,12 @@ class GradeServiceImplTest {
 
   @Test
   void testDeleteGrade_Success() {
-    when(gradeRepository.findById(grade.getId())).thenReturn(Optional.of(grade));
-    doNothing().when(gradeRepository).deleteById(grade.getId());
+    when(gradeRepository.findById(grade.getStudentId())).thenReturn(Optional.of(grade));
+    doNothing().when(gradeRepository).deleteById(grade.getStudentId());
 
-    gradeService.deleteGrade(grade.getId());
+    gradeService.deleteGrade(grade.getStudentId());
 
-    verify(gradeRepository, times(1)).deleteById(grade.getId());
+    verify(gradeRepository, times(1)).deleteById(grade.getStudentId());
 
     assertFalse(student.getGrades().contains(grade));
   }
@@ -291,10 +291,10 @@ class GradeServiceImplTest {
 
   @Test
   void listGradesByStudent_Success_ReturnsStudentGrades() {
-    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
-    when(gradeRepository.findAllByStudentId(student.getId())).thenReturn(List.of(grade));
+    when(studentRepository.findById(student.getStudentId())).thenReturn(Optional.of(student));
+    when(gradeRepository.findAllByStudentId(student.getStudentId())).thenReturn(List.of(grade));
 
-    List<GradeResponseDto> results = gradeService.listGradesByStudent(student.getId());
+    List<GradeResponseDto> results = gradeService.listGradesByStudent(student.getStudentId());
 
     assertFalse(results.isEmpty());
     assertEquals(1, results.size());
@@ -302,16 +302,16 @@ class GradeServiceImplTest {
     assertEquals("COMP0010", results.getFirst().getModuleCode());
     assertEquals("Software Engineering", results.getFirst().getModuleName());
 
-    verify(studentRepository, times(1)).findById(student.getId());
-    verify(gradeRepository, times(1)).findAllByStudentId(student.getId());
+    verify(studentRepository, times(1)).findById(student.getStudentId());
+    verify(gradeRepository, times(1)).findAllByStudentId(student.getStudentId());
   }
 
   @Test
   void listGradesByStudent_StudentNotFound_ThrowsResourceNotFoundException() {
-    when(studentRepository.findById(student.getId())).thenReturn(Optional.empty());
+    when(studentRepository.findById(student.getStudentId())).thenReturn(Optional.empty());
 
     assertThrows(ResourceNotFoundException.class, () -> {
-      gradeService.listGradesByStudent(student.getId());
+      gradeService.listGradesByStudent(student.getStudentId());
     }, "Student 42 not found");
 
     verify(gradeRepository, never()).findAllByStudentId(anyLong());

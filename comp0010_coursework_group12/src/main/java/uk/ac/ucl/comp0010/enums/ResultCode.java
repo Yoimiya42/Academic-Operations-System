@@ -26,6 +26,10 @@ public enum ResultCode {
   DUPLICATE_RESOURCE(409000, "Resource already exists"),
 
   NOT_FOUND(404000, "Resource not found"),
+  STUDENT_NOT_FOUND(404001, "Student not found"),
+  MODULE_NOT_FOUND(404002, "Module not found"),
+  GRADE_NOT_FOUND(404003, "Group not found"),
+  REGISTRATION_NOT_FOUND(404004, "Registration not found"),
 
   USERNAME_ALREADY_EXISTS(400401, "User name already exists"),
 

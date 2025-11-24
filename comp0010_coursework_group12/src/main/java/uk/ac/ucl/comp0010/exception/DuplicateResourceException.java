@@ -1,5 +1,7 @@
 package uk.ac.ucl.comp0010.exception;
 
+import uk.ac.ucl.comp0010.enums.ResultCode;
+
 /**
  * Exception thrown when an attempt is made to create or update a resource
  * that violates a uniqueness constraint. For example, trying to create
@@ -8,9 +10,15 @@ package uk.ac.ucl.comp0010.exception;
  * @author Fangming Luan
  */
 
-public class DuplicateResourceException extends RuntimeException {
+public class DuplicateResourceException extends BusinessException {
 
-  public DuplicateResourceException(String message) {
-    super(message);
+  public DuplicateResourceException(ResultCode resultCode) {
+    super(resultCode);
   }
+
+  public DuplicateResourceException(ResultCode resultCode, String message) {
+    super(resultCode, message);
+  }
+
+
 }

@@ -53,6 +53,9 @@ function AddGrade(props) {
 
   function handleChange(event) {
     const { name, value } = event.target;
+    if (name === "score") {
+      if (value < 0 || value > 100) return; 
+    }
     setGrade({ ...grade, [name]: value });
   }
 
@@ -178,7 +181,12 @@ function AddGrade(props) {
           type="number"
           value={grade.score}
           onChange={handleChange}
-          inputProps={{ min: 0, max: 100 }}
+          slotProps={{
+            htmlInput: {
+              min: 0,
+              max: 100
+            }
+          }}
         />
         <Stack direction="row" spacing={2}>
           <Button onClick={addRequest} variant="contained" color="primary">

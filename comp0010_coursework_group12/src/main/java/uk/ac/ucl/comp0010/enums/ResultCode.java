@@ -23,6 +23,10 @@ public enum ResultCode {
 
   UNAUTHORIZED(401000, "Unauthorized"),
 
+  DUPLICATE_RESOURCE(409000, "Resource already exists"),
+
+  NOT_FOUND(404000, "Resource not found"),
+
   USERNAME_ALREADY_EXISTS(400401, "User name already exists"),
 
   PASSWORD_INCORRECT(400402, "Password Incorrect"),

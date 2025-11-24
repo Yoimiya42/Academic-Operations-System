@@ -1,41 +1,71 @@
 package uk.ac.ucl.comp0010.exception;
 
+import static java.util.stream.Collectors.joining;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
+import uk.ac.ucl.comp0010.common.Result;
+import uk.ac.ucl.comp0010.enums.ResultCode;
 
 /**
  * Global Exception Handler.
  * ControllerAdvice this class will intercept exceptions thrown by all Controllers.
+ *
+ * @author Tianyi, Fangming Luan
  */
+@Slf4j
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-  /**
-   * Catches UsernameAlreadyExistsException.
-   * Your TDD test (testCreateStudent_FailsWhenUsernameAlreadyExists) will cover this.
-   *
-   * @return A 409 Conflict response.
-   */
-  @ExceptionHandler(UsernameAlreadyExistsException.class)
-  public ResponseEntity<String> handleUsernameAlreadyExists(
-      UsernameAlreadyExistsException ex, WebRequest request) {
-    return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT); // 409
-  }
+  private Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+  /** Handles all custom {@link BusinessException} types thrown by the application.
+   *
+   * @return a consistent {@link Result} response with the mapped HTTP status.
+   */
+  @ExceptionHandler(BusinessException.class)
+  public ResponseEntity<Result<Void>> handleBusinessException(BusinessException ex, WebRequest request) {
+    return ResponseEntity.status(ex.getHttpStatus())
+        .body(Result.failure(ex.getResultCode(), ex.getMessage()));
+  }
 
   /**
    * Catches IllegalArgumentException.
-   * Your *new* TDD tests (see below) will cover this.
    *
    * @return A 400 Bad Request response.
    */
   @ExceptionHandler(IllegalArgumentException.class)
-  public ResponseEntity<String> handleIllegalArgument(
-      IllegalArgumentException ex, WebRequest request) {
-    // 400 Bad Request is the standard response for "client parameter error"
-    return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST); // 400
+  public ResponseEntity<Result<Void>> handleIllegalArgument(
+          IllegalArgumentException ex, WebRequest request) {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(Result.failure(ResultCode.BAD_REQUEST, ex.getMessage()));
+  }
+
+  /**
+   * Handles validation errors raised by {@link jakarta.validation.Valid} annotated payloads.
+   *
+   * @return a 400 Bad Request response with all validation messages concatenated.
+   */
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<Result<Void>> handleValidationException(MethodArgumentNotValidException ex) {
+    String message = ex.getBindingResult().getFieldErrors().stream()
+        .map(FieldError::getDefaultMessage)
+        .collect(joining("; "));
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(Result.failure(ResultCode.VALIDATION_ERROR, message));
+  }
+
+  public ResponseEntity<Result<Void>> handleUnexpectedException(Exception ex, WebRequest request) {
+    logger.error("Unexpected exception: ", ex);
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .body(Result.failure(ResultCode.INTERNAL_SERVER_ERROR));
   }
 }

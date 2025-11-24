@@ -21,6 +21,8 @@ public enum ResultCode {
 
   BAD_REQUEST(400000, "Bad Request"),
 
+  VALIDATION_ERROR(400001, "Validation failed"),
+
   UNAUTHORIZED(401000, "Unauthorized"),
 
   DUPLICATE_RESOURCE(409000, "Resource already exists"),
@@ -34,6 +36,8 @@ public enum ResultCode {
   USERNAME_ALREADY_EXISTS(400401, "User name already exists"),
 
   PASSWORD_INCORRECT(400402, "Password Incorrect"),
+
+  INTERNAL_SERVER_ERROR(500000, "Internal Server Error"),
 
   ;
 

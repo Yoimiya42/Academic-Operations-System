@@ -21,7 +21,7 @@ import uk.ac.ucl.comp0010.enums.Role;
  */
 
 @Entity
-@Table(name = "user")
+@Table(name = "user_account")
 @Getter
 @Setter
 @NoArgsConstructor

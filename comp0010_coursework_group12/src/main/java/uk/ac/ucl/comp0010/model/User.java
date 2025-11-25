@@ -16,6 +16,8 @@ import uk.ac.ucl.comp0010.enums.Role;
 
 /**
  * Represents an authenticated user within the application.
+ *
+ * @author Fangming Luan
  */
 
 @Entity

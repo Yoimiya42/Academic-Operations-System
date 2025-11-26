@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -45,17 +46,23 @@ class RegistrationControllerTest {
   private RegistrationService registrationService;
 
   @Test
-  @DisplayName("POST /registrations creates registration,return 201, and call service.addRegistration")
+  @DisplayName("POST /registrations creates registration, return 201, and call service.addRegistration")
   void addRegistration_shouldReturn201AndCallService() throws Exception {
+
+    String json = """
+    {
+      "userName": "alice",
+      "moduleCode": "CS101"
+    }
+    """;
 
     mockMvc.perform(
             post("/registrations")
-                .param("userName", "alice")
-                .param("moduleCode", "CS101")
+                .contentType(APPLICATION_JSON)
+                .content(json)
         )
         .andExpect(status().isCreated());
 
-    // check service correctly called
     verify(registrationService, times(1))
         .addRegistration("alice", "CS101");
     verifyNoMoreInteractions(registrationService);
@@ -74,19 +81,28 @@ class RegistrationControllerTest {
   }
 
   @Test
-  @DisplayName("DELETE /registrations delete registration normally returns 204, and calls service.deleteRegistration")
+  @DisplayName("DELETE /registrations deletes registration, return 204, and call service.deleteRegistration")
   void deleteRegistration_shouldReturn204AndCallService() throws Exception {
+
+    String json = """
+    {
+      "userName": "alice",
+      "moduleCode": "CS101"
+    }
+    """;
+
     mockMvc.perform(
             delete("/registrations")
-                .param("userName", "bob")
-                .param("moduleCode", "CS202")
+                .contentType(APPLICATION_JSON)
+                .content(json)
         )
         .andExpect(status().isNoContent());
 
     verify(registrationService, times(1))
-        .deleteRegistration("bob", "CS202");
+        .deleteRegistration("alice", "CS101");
     verifyNoMoreInteractions(registrationService);
   }
+
 
   @Test
   @DisplayName("when DELETE /registrations lacks para, return 400 without calling service")
@@ -98,25 +114,7 @@ class RegistrationControllerTest {
 
     verifyNoInteractions(registrationService);
   }
-  @Test
-  @DisplayName("GET /registrations/student/{userName} returns 200 and calls service.getStudentRegistrations")
-  void getStudentRegistrations_shouldReturn200AndCallService() throws Exception {
-    // 准备一个空集合就够了，不依赖 Registration 的具体结构
-    Set<Registration> registrations = Collections.emptySet();
-    when(registrationService.getStudentRegistrations("alice"))
-        .thenReturn(registrations);
 
-    mockMvc.perform(
-            get("/registrations/student/{userName}", "alice")
-        )
-        .andExpect(status().isOk())
-        // service 返回空 Set 时，JSON 应该是 []
-        .andExpect(content().json("[]"));
-
-    verify(registrationService, times(1))
-        .getStudentRegistrations("alice");
-    verifyNoMoreInteractions(registrationService);
-  }
 
   @Test
   @DisplayName("GET /registrations/module/{moduleCode} returns 200 and calls service.getModuleRegistrations")

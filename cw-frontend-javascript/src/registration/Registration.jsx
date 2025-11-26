@@ -48,16 +48,10 @@ function Registration() {
     setLoading(true);
 
     axios
-      .post(
-        `${API_ENDPOINT}/registrations`,
-        null,
-        {
-          params: {
-            userName: addUserName,
-            moduleCode: addModuleCode,
-          },
-        }
-      )
+      .post(`${API_ENDPOINT}/registrations`, {
+        userName: addUserName,
+        moduleCode: addModuleCode,
+      })
       .then(() => {
         setSuccess(
           `（Add）Registration creation success：userName = ${addUserName}, moduleCode = ${addModuleCode}`
@@ -77,6 +71,7 @@ function Registration() {
       });
   }
 
+
   // === Delete Registration ===
   function handleDeleteSubmit(e) {
     e.preventDefault();
@@ -92,7 +87,7 @@ function Registration() {
 
     axios
       .delete(`${API_ENDPOINT}/registrations`, {
-        params: {
+        data: {
           userName: delUserName,
           moduleCode: delModuleCode,
         },
@@ -115,6 +110,7 @@ function Registration() {
         setLoading(false);
       });
   }
+
 
   return (
     <App>

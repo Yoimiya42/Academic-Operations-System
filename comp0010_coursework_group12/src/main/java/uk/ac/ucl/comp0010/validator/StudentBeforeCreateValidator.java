@@ -48,7 +48,8 @@ public class StudentBeforeCreateValidator {
     // check whether username already exists
     studentRepository.findByUserName(student.getUserName())
         .ifPresent(s -> {
-          throw new ResourceAlreadyExistsException(ResultCode.RESOURCE_ALREADY_EXISTS,"Username already exists: "
+          throw new ResourceAlreadyExistsException(ResultCode.RESOURCE_ALREADY_EXISTS,
+              "Username already exists: "
               + student.getUserName());
         });
   }

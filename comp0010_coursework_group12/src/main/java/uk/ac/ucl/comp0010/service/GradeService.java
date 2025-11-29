@@ -21,7 +21,8 @@ public interface GradeService {
    * @param gradeRequestDto The DTO containing the grade details (student ID, module code, score).
    * @return A DTO representing the newly created grade.
    * @throws ResourceNotFoundException if the student or module is not found.
-   * @throws ResourceAlreadyExistsException if a grade for the given student and module already exists.
+   * @throws ResourceAlreadyExistsException if a grade for the given student and module
+   * already exists.
    */
   GradeResponseDto createGrade(GradeRequestDto gradeRequestDto);
 

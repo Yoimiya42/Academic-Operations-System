@@ -2,8 +2,6 @@ package uk.ac.ucl.comp0010.exception;
 
 import static java.util.stream.Collectors.joining;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,7 +29,8 @@ public class GlobalExceptionHandler {
    * @return a consistent {@link Result} response with the mapped HTTP status.
    */
   @ExceptionHandler(BusinessException.class)
-  public ResponseEntity<Result<Void>> handleBusinessException(BusinessException ex, WebRequest request) {
+  public ResponseEntity<Result<Void>> handleBusinessException(BusinessException ex,
+      WebRequest request) {
     return ResponseEntity.status(ex.getHttpStatus())
         .body(Result.failure(ex.getResultCode(), ex.getMessage()));
   }
@@ -54,7 +53,8 @@ public class GlobalExceptionHandler {
    * @return a 400 Bad Request response with all validation messages concatenated.
    */
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<Result<Void>> handleValidationException(MethodArgumentNotValidException ex) {
+  public ResponseEntity<Result<Void>> handleValidationException(
+      MethodArgumentNotValidException ex) {
     String message = ex.getBindingResult().getFieldErrors().stream()
         .map(FieldError::getDefaultMessage)
         .collect(joining("; "));
@@ -69,7 +69,8 @@ public class GlobalExceptionHandler {
    *          which parameter is missing
    */
   @ExceptionHandler(MissingServletRequestParameterException.class)
-  public ResponseEntity<Result<Void>> handleMissingParams(MissingServletRequestParameterException ex) {
+  public ResponseEntity<Result<Void>> handleMissingParams(
+      MissingServletRequestParameterException ex) {
     String message = "Missing required parameter: " + ex.getParameterName();
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(Result.failure(ResultCode.BAD_REQUEST, message));

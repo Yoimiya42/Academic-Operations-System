@@ -26,8 +26,11 @@ function Home() {
           <ListItemText>Grades</ListItemText>
         </ListItemButton>
         <ListItemButton href="/registration">
-                  <ListItemText>Registration</ListItemText>
-                </ListItemButton>
+          <ListItemText>Registration</ListItemText>
+        </ListItemButton>
+        <ListItemButton href="/batchByExcel">
+          <ListItemText>Batch By Excel</ListItemText>
+        </ListItemButton>
       </List>
     </App>
   );

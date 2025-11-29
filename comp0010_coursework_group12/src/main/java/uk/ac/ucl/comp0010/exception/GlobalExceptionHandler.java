@@ -25,8 +25,6 @@ import uk.ac.ucl.comp0010.enums.ResultCode;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-  private Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
   /** Handles all custom {@link BusinessException} types thrown by the application.
    *
    * @return a consistent {@link Result} response with the mapped HTTP status.
@@ -63,8 +61,9 @@ public class GlobalExceptionHandler {
         .body(Result.failure(ResultCode.VALIDATION_ERROR, message));
   }
 
+  @ExceptionHandler(Exception.class)
   public ResponseEntity<Result<Void>> handleUnexpectedException(Exception ex, WebRequest request) {
-    logger.error("Unexpected exception: ", ex);
+    log.error("Unexpected exception: ", ex);
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
         .body(Result.failure(ResultCode.INTERNAL_SERVER_ERROR));
   }

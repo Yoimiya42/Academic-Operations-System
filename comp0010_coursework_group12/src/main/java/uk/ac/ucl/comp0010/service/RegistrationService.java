@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.enums.ResultCode;
-import uk.ac.ucl.comp0010.exception.RegistrationAlreadyExistsException;
+import uk.ac.ucl.comp0010.exception.ResourceAlreadyExistsException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
@@ -55,7 +55,7 @@ public class RegistrationService {
           existingRegistration.getStudent().getUserName().equals(userName);
 
       if (sameModule && sameUser) {
-        throw new RegistrationAlreadyExistsException(
+        throw new ResourceAlreadyExistsException(ResultCode.RESOURCE_ALREADY_EXISTS,
             "Registration for " + userName + " on module "
                 + module.getName() + " already exists");
       }

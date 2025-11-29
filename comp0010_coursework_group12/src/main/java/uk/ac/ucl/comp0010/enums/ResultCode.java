@@ -25,7 +25,7 @@ public enum ResultCode {
 
   UNAUTHORIZED(401000, "Unauthorized"),
 
-  DUPLICATE_RESOURCE(409000, "Resource already exists"),
+  RESOURCE_ALREADY_EXISTS(409000, "Resource already exists"),
 
   NOT_FOUND(404000, "Resource not found"),
   STUDENT_NOT_FOUND(404001, "Student not found"),

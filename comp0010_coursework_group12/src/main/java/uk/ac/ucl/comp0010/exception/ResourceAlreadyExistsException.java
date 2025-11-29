@@ -1,6 +1,5 @@
 package uk.ac.ucl.comp0010.exception;
 
-import org.springframework.boot.autoconfigure.graphql.GraphQlProperties.Http;
 import org.springframework.http.HttpStatus;
 import uk.ac.ucl.comp0010.enums.ResultCode;
 
@@ -12,13 +11,13 @@ import uk.ac.ucl.comp0010.enums.ResultCode;
  * @author Fangming Luan
  */
 
-public class DuplicateResourceException extends BusinessException {
+public class ResourceAlreadyExistsException extends BusinessException {
 
-  public DuplicateResourceException(ResultCode resultCode, String message) {
+  public ResourceAlreadyExistsException(ResultCode resultCode, String message) {
     super(resultCode, message, HttpStatus.CONFLICT);
   }
 
-  public DuplicateResourceException(ResultCode resultCode) {
+  public ResourceAlreadyExistsException(ResultCode resultCode) {
     super(resultCode, HttpStatus.CONFLICT);
   }
 

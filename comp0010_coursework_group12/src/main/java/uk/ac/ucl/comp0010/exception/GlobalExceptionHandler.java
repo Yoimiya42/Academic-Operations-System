@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
@@ -60,6 +61,20 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(Result.failure(ResultCode.VALIDATION_ERROR, message));
   }
+
+  /**
+   * Handles cases where a required RequestParam is missing from the request.
+   *
+   * @return a 400 Bad Request response with an error code and message indicating
+   *          which parameter is missing
+   */
+  @ExceptionHandler(MissingServletRequestParameterException.class)
+  public ResponseEntity<Result<Void>> handleMissingParams(MissingServletRequestParameterException ex) {
+    String message = "Missing required parameter: " + ex.getParameterName();
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(Result.failure(ResultCode.BAD_REQUEST, message));
+  }
+
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<Result<Void>> handleUnexpectedException(Exception ex, WebRequest request) {

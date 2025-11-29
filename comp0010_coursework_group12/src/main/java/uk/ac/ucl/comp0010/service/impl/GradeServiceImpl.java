@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
 import uk.ac.ucl.comp0010.enums.ResultCode;
-import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
+import uk.ac.ucl.comp0010.exception.ResourceAlreadyExistsException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
@@ -156,7 +156,7 @@ public class GradeServiceImpl implements GradeService {
     gradeRepository.findByStudentIdAndModuleCode(studentId, moduleCode)
         .filter(grade -> ! grade.getId().equals(currentGradeId))
         .ifPresent(grade -> {
-          throw new DuplicateResourceException(ResultCode.DUPLICATE_RESOURCE,
+          throw new ResourceAlreadyExistsException(ResultCode.RESOURCE_ALREADY_EXISTS,
               "Grade already exists for student " + studentId + " and module " + moduleCode);
         });
   }

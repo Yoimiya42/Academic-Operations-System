@@ -1,26 +1,134 @@
-// src/pages/BatchByExcel.jsx
-
-import React from "react";
-import { Button, Grid } from "@mui/material";
 import App from "../App";
 import { API_ENDPOINT } from "../config";
+import React, { useState } from "react";
+import axios from "axios";
+import { Alert, AlertTitle, Button, Grid, Typography } from "@mui/material";
 
-function TemplateExcelDownload() {
+
+function BatchByExcel() {
+  const [file, setFile] = useState(null);
+  const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState([]);
+  const [showAllErrors, setShowAllErrors] = useState(false);
+
+  function handleFileChange(event) {
+      setFile(event.target.files[0]);
+  }
+  const handleUpload = async () => {
+    if (!file) {
+      setMessage("Please choose a file.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await axios.post(
+        `${API_ENDPOINT}/excel-to-grades/upload`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+
+      const result = res.data;
+      setMessage(
+        `Processed ${result.successCount} rows with ${result.errorCount} errors.`
+      );
+      setErrors(result.errors || []);
+      setShowAllErrors(false);
+
+    } catch (err) {
+      console.error("Upload error:", err);
+
+      if (err.response) {
+        // Server responded with a non-2xx status (e.g. 400, 500)
+        console.log("Status:", err.response.status);
+        console.log("Data:", err.response.data);
+
+        setMessage(
+          `Upload failed (${err.response.status}): ${
+            typeof err.response.data === "string"
+              ? err.response.data
+              : JSON.stringify(err.response.data)
+          }`
+        );
+      } else if (err.request) {
+        // Request was sent but no response
+        console.log("No response:", err.request);
+        setMessage("Upload failed: no response from server.");
+      } else {
+        // Something else (config, JS error, etc.)
+        console.log("Error:", err.message);
+        setMessage(`Upload failed: ${err.message}`);
+      }
+
+      setErrors([]);
+    }
+
+  };
+
   return (
     <App>
       <Grid container spacing={2} sx={{ p: 2 }}>
-        <Grid item>
-          <Button
-            variant="contained"
-            component="a"
-            href={`${API_ENDPOINT}/excel-to-grades/excel-template`}
-          >
-            Download Excel Template
+                <Grid item>
+                  <Button
+                    variant="contained"
+                    component="a"
+                    href={`${API_ENDPOINT}/excel-to-grades/excel-template`}
+                  >
+                    Download Excel Template
+                  </Button>
+                </Grid>
+      </Grid>
+      <Grid container spacing={2} sx={{ p: 2 }}>
+        <Grid item xs={12}>
+          <Typography variant="h6">
+            Upload Excel file
+          </Typography>
+        </Grid>
+
+        <Grid item xs={12}>
+          <input
+            type="file"
+            accept=".xlsx,.xls"
+            onChange={handleFileChange}
+          />
+        </Grid>
+
+        <Grid item xs={12}>
+          <Button variant="contained" onClick={handleUpload}>
+            Upload & Process
           </Button>
         </Grid>
+
+        {message && (
+          <Grid item xs={12}>
+            <Typography>{message}</Typography>
+          </Grid>
+        )}
       </Grid>
+      {message && (
+        <Grid item xs={12}>
+          <Alert severity={errors.length > 0 ? "warning" : "success"}>
+            {message}
+          </Alert>
+        </Grid>
+      )}
+
+      {errors.length > 0 && (
+        <Grid item xs={12}>
+          <Alert severity="warning">
+            <AlertTitle>Some rows were ignored</AlertTitle>
+            <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
+              {errors.map((err, idx) => (
+                <li key={idx}>{err}</li>
+              ))}
+            </ul>
+          </Alert>
+        </Grid>
+      )}
     </App>
   );
 }
 
-export default TemplateExcelDownload;
+export default BatchByExcel;

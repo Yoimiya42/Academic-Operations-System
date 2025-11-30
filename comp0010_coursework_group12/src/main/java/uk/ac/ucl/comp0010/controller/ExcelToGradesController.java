@@ -1,18 +1,28 @@
 package uk.ac.ucl.comp0010.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import uk.ac.ucl.comp0010.dto.ExcelProcessResultDto;
 import uk.ac.ucl.comp0010.service.ExcelToGradesService;
 
+
 /**
- * REST controller for providing an Excel template for module gradebooks.
+ * REST controller for providing an Excel template for module gradebooks
+ * and a upload and process Excel function.
+ *
+ * @author WaiWai
  */
 @RestController
 @RequestMapping("/excel-to-grades")
@@ -52,4 +62,29 @@ public class ExcelToGradesController {
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
         .body(new InputStreamResource(templateFile.getInputStream()));
   }
+
+  /**
+   * Gets the excel and call services to process it.
+   *
+   * @param file The excel file uploaded
+   * @return HTTP 200
+   * @throws IOException when theres error in uploading the file
+   */
+  @PostMapping("/upload")
+  public ResponseEntity<ExcelProcessResultDto> uploadExcel(
+      @RequestParam("file") MultipartFile file) throws IOException {
+
+    if (file.isEmpty()) {
+      return ResponseEntity.badRequest().body(
+          new ExcelProcessResultDto(0, List.of("No file uploaded"))
+      );
+    }
+
+    ExcelProcessResultDto result =
+        excelToGradesService.processExcel(file.getInputStream());
+
+    return ResponseEntity.ok(result);
+  }
+
+
 }

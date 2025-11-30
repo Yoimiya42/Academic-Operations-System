@@ -23,6 +23,8 @@ import uk.ac.ucl.comp0010.repository.StudentRepository;
  *   <li>Check a student's all registrations: getStudentRegistrations(String userName)</li>
  *   <li>Check a module's all registered students: getModuleRegistrations(String moduleCode)</li>
  * </ul>
+ *
+ * @author WaiWai
  */
 @Service
 public class RegistrationService {

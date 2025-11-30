@@ -16,14 +16,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.dto.ExcelProcessResultDto;
+import uk.ac.ucl.comp0010.dto.GradeRequestDto;
+import uk.ac.ucl.comp0010.dto.GradeResponseDto;
+import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
 import uk.ac.ucl.comp0010.exception.InvalidRowException;
 import uk.ac.ucl.comp0010.exception.ModuleNotFoundException;
 import uk.ac.ucl.comp0010.exception.RegistrationAlreadyExistsException;
 import uk.ac.ucl.comp0010.exception.RegistrationNotFoundException;
+import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
+import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.exception.StudentNotFoundException;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;
+import uk.ac.ucl.comp0010.repository.StudentRepository;
 import uk.ac.ucl.comp0010.service.GradeService;
 import uk.ac.ucl.comp0010.service.RegistrationService;
 
@@ -41,11 +47,20 @@ public class ExcelToGradesService {
 
   private final RegistrationService registrationService;
   private final GradeService gradeService;
+  private final StudentRepository studentRepository;
 
+  /**
+   * Constructor.
+   *
+   * @param registrationService registration service entity
+   * @param gradeService grade service entity
+   * @param studentRepository student repository entity
+   */
   public ExcelToGradesService(RegistrationService registrationService,
-                              GradeService gradeService) {
+                              GradeService gradeService, StudentRepository studentRepository) {
     this.registrationService = registrationService;
     this.gradeService = gradeService;
+    this.studentRepository = studentRepository;
   }
 
   /**
@@ -108,9 +123,25 @@ public class ExcelToGradesService {
 
     // TODO: once gradeService is implemented:
     // gradeService.addGrade(studentUserName, moduleCode, gradeValue);
+    try {
+      Student student = studentRepository.findByUserName(studentUserName)
+          .orElseThrow(() -> new ResourceNotFoundException("Student "
+              + studentUserName
+              + " not found"));
+      Long studentId = student.getStudentId(); //must change key
+      GradeResponseDto gradeResponseDto = gradeService.createGrade(
+          new GradeRequestDto(studentId, moduleCode, gradeValue));
+    } catch (DuplicateResourceException e) {
+      throw new InvalidRowException("Grade already assigned for student "
+              + studentUserName
+              + " on module "
+              + moduleCode
+              + ". Line "
+              + rowIndex
+              + " ignored.");
+    }
 
-    // Remove this once grade is implemented — right now it's just a placeholder:
-    throw new InvalidRowException("Good but the grade part isn't implemented yet.");
+    //throw new InvalidRowException("Good but the grade part isn't implemented yet.");
   }
 
   /**
@@ -126,7 +157,7 @@ public class ExcelToGradesService {
     try (Workbook workbook = WorkbookFactory.create(inputStream)) {
       Sheet sheet = workbook.getSheetAt(0);
       Iterator<Row> rowIterator = sheet.iterator();
-      int iteratorIndex = 1;
+      int iteratorIndex = 0;
 
       if (rowIterator.hasNext()) {
         rowIterator.next(); // skip header

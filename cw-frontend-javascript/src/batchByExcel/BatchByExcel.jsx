@@ -32,7 +32,7 @@ function BatchByExcel() {
 
       const result = res.data;
       setMessage(
-        `Processed ${result.successCount} rows with ${result.errorCount} errors.`
+        `Successfully processed ${result.successCount} rows with ${result.errorCount} errors.`
       );
       setErrors(result.errors || []);
       setShowAllErrors(false);

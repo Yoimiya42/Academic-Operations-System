@@ -29,7 +29,7 @@ function Home() {
           <ListItemText>Registration</ListItemText>
         </ListItemButton>
         <ListItemButton href="/batchByExcel">
-          <ListItemText>Batch By Excel</ListItemText>
+          <ListItemText>Batch Grades By Excel</ListItemText>
         </ListItemButton>
       </List>
     </App>

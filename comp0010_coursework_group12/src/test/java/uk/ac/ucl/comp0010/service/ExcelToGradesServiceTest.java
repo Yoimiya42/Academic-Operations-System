@@ -18,11 +18,17 @@ import uk.ac.ucl.comp0010.controller.ExcelToGradesController;
 import uk.ac.ucl.comp0010.dto.ExcelProcessResultDto;
 import uk.ac.ucl.comp0010.exception.InvalidRowException;
 import uk.ac.ucl.comp0010.exception.RegistrationNotFoundException;
+import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
+import uk.ac.ucl.comp0010.dto.GradeRequestDto;
+import uk.ac.ucl.comp0010.dto.GradeResponseDto;
+import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
+import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.service.ExcelToGradesService;
 import uk.ac.ucl.comp0010.service.GradeService;
 import uk.ac.ucl.comp0010.service.RegistrationService;
+import uk.ac.ucl.comp0010.repository.StudentRepository;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -34,6 +40,9 @@ class ExcelToGradesServiceTest {
 
   @Mock
   private GradeService gradeService;
+
+  @Mock
+  private StudentRepository studentRepository;
 
   @InjectMocks
   private ExcelToGradesService excelToGradesService;
@@ -85,6 +94,104 @@ class ExcelToGradesServiceTest {
     );
     assertTrue(ex.getMessage().contains("Grade is not numeric"));
   }
+
+  @Test
+  void processRow_validRow_createsGrade() {
+    int rowIndex = 2;
+
+    // Arrange: build a row with valid data
+    Row row = sheet.createRow(1);
+    Cell moduleCell = row.createCell(0);
+    Cell studentCell = row.createCell(1);
+    Cell gradeCell = row.createCell(2);
+
+    String studentUserName = "student1";
+    String moduleCode = "COMP0001";
+    int gradeValue = 85;
+
+    moduleCell.setCellValue(moduleCode);
+    studentCell.setCellValue(studentUserName);
+    gradeCell.setCellValue(gradeValue);
+
+    // Registration exists for student+module
+    Registration reg = mock(Registration.class);
+    Module module = mock(Module.class);
+    when(module.getCode()).thenReturn(moduleCode);
+    when(reg.getModule()).thenReturn(module);
+    when(registrationService.getStudentRegistrations(studentUserName))
+        .thenReturn(Set.of(reg));
+
+    // Student exists
+    Student student = mock(Student.class);
+    when(student.getStudentId()).thenReturn(123L);
+    when(studentRepository.findByUserName(studentUserName))
+        .thenReturn(java.util.Optional.of(student));
+
+    // Grade service succeeds
+    GradeResponseDto gradeResponse = mock(GradeResponseDto.class);
+    when(gradeService.createGrade(any(GradeRequestDto.class)))
+        .thenReturn(gradeResponse);
+
+    // Act + Assert: no exception
+    assertDoesNotThrow(() ->
+        excelToGradesService.processRow(studentCell, moduleCell, gradeCell, rowIndex)
+    );
+
+    // Verify interactions
+    verify(registrationService).getStudentRegistrations(studentUserName);
+    verify(studentRepository).findByUserName(studentUserName);
+    verify(gradeService).createGrade(any(GradeRequestDto.class));
+  }
+
+  @Test
+  void processRow_duplicateGrade_throwsInvalidRowException() {
+    int rowIndex = 3;
+
+    Row row = sheet.createRow(1);
+    Cell moduleCell = row.createCell(0);
+    Cell studentCell = row.createCell(1);
+    Cell gradeCell = row.createCell(2);
+
+    String studentUserName = "student1";
+    String moduleCode = "COMP0001";
+    int gradeValue = 90;
+
+    moduleCell.setCellValue(moduleCode);
+    studentCell.setCellValue(studentUserName);
+    gradeCell.setCellValue(gradeValue);
+
+    // Registration exists
+    Registration reg = mock(Registration.class);
+    Module module = mock(Module.class);
+    when(module.getCode()).thenReturn(moduleCode);
+    when(reg.getModule()).thenReturn(module);
+    when(registrationService.getStudentRegistrations(studentUserName))
+        .thenReturn(Set.of(reg));
+
+    // Student exists
+    Student student = mock(Student.class);
+    when(student.getStudentId()).thenReturn(456L);
+    when(studentRepository.findByUserName(studentUserName))
+        .thenReturn(java.util.Optional.of(student));
+
+    // Grade already exists -> service throws DuplicateResourceException
+    when(gradeService.createGrade(any(GradeRequestDto.class)))
+        .thenThrow(new DuplicateResourceException("grade already exists"));
+
+    InvalidRowException ex = assertThrows(
+        InvalidRowException.class,
+        () -> excelToGradesService.processRow(studentCell, moduleCell, gradeCell, rowIndex)
+    );
+
+    String msg = ex.getMessage();
+    assertTrue(msg.contains("Grade already assigned for student " + studentUserName));
+    assertTrue(msg.contains("on module " + moduleCode));
+    assertTrue(msg.contains("Line " + rowIndex + " ignored."));
+
+    // Verify we *did* attempt to create the grade
+    verify(gradeService).createGrade(any(GradeRequestDto.class));
+  }
+
 
   @Test
   void processRow_registrationNotFound_throwsRegistrationNotFoundException() {
@@ -147,8 +254,6 @@ class ExcelToGradesServiceTest {
     assertEquals(2, result.getErrors().size());
 
     // Messages should contain our error texts
-    assertTrue(result.getErrors().stream()
-        .anyMatch(msg -> msg.contains("Good but the grade part isn't implemented yet")));
     assertTrue(result.getErrors().stream()
         .anyMatch(msg -> msg.contains("Invalid row on line")));
   }

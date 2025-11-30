@@ -32,9 +32,11 @@ public class AuthController {
   }
 
   /**
+   * Authentication a user based on the provided login credentials
+   * and returns a JWT token if authentication is successful.
    *
-   * @param loginRequestDto
-   * @return
+   * @param loginRequestDto the login credentials submitted by the client
+   * @return                a 200 OK response containing a JWT token wrapped in {@link Result}
    */
   @PostMapping("/login")
   public ResponseEntity<Result<LoginResponseDto>> login(

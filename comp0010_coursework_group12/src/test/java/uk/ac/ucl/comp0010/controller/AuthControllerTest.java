@@ -51,8 +51,6 @@ class AuthControllerTest {
 
   @TestConfiguration
   static class TestConfig {
-    // 2. Register the Mockito mock objects as Spring beans
-    // The instances will be provided by the MockitoExtension/MockitoContextCustomizer
     @Bean
     public AuthenticationManager authenticationManager() {
       return mock(AuthenticationManager.class);
@@ -95,5 +93,5 @@ class AuthControllerTest {
     verify(authenticationManager, times(1)).authenticate(any());
     verify(jwtUtil, times(1)).generateToken(mockUserDetails);
   }
-  
+
 }

@@ -1,9 +1,12 @@
 package uk.ac.ucl.comp0010.service.impl;
 
+import java.util.Collections;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import uk.ac.ucl.comp0010.model.User;
 import uk.ac.ucl.comp0010.repository.UserRepository;
 
 /**
@@ -23,6 +26,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-    return null;
+    User user = userRepository.findByUsername(username)
+        .orElseThrow(() -> new UsernameNotFoundException(username));
+
+    SimpleGrantedAuthority authority =
+        new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
+
+    return new org.springframework.security.core.userdetails.User(
+        user.getUsername(), user.getPassword(), Collections.singleton(authority));
   }
 }

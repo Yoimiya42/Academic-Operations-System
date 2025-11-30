@@ -9,8 +9,10 @@ import static org.mockito.Mockito.when;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -23,13 +25,14 @@ import uk.ac.ucl.comp0010.repository.UserRepository;
  *
  * @author Fangming Luan
  */
+@ExtendWith(MockitoExtension.class)
 class UserDetailsServiceImplTest {
 
   @Mock
   private UserRepository userRepository;
 
   @InjectMocks
-  private UserDetailsService userDetailsService;
+  private UserDetailsServiceImpl userDetailsService;
 
   @BeforeEach
   void setUp() {
@@ -43,7 +46,7 @@ class UserDetailsServiceImplTest {
     user.setPassword("encryptedPwd");
     user.setRole(Role.STUDENT);
 
-    when(userRepository.findByUsername("alice"))
+    when(userRepository.findByUsername("username"))
         .thenReturn(Optional.of(user));
 
     UserDetails details = userDetailsService.loadUserByUsername("username");
@@ -55,7 +58,7 @@ class UserDetailsServiceImplTest {
             .anyMatch(a -> a.getAuthority().equals("ROLE_STUDENT"))
     );
 
-    verify(userRepository, times(1)).findByUsername("alice");
+    verify(userRepository, times(1)).findByUsername("username");
   }
 
   @Test

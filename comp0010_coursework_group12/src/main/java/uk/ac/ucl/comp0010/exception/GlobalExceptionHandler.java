@@ -76,7 +76,11 @@ public class GlobalExceptionHandler {
         .body(Result.failure(ResultCode.BAD_REQUEST, message));
   }
 
-
+  /**
+   * Catches all unhandled Exception types as a fallback mechanism.
+   *
+   * @return A ResponseEntity containing the INTERNAL_SERVER_ERROR (500)
+   */
   @ExceptionHandler(Exception.class)
   public ResponseEntity<Result<Void>> handleUnexpectedException(Exception ex, WebRequest request) {
     log.error("Unexpected exception: ", ex);

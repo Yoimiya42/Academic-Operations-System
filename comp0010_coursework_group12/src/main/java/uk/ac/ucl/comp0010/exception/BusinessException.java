@@ -15,12 +15,27 @@ public abstract class BusinessException extends RuntimeException {
   private final ResultCode resultCode;
   private final HttpStatus httpStatus;
 
+  /**
+   * Constructs a new BusinessException with a specific business error code,
+   * a custom message, and the corresponding HTTP status.
+   *
+   * @param resultCode The {@link ResultCode} representing the specific business error.
+   * @param message A custom description of the error.
+   * @param httpStatus The HTTP status code to be returned to the client.
+   */
   public BusinessException(ResultCode resultCode, String message, HttpStatus httpStatus) {
     super(message);
     this.resultCode = resultCode;
     this.httpStatus = httpStatus;
   }
 
+  /**
+   * Constructs a new BusinessException with a specific business error code,
+   * a custom message, and the corresponding HTTP status.
+   *
+   * @param resultCode The {@link ResultCode} representing the specific business error.
+   * @param httpStatus The HTTP status code to be returned to the client.
+   */
   public BusinessException(ResultCode resultCode, HttpStatus httpStatus) {
     super(resultCode.getMessage());
     this.resultCode = resultCode;

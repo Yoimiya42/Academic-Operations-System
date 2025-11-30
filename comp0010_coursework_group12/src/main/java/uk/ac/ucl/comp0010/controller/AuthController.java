@@ -1,6 +1,11 @@
 package uk.ac.ucl.comp0010.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,17 +23,31 @@ import uk.ac.ucl.comp0010.util.JwtUtil;
 @RequestMapping("/auth")
 public class AuthController {
 
-  private final UserDetailsService userDetailsService;
+  private final AuthenticationManager authenticationManager;
   private final JwtUtil jwtUtil;
 
-  public AuthController(UserDetailsService userDetailsService, JwtUtil jwtUtil) {
-    this.userDetailsService = userDetailsService;
+  public AuthController(AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
+    this.authenticationManager = authenticationManager;
     this.jwtUtil = jwtUtil;
   }
 
+  /**
+   *
+   * @param loginRequestDto
+   * @return
+   */
   @PostMapping("/login")
   public ResponseEntity<Result<LoginResponseDto>> login(
       @RequestBody LoginRequestDto loginRequestDto) {
-    return null;
+    Authentication authentication = authenticationManager.authenticate(
+        new UsernamePasswordAuthenticationToken(
+            loginRequestDto.getUsername(),
+            loginRequestDto.getPassword())
+    );
+    UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+    String token = jwtUtil.generateToken(userDetails);
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(Result.success(new LoginResponseDto(token)));
   }
 }

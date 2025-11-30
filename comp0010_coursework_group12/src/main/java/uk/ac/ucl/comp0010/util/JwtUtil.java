@@ -9,8 +9,8 @@ import java.security.Key;
 import java.time.Instant;
 import java.util.Date;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 /**
  * Utility methods for creating and validating JWT tokens.

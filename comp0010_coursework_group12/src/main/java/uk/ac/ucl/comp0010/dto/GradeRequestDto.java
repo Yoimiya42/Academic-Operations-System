@@ -28,7 +28,7 @@ public class GradeRequestDto {
   private String moduleCode;
 
   @NotNull (message = "Score cannot be null")
-  @Min(value = 0 , message = "Score must be at least 0")
+  @Min(value = 0, message = "Score must be at least 0")
   @Max(value = 100, message = "Score must be at most 100")
   private Integer score;
 }

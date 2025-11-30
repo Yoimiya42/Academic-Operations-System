@@ -1,5 +1,7 @@
 package uk.ac.ucl.comp0010.controller;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.ucl.comp0010.dto.RegistrationRequestDto;
+import uk.ac.ucl.comp0010.dto.RegistrationResponseDto;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.service.RegistrationService;
 
@@ -68,10 +71,20 @@ public class RegistrationController {
    * @return HTTP 204 (No Content) with an empty body
    */
   @GetMapping("/student/{userName}")
-  public ResponseEntity<Set<Registration>> getStudentRegistrations(
+  public ResponseEntity<List<RegistrationResponseDto>> getStudentRegistrations(
       @PathVariable String userName) {
-    Set<Registration> list = registrationService.getStudentRegistrations(userName);
-    return ResponseEntity.ok(list);
+
+    Set<Registration> regs = registrationService.getStudentRegistrations(userName);
+
+    List<RegistrationResponseDto> result = new ArrayList<>();
+    for (Registration r : regs) {
+      RegistrationResponseDto dto = new RegistrationResponseDto();
+      dto.setUserName(r.getStudent().getUserName());
+      dto.setModuleCode(r.getModule().getCode());
+      result.add(dto);
+    }
+
+    return ResponseEntity.ok(result);
   }
 
   /**
@@ -81,10 +94,19 @@ public class RegistrationController {
    * @return HTTP 204 (No Content) with an empty body
    */
   @GetMapping("/module/{moduleCode}")
-  public ResponseEntity<Set<Registration>> getModuleRegistrations(
+  public ResponseEntity<List<RegistrationResponseDto>> getModuleRegistrations(
       @PathVariable String moduleCode) {
 
-    Set<Registration> list = registrationService.getModuleRegistrations(moduleCode);
-    return ResponseEntity.ok(list);
+    Set<Registration> regs = registrationService.getModuleRegistrations(moduleCode);
+
+    List<RegistrationResponseDto> result = new ArrayList<>();
+    for (Registration r : regs) {
+      RegistrationResponseDto dto = new RegistrationResponseDto();
+      dto.setUserName(r.getStudent().getUserName());
+      dto.setModuleCode(r.getModule().getCode());
+      result.add(dto);
+    }
+
+    return ResponseEntity.ok(result);
   }
 }

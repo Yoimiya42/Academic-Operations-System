@@ -5,7 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
-import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
+import uk.ac.ucl.comp0010.enums.ResultCode;
+import uk.ac.ucl.comp0010.exception.ResourceAlreadyExistsException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
@@ -135,24 +136,26 @@ public class GradeServiceImpl implements GradeService {
 
   private Student queryStudent(Long studentId) {
     return studentRepository.findById(studentId)
-        .orElseThrow(() -> new ResourceNotFoundException("Student " + studentId + " not found"));
+        .orElseThrow(() -> new ResourceNotFoundException(
+            ResultCode.STUDENT_NOT_FOUND, "Student " + studentId + " not found"));
   }
 
   private Module queryModule(String moduleCode) {
     return moduleRepository.findById(moduleCode)
-        .orElseThrow(() -> new ResourceNotFoundException("Module " + moduleCode + " not found"));
+        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.MODULE_NOT_FOUND,
+            "Module " + moduleCode + " not found"));
   }
 
   private Grade queryGrade(Long gradeId) {
     return gradeRepository.findById(gradeId)
-        .orElseThrow(() -> new ResourceNotFoundException("Grade not found"));
+        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.GRADE_NOT_FOUND));
   }
 
   private void ensureUnique(Long currentGradeId, Long studentId, String moduleCode) {
     gradeRepository.findByStudentIdAndModuleCode(studentId, moduleCode)
         .filter(grade -> ! grade.getId().equals(currentGradeId))
         .ifPresent(grade -> {
-          throw new DuplicateResourceException(
+          throw new ResourceAlreadyExistsException(ResultCode.RESOURCE_ALREADY_EXISTS,
               "Grade already exists for student " + studentId + " and module " + moduleCode);
         });
   }
@@ -164,7 +167,7 @@ public class GradeServiceImpl implements GradeService {
     return new GradeResponseDto(
         grade.getId(),
         grade.getScore(),
-        student.getStudentId(),
+        student.getId(),
         student.getFirstName() + " " + student.getLastName(),
         module.getCode(),
         module.getName()

@@ -3,7 +3,7 @@ package uk.ac.ucl.comp0010.service;
 import java.util.List;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
-import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
+import uk.ac.ucl.comp0010.exception.ResourceAlreadyExistsException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Grade;
 
@@ -21,7 +21,7 @@ public interface GradeService {
    * @param gradeRequestDto The DTO containing the grade details (student ID, module code, score).
    * @return A DTO representing the newly created grade.
    * @throws ResourceNotFoundException if the student or module is not found.
-   * @throws DuplicateResourceException if a grade for the given student and module already exists.
+   * @throws ResourceAlreadyExistsException if a grade already exists.
    */
   GradeResponseDto createGrade(GradeRequestDto gradeRequestDto);
 
@@ -41,7 +41,7 @@ public interface GradeService {
    * @param gradeRequestDto The DTO containing the updated grade details.
    * @return A DTO representing the updated grade.
    * @throws ResourceNotFoundException if the grade, student, or module is not found.
-   * @throws DuplicateResourceException if the update would create a duplicate grade entry.
+   * @throws ResourceAlreadyExistsException if the update would create a duplicate grade entry.
    */
   GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto);
 

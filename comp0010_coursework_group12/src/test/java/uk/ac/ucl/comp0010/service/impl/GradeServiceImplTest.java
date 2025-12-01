@@ -13,7 +13,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
-import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
+import uk.ac.ucl.comp0010.exception.ResourceAlreadyExistsException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Grade;
 import uk.ac.ucl.comp0010.model.Module;
@@ -150,7 +150,7 @@ class GradeServiceImplTest {
     when(gradeRepository.findByStudentIdAndModuleCode(student.getId(), module.getCode()))
         .thenReturn(Optional.of(existingGrade));
 
-    assertThrows(DuplicateResourceException.class, () -> {
+    assertThrows(ResourceAlreadyExistsException.class, () -> {
       gradeService.createGrade(gradeRequestDto);
     }, "Grade already exists for student 1 and module COMP0010");
 
@@ -215,7 +215,7 @@ class GradeServiceImplTest {
     Integer newScore = 100;
 
     GradeRequestDto anotherRequestDto = new GradeRequestDto(
-        student.getStudentId(),
+        student.getId(),
         module.getCode(),
         newScore
     );
@@ -232,7 +232,7 @@ class GradeServiceImplTest {
     when(gradeRepository.findByStudentIdAndModuleCode(student.getId(), module.getCode()))
         .thenReturn(Optional.of(otherGrade));
 
-    assertThrows(DuplicateResourceException.class, () -> {
+    assertThrows(ResourceAlreadyExistsException.class, () -> {
       gradeService.updateGrade(grade.getId(), anotherRequestDto);
     }, "Grade already exists for student 1 and module COMP0010");
 
@@ -274,7 +274,7 @@ class GradeServiceImplTest {
 
     assertEquals(99, gradeResponseDtos.get(0).getScore());
     assertEquals(100, gradeResponseDtos.get(1).getScore());
-    assertEquals(student.getStudentId(), gradeResponseDtos.get(0).getStudentId());
+    assertEquals(student.getId(), gradeResponseDtos.get(0).getStudentId());
     assertEquals(module.getCode(), gradeResponseDtos.get(0).getModuleCode());
     verify(gradeRepository, times(1)).findAll();
   }

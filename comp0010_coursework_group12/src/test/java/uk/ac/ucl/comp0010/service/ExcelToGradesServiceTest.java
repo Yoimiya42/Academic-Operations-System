@@ -15,15 +15,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import uk.ac.ucl.comp0010.controller.ExcelToGradesController;
+import uk.ac.ucl.comp0010.enums.ResultCode;
 import uk.ac.ucl.comp0010.dto.ExcelProcessResultDto;
 import uk.ac.ucl.comp0010.exception.InvalidRowException;
 import uk.ac.ucl.comp0010.exception.RegistrationNotFoundException;
+import uk.ac.ucl.comp0010.exception.ResourceAlreadyExistsException;
 import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
-import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.service.ExcelToGradesService;
 import uk.ac.ucl.comp0010.service.GradeService;
@@ -123,7 +124,7 @@ class ExcelToGradesServiceTest {
 
     // Student exists
     Student student = mock(Student.class);
-    when(student.getStudentId()).thenReturn(123L);
+    when(student.getId()).thenReturn(123L);
     when(studentRepository.findByUserName(studentUserName))
         .thenReturn(java.util.Optional.of(student));
 
@@ -170,13 +171,13 @@ class ExcelToGradesServiceTest {
 
     // Student exists
     Student student = mock(Student.class);
-    when(student.getStudentId()).thenReturn(456L);
+    when(student.getId()).thenReturn(456L);
     when(studentRepository.findByUserName(studentUserName))
         .thenReturn(java.util.Optional.of(student));
 
     // Grade already exists -> service throws DuplicateResourceException
     when(gradeService.createGrade(any(GradeRequestDto.class)))
-        .thenThrow(new DuplicateResourceException("grade already exists"));
+        .thenThrow(new ResourceAlreadyExistsException(ResultCode.RESOURCE_ALREADY_EXISTS,"grade already exists"));
 
     InvalidRowException ex = assertThrows(
         InvalidRowException.class,

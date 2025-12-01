@@ -18,14 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ucl.comp0010.dto.ExcelProcessResultDto;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
-import uk.ac.ucl.comp0010.exception.DuplicateResourceException;
+import uk.ac.ucl.comp0010.enums.ResultCode;
 import uk.ac.ucl.comp0010.exception.InvalidRowException;
-import uk.ac.ucl.comp0010.exception.ModuleNotFoundException;
-import uk.ac.ucl.comp0010.exception.RegistrationAlreadyExistsException;
 import uk.ac.ucl.comp0010.exception.RegistrationNotFoundException;
+import uk.ac.ucl.comp0010.exception.ResourceAlreadyExistsException;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
-import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
-import uk.ac.ucl.comp0010.exception.StudentNotFoundException;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;
@@ -125,13 +122,13 @@ public class ExcelToGradesService {
     // gradeService.addGrade(studentUserName, moduleCode, gradeValue);
     try {
       Student student = studentRepository.findByUserName(studentUserName)
-          .orElseThrow(() -> new ResourceNotFoundException("Student "
+          .orElseThrow(() -> new ResourceNotFoundException(ResultCode.STUDENT_NOT_FOUND, "Student "
               + studentUserName
               + " not found"));
-      Long studentId = student.getStudentId(); //must change key
+      Long studentId = student.getId(); //must change key
       GradeResponseDto gradeResponseDto = gradeService.createGrade(
           new GradeRequestDto(studentId, moduleCode, gradeValue));
-    } catch (DuplicateResourceException e) {
+    } catch (ResourceAlreadyExistsException e) {
       throw new InvalidRowException("Grade already assigned for student "
               + studentUserName
               + " on module "

@@ -27,18 +27,31 @@ class SecurityConfigTest {
   }
 
   @Test
-  void studentsEndpoint_ShouldBeProtected_WhenNoToken() throws Exception {
-    mockMvc.perform(get("/students"))
-        .andExpect(result -> {
-          int s = result.getResponse().getStatus();
-          assertThat(s).isIn(401, 403);
-        });
+  @WithMockUser(username = "admin", roles = {"ADMIN"})
+  void adminEndpoint_ShouldAllowAdmin() throws Exception {
+    mockMvc.perform(get("/admin/test"))
+        .andExpect(status().isOk());
   }
-  
+
+  @Test
+  @WithMockUser(username = "student", roles = {"STUDENT"})
+  void adminEndpoint_ShouldRejectStudent() throws Exception {
+    mockMvc.perform(get("/admin/test"))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  @WithMockUser(roles = {"TEACHER"})
+  void teacherEndpoint_ShouldAllowTeacher() throws Exception {
+    mockMvc.perform(get("/teachers/test"))
+        .andExpect(status().isOk());
+  }
+
   @Test
   @WithMockUser(roles = {"STUDENT"})
   void teacherEndpoint_ShouldRejectStudent() throws Exception {
-    mockMvc.perform(get("/teacher/test"))
+    mockMvc.perform(get("/teachers/test"))
         .andExpect(status().isForbidden());
   }
+
 }

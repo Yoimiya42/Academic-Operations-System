@@ -38,12 +38,13 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Catches HttpMessageNotReadableException
+   * Catches HttpMessageNotReadableException.
    *
    * @return A 400 Bad Request response.
    */
   @ExceptionHandler(HttpMessageNotReadableException.class)
-  public ResponseEntity<Result<Void>> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+  public ResponseEntity<Result<Void>> handleHttpMessageNotReadable(
+      HttpMessageNotReadableException ex) {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(Result.failure(ResultCode.BAD_REQUEST, "Request body is missing or malformed"));
   }

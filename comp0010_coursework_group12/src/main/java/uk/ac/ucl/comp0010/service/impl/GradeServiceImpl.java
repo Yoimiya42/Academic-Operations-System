@@ -148,8 +148,7 @@ public class GradeServiceImpl implements GradeService {
 
   private Grade queryGrade(Long gradeId) {
     return gradeRepository.findById(gradeId)
-        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.GRADE_NOT_FOUND,
-            "Grade not found"));
+        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.GRADE_NOT_FOUND));
   }
 
   private void ensureUnique(Long currentGradeId, Long studentId, String moduleCode) {

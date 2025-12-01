@@ -67,8 +67,7 @@ public class SecurityConfig {
             session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .userDetailsService(userDetailsService)
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("auth/login").permitAll()
-            .requestMatchers("/admin/**").hasRole("ADMIN")
+            .requestMatchers("auth/login/").permitAll()
             .requestMatchers("/admin/**").hasRole("ADMIN")
             .requestMatchers("/teacher/**").hasAnyRole("TEACHER", "ADMIN")
             .requestMatchers("/student/**").hasAnyRole("STUDENT", "TEACHER", "ADMIN")

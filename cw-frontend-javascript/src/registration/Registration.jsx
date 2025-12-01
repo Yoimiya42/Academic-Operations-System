@@ -26,6 +26,17 @@ function Registration() {
   // --- Delete Registration ---
   const [delUserName, setDelUserName] = React.useState("");
   const [delModuleCode, setDelModuleCode] = React.useState("");
+  // --- Query by Student ---
+  const [studentUserName, setStudentUserName] = React.useState("");
+  const [studentRegistrations, setStudentRegistrations] = React.useState([]);
+  const [studentHasSearched, setStudentHasSearched] = React.useState(false);
+  const [searchedStudentName, setSearchedStudentName] = React.useState("");
+  // --- Query by Module ---
+  const [queryModuleCode, setQueryModuleCode] = React.useState("");
+  const [moduleRegistrations, setModuleRegistrations] = React.useState([]);
+  const [moduleHasSearched, setModuleHasSearched] = React.useState(false);
+  const [searchedModuleCode, setSearchedModuleCode] = React.useState("");
+
 
   const [error, setError] = React.useState(null);
   const [success, setSuccess] = React.useState(null);
@@ -33,6 +44,7 @@ function Registration() {
 
   const closeError = () => setError(null);
   const closeSuccess = () => setSuccess(null);
+
 
   // === Add Registration ===
   function handleAddSubmit(e) {
@@ -48,16 +60,10 @@ function Registration() {
     setLoading(true);
 
     axios
-      .post(
-        `${API_ENDPOINT}/registrations`,
-        null,
-        {
-          params: {
-            userName: addUserName,
-            moduleCode: addModuleCode,
-          },
-        }
-      )
+      .post(`${API_ENDPOINT}/registrations`, {
+        userName: addUserName,
+        moduleCode: addModuleCode,
+      })
       .then(() => {
         setSuccess(
           `（Add）Registration creation success：userName = ${addUserName}, moduleCode = ${addModuleCode}`
@@ -77,6 +83,7 @@ function Registration() {
       });
   }
 
+
   // === Delete Registration ===
   function handleDeleteSubmit(e) {
     e.preventDefault();
@@ -92,7 +99,7 @@ function Registration() {
 
     axios
       .delete(`${API_ENDPOINT}/registrations`, {
-        params: {
+        data: {
           userName: delUserName,
           moduleCode: delModuleCode,
         },
@@ -115,6 +122,115 @@ function Registration() {
         setLoading(false);
       });
   }
+
+  // === Get Registrations by Student ===
+    function handleGetStudentRegistrations(e) {
+      e.preventDefault();
+      setStudentHasSearched(true);
+      setError(null);
+      setSuccess(null);
+
+      if (!studentUserName) {
+        setError("（Query Student）User name is required");
+        return;
+      }
+
+      setLoading(true);
+
+      axios
+        .get(
+          `${API_ENDPOINT}/registrations/student/${encodeURIComponent(
+            studentUserName
+          )}`
+        )
+        .then((res) => {
+          const list = res.data || [];
+          setStudentRegistrations(list);
+          if (!list.length) {
+            setSuccess(`No registrations found for student ${studentUserName}`);
+          } else {
+            setSuccess(
+              `Found ${list.length} registrations for student ${studentUserName}`
+            );
+          }
+          setSearchedStudentName(studentUserName);
+        })
+        .catch((err) => {
+          const msg =
+            err.response?.data?.message ||
+            err.message ||
+            "（Query Student）Failed to get registrations";
+          setError(msg);
+          setStudentHasSearched(false);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    }
+
+    // === Get Registrations by Module ===
+    function handleGetModuleRegistrations(e) {
+      e.preventDefault();
+      setModuleHasSearched(true);
+      setError(null);
+      setSuccess(null);
+
+      if (!queryModuleCode) {
+        setError("（Query Module）Module code is required");
+        return;
+      }
+
+      setLoading(true);
+
+      axios
+        .get(
+          `${API_ENDPOINT}/registrations/module/${encodeURIComponent(
+            queryModuleCode
+          )}`
+        )
+        .then((res) => {
+          const list = res.data || [];
+          setModuleRegistrations(list);
+          if (!list.length) {
+            setSuccess(`No students found for module ${queryModuleCode}`);
+          } else {
+            setSuccess(
+              `Found ${list.length} registrations for module ${queryModuleCode}`
+            );
+          }
+          setSearchedModuleCode(queryModuleCode);
+        })
+        .catch((err) => {
+          const msg =
+            err.response?.data?.message ||
+            err.message ||
+            "（Query Module）Failed to get registrations";
+          setError(msg);
+          setModuleHasSearched(false);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    }
+
+    // helper to display each registration fairly robustly
+    const renderRegistration = (reg, index) => {
+      const student =
+        reg.userName ||
+        reg.studentUserName ||
+        reg.student ||
+        reg.studentId ||
+        "student?";
+      const module =
+        reg.moduleCode || reg.module || reg.moduleName || "module?";
+
+      return (
+        <li key={index}>
+          {student} - {module}
+        </li>
+      );
+    };
+
 
   return (
     <App>
@@ -211,6 +327,117 @@ function Registration() {
             </Button>
           </Grid>
         </Grid>
+      </form>
+
+      <Divider sx={{ my: 2 }} />
+
+      {/* ====== Get Registrations by Student ====== */}
+      <form onSubmit={handleGetStudentRegistrations}>
+              <Grid container spacing={2} sx={{ maxWidth: 600, mb: 4 }}>
+                <Grid item xs={12}>
+                  <Typography variant="h6">Query Registrations by Student</Typography>
+                </Grid>
+
+                <Grid item xs={12} sm={8}>
+                  <TextField
+                    label="User Name"
+                    fullWidth
+                    value={studentUserName}
+                    onChange={(e) => setStudentUserName(e.target.value)}
+                  />
+                </Grid>
+
+                <Grid item xs={12} sm={4}>
+                  <Button
+                    type="submit"
+                    variant="outlined"
+                    fullWidth
+                    disabled={loading}
+                    sx={{ height: "100%" }}
+                  >
+                    {loading ? "Loading..." : "Search"}
+                  </Button>
+                </Grid>
+
+                {studentHasSearched && studentRegistrations.length > 0 && (
+                  <Grid item xs={12}>
+                    <Typography variant="subtitle1">
+                      Registrations for {searchedStudentName}
+                    </Typography>
+                    <ul>{studentRegistrations.map(renderRegistration)}</ul>
+                  </Grid>
+                )}
+                {studentHasSearched && studentRegistrations.length === 0 && (
+                  <Grid item xs={12}>
+                    <Typography variant="subtitle1">
+                      No registrations found for {searchedStudentName}
+                    </Typography>
+                  </Grid>
+                )}
+                {!studentHasSearched && (
+                    <Grid item xs={12}>
+                        <Typography variant="subtitle1">
+                            Student not found or empty
+                        </Typography>
+                    </Grid>
+                )}
+
+              </Grid>
+            </form>
+
+            <Divider sx={{ my: 2 }} />
+
+            {/* ====== Get Registrations by Module ====== */}
+            <form onSubmit={handleGetModuleRegistrations}>
+              <Grid container spacing={2} sx={{ maxWidth: 600, mb: 4 }}>
+                <Grid item xs={12}>
+                  <Typography variant="h6">Query Registrations by Module</Typography>
+                </Grid>
+
+                <Grid item xs={12} sm={8}>
+                  <TextField
+                    label="Module Code"
+                    fullWidth
+                    value={queryModuleCode}
+                    onChange={(e) => setQueryModuleCode(e.target.value)}
+                  />
+                </Grid>
+
+                <Grid item xs={12} sm={4}>
+                  <Button
+                    type="submit"
+                    variant="outlined"
+                    fullWidth
+                    disabled={loading}
+                    sx={{ height: "100%" }}
+                  >
+                    {loading ? "Loading..." : "Search"}
+                  </Button>
+                </Grid>
+
+                {moduleHasSearched && moduleRegistrations.length > 0 && (
+                  <Grid item xs={12}>
+                    <Typography variant="subtitle1">
+                      Registrations for module {searchedModuleCode}
+                    </Typography>
+                    <ul>{moduleRegistrations.map(renderRegistration)}</ul>
+                  </Grid>
+                )}
+                {moduleHasSearched && moduleRegistrations.length === 0 && (
+                                  <Grid item xs={12}>
+                                    <Typography variant="subtitle1">
+                                      No registrations found for {searchedModuleCode}
+                                    </Typography>
+                                  </Grid>
+                )}
+                {!moduleHasSearched && (
+                                   <Grid item xs={12}>
+                                     <Typography variant="subtitle1">
+                                       Module not found or empty
+                                     </Typography>
+                                   </Grid>
+                )}
+              </Grid>
       </form>
     </App>
   );

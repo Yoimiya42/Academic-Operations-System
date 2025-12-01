@@ -55,6 +55,8 @@ public class GradeServiceImpl implements GradeService {
     Student student = queryStudent(gradeRequestDto.getStudentId());
     Module module = queryModule(gradeRequestDto.getModuleCode());
 
+    ensureRegistered(student, module);
+
     ensureUnique(null, student.getId(), module.getCode());
 
     Grade grade = new Grade(gradeRequestDto.getScore(), module);
@@ -133,6 +135,19 @@ public class GradeServiceImpl implements GradeService {
         .toList();
   }
 
+  private void ensureRegistered(Student student, Module module) {
+    boolean isRegistered = student.getRegistrations()
+        .stream()
+        .anyMatch(registration ->
+            registration.getModule().getCode().equals(module.getCode()));
+
+    if (!isRegistered) {
+      throw new ResourceNotFoundException(
+          ResultCode.REGISTRATION_NOT_FOUND,
+          "Student " + student.getId() + " is not registered for module " + module.getCode()
+      );
+    }
+  }
 
   private Student queryStudent(Long studentId) {
     return studentRepository.findById(studentId)

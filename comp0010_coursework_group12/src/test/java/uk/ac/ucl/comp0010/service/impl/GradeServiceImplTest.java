@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.lang.reflect.Field;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,6 +57,8 @@ class GradeServiceImplTest {
         77L, "Xinming", "Xu", "Cecelia", "ceceliaxxm@gmail.com");
     module = new Module("Software Engineering", "COMP0010", true);
     module2 = new Module("Logic", "COMP0009", true);
+
+    student.registerModule(module, LocalDate.now(), "A");
 
     grade = createGradeEntity(student, module, 10L, 99);
     grade2 = createGradeEntity(student2, module2, 20L, 100);
@@ -153,6 +156,43 @@ class GradeServiceImplTest {
     assertThrows(ResourceAlreadyExistsException.class, () -> {
       gradeService.createGrade(gradeRequestDto);
     }, "Grade already exists for student 1 and module COMP0010");
+
+    verify(gradeRepository, never()).save(any(Grade.class));
+  }
+
+  @Test
+  void testCreateGrade_ShouldSucceed_WhenStudentIsRegistered() {
+
+    student.registerModule(module, LocalDate.now(), "A");
+
+    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
+    when(gradeRepository.findByStudentIdAndModuleCode(
+        student.getId(), module.getCode())).thenReturn(Optional.empty());
+    when(gradeRepository.save(any(Grade.class))).thenReturn(grade);
+
+    GradeResponseDto responseDto = gradeService.createGrade(gradeRequestDto);
+
+    assertNotNull(responseDto);
+    assertEquals(expectedResponseDto.getGradeId(), responseDto.getGradeId());
+    assertEquals(expectedResponseDto.getScore(), responseDto.getScore());
+    assertEquals(expectedResponseDto.getStudentId(), responseDto.getStudentId());
+    assertEquals(expectedResponseDto.getModuleCode(), responseDto.getModuleCode());
+
+    verify(gradeRepository, times(1)).save(any(Grade.class));
+  }
+
+  @Test
+  void testCreateGrade_ShouldThrowException_WhenStudentNotRegistered() {
+
+    student.getRegistrations().clear();
+
+    when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+    when(moduleRepository.findById(module.getCode())).thenReturn(Optional.of(module));
+
+    assertThrows(ResourceNotFoundException.class, () -> {
+      gradeService.createGrade(gradeRequestDto);
+    });
 
     verify(gradeRepository, never()).save(any(Grade.class));
   }
@@ -345,4 +385,5 @@ class GradeServiceImplTest {
 
     verify(gradeRepository, never()).findAllByModuleCode(anyString());
   }
+
 }

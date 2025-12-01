@@ -1,0 +1,57 @@
+package uk.ac.ucl.comp0010.config;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class SecurityConfigTest {
+
+  @Autowired
+  private MockMvc mockMvc;
+
+  @Test
+  void loginEndpoint_ShouldBeAccessibleWithoutAuthentication() throws Exception {
+    mockMvc.perform(post("/auth/login"))
+        .andExpect(status().is4xxClientError());
+  }
+
+  @Test
+  @WithMockUser(username = "admin", roles = {"ADMIN"})
+  void adminEndpoint_ShouldAllowAdmin() throws Exception {
+    mockMvc.perform(get("/admin/test"))
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  @WithMockUser(username = "student", roles = {"STUDENT"})
+  void adminEndpoint_ShouldRejectStudent() throws Exception {
+    mockMvc.perform(get("/admin/test"))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  @WithMockUser(roles = {"TEACHER"})
+  void teacherEndpoint_ShouldAllowTeacher() throws Exception {
+    mockMvc.perform(get("/teachers/test"))
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  @WithMockUser(roles = {"STUDENT"})
+  void teacherEndpoint_ShouldRejectStudent() throws Exception {
+    mockMvc.perform(get("/teachers/test"))
+        .andExpect(status().isForbidden());
+  }
+
+}

@@ -58,6 +58,8 @@ class GradeServiceImplTest {
     module = new Module("Software Engineering", "COMP0010", true);
     module2 = new Module("Logic", "COMP0009", true);
 
+    student.registerModule(module, LocalDate.now(), "A");
+
     grade = createGradeEntity(student, module, 10L, 99);
     grade2 = createGradeEntity(student2, module2, 20L, 100);
 

@@ -10,12 +10,14 @@ import Modules from "./module/Modules";
 import Students from "./student/Students";
 import Grades from "./grade/Grades";
 import Registration from "./registration/Registration";
+import BatchByExcel from "./batchByExcel/BatchByExcel";
 
 const router = createBrowserRouter([
   { path: "/modules", element: <Modules /> },
   { path: "/students", element: <Students /> },
   { path: "/grades", element: <Grades /> },
   { path: "/registration", element: <Registration /> },
+  { path: "/batchByExcel", element: <BatchByExcel />},
   { path: "/", element: <Home /> },
 ]);
 

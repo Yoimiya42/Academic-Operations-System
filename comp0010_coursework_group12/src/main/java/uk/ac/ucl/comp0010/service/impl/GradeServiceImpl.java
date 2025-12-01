@@ -133,6 +133,9 @@ public class GradeServiceImpl implements GradeService {
         .toList();
   }
 
+  private void ensureRegistered(Student student, Module module) {
+
+  }
 
   private Student queryStudent(Long studentId) {
     return studentRepository.findById(studentId)

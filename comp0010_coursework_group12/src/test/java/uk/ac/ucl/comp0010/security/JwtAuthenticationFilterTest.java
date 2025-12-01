@@ -40,7 +40,7 @@ class JwtAuthenticationFilterTest {
     MockHttpServletResponse response = new MockHttpServletResponse();
     FilterChain chain = mock(FilterChain.class);
 
-    filter.doFilterInternal(request, response, chain);
+    filter.doFilter(request, response, chain);
 
     assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     verify(chain).doFilter(request, response);
@@ -69,7 +69,7 @@ class JwtAuthenticationFilterTest {
     when(userDetailsService.loadUserByUsername(username)).thenReturn(userDetails);
     when(jwtUtil.isTokenValid(token, userDetails)).thenReturn(true);
 
-    filter.doFilterInternal(request, response, chain);
+    filter.doFilter(request, response, chain);
 
     assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
     assertThat(SecurityContextHolder.getContext().getAuthentication().getPrincipal())
@@ -100,7 +100,7 @@ class JwtAuthenticationFilterTest {
     when(userDetailsService.loadUserByUsername(username)).thenReturn(userDetails);
     when(jwtUtil.isTokenValid(token, userDetails)).thenReturn(false);
 
-    filter.doFilterInternal(request, response, chain);
+    filter.doFilter(request, response, chain);
 
     assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     verify(chain).doFilter(request, response);

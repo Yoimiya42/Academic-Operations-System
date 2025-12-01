@@ -1,5 +1,10 @@
 package uk.ac.ucl.comp0010.controller;
 
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration;
+import org.springframework.context.annotation.Import;
+import uk.ac.ucl.comp0010.config.TestSecurityConfig;
 import uk.ac.ucl.comp0010.service.RegistrationService;
 import uk.ac.ucl.comp0010.model.Registration;
 

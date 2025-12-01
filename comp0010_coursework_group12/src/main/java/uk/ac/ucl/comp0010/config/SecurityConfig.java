@@ -8,10 +8,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import uk.ac.ucl.comp0010.security.JwtAuthenticationFilter;
+import uk.ac.ucl.comp0010.util.JwtUtil;
 
 /**
  * Configures application web security, primarily focusing on CORS (Cross-Origin Resource Sharing)
@@ -25,6 +28,14 @@ public class SecurityConfig {
       AuthenticationConfiguration configuration) throws Exception {
     return configuration.getAuthenticationManager();
   }
+
+  @Bean
+  public JwtAuthenticationFilter jwtAuthenticationFilter(JwtUtil jwtUtil,
+      UserDetailsService userDetailsService) {
+    return new JwtAuthenticationFilter(jwtUtil, userDetailsService);
+  }
+
+
 
   /**
    * Defines the main security filter chain for the application.

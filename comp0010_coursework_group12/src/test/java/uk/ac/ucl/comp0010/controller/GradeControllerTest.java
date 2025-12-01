@@ -25,6 +25,7 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAut
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.ac.ucl.comp0010.config.TestSecurityConfig;
@@ -45,7 +46,6 @@ import uk.ac.ucl.comp0010.service.GradeService;
 @Import(TestSecurityConfig.class)
 @EnableAutoConfiguration(exclude = { SecurityAutoConfiguration.class,
     SecurityFilterAutoConfiguration.class })
-
 class GradeControllerTest {
 
   @Autowired

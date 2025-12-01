@@ -3,7 +3,6 @@ package uk.ac.ucl.comp0010.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,14 +32,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.test.web.servlet.MockMvc;
 
-import uk.ac.ucl.comp0010.config.TestSecurityConfig;
 import uk.ac.ucl.comp0010.util.JwtUtil;
 
 @WebMvcTest(controllers = AuthController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(TestSecurityConfig.class)
-@EnableAutoConfiguration(exclude = { SecurityAutoConfiguration.class,
-    SecurityFilterAutoConfiguration.class })
 class AuthControllerTest {
 
   @Autowired

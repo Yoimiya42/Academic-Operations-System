@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.joining;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -31,9 +32,22 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(BusinessException.class)
   public ResponseEntity<Result<Void>> handleBusinessException(BusinessException ex,
       WebRequest request) {
+    log.warn("Business exception: {}", ex.getMessage());
     return ResponseEntity.status(ex.getHttpStatus())
         .body(Result.failure(ex.getResultCode(), ex.getMessage()));
   }
+
+  /**
+   * Catches HttpMessageNotReadableException
+   *
+   * @return A 400 Bad Request response.
+   */
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity<Result<Void>> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(Result.failure(ResultCode.BAD_REQUEST, "Request body is missing or malformed"));
+  }
+
 
   /**
    * Catches IllegalArgumentException.

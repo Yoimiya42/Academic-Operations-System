@@ -32,15 +32,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       FilterChain filterChain)
       throws ServletException, IOException {
 
-    String header = request.getHeader("Authorization");
-
-    if (header != null && header.startsWith("Bearer ")) {
-      String token = header.substring(7);
-      String username = jwtUtil.extractUsername(token);
-
-      if (username != null &&
+    String token = resolveToken(request);
+    if (token != null &&
           SecurityContextHolder.getContext().getAuthentication() == null) {
 
+        String username = jwtUtil.extractUsername(token);
         UserDetails userDetails =
             userDetailsService.loadUserByUsername(username);
 
@@ -60,9 +56,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
               .setAuthentication(authentication);
         }
       }
-    }
 
     filterChain.doFilter(request, response);
+  }
+
+  private String resolveToken(HttpServletRequest request) {
+    String header = request.getHeader("Authorization");
+    if (header != null && header.startsWith("Bearer ")) {
+      return header.substring(7);
+    }
+    return null;
   }
 
 }

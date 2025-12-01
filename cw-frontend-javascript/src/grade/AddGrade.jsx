@@ -14,7 +14,6 @@ import { API_ENDPOINT } from "../config";
 
 function AddGrade(props) {
   const emptyGrade = {
-    gradeId: "",
     studentId: "",
     moduleCode: "",
     score: "",
@@ -43,7 +42,7 @@ function AddGrade(props) {
   React.useEffect(() => {
     if (props.initialGrade) {
       setGrade({
-        gradeId: props.initialGrade.gradeId ?? "",
+        gradeId: props.initialGrade.id,
         studentId: props.initialGrade.studentId ?? "",
         moduleCode: props.initialGrade.moduleCode ?? "",
         score: props.initialGrade.score ?? "",
@@ -130,14 +129,6 @@ function AddGrade(props) {
       <Typography variant="h5">Manage Grade</Typography>
       <br />
       <Stack spacing={2}>
-        <TextField
-          label="Grade ID"
-          name="gradeId"
-          type="number"
-          value={grade.gradeId}
-          onChange={handleChange}
-          helperText="Required for updates"
-        />
         <Select
           sx={{ minWidth: "300px" }}
           name="studentId"

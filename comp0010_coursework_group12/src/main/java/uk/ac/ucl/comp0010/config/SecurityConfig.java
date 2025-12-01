@@ -70,8 +70,7 @@ public class SecurityConfig {
             .requestMatchers("auth/login").permitAll()
             .requestMatchers("/admin/**").hasRole("ADMIN")
             .requestMatchers("/teachers/**").hasAnyRole("TEACHER", "ADMIN")
-            .requestMatchers("/students/**").hasAnyRole("STUDENT", "TEACHER", "ADMIN")
-            .anyRequest().authenticated()
+            .anyRequest().permitAll()
         )
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

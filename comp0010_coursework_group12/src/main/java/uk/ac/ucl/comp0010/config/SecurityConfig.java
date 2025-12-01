@@ -5,18 +5,48 @@ import static org.springframework.security.config.Customizer.withDefaults;
 import java.util.Arrays;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import uk.ac.ucl.comp0010.security.JwtAuthenticationFilter;
+import uk.ac.ucl.comp0010.util.JwtUtil;
 
 /**
  * Configures application web security, primarily focusing on CORS (Cross-Origin Resource Sharing)
  * and disabling CSRF (Cross-Site Request Forgery).
  */
 @Configuration
+@EnableWebSecurity
 public class SecurityConfig {
+
+  private final UserDetailsService userDetailsService;
+
+  public SecurityConfig(UserDetailsService userDetailsService) {
+    this.userDetailsService = userDetailsService;
+  }
+
+  @Bean
+  public AuthenticationManager authenticationManager(
+      AuthenticationConfiguration configuration) throws Exception {
+    return configuration.getAuthenticationManager();
+  }
+
+  @Bean
+  public JwtAuthenticationFilter jwtAuthenticationFilter(JwtUtil jwtUtil,
+      UserDetailsService userDetailsService) {
+    return new JwtAuthenticationFilter(jwtUtil, userDetailsService);
+  }
+
+
 
   /**
    * Defines the main security filter chain for the application.
@@ -26,8 +56,24 @@ public class SecurityConfig {
    * @throws Exception if an error occurs during the security configuration.
    */
   @Bean
-  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    http.csrf((csrf) -> csrf.disable()).cors(withDefaults());
+  public SecurityFilterChain filterChain(
+      HttpSecurity http,
+      JwtAuthenticationFilter jwtAuthenticationFilter)
+      throws Exception {
+    http
+        .csrf(csrf -> csrf.disable())
+        .cors(withDefaults())
+        .sessionManagement(session ->
+            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .userDetailsService(userDetailsService)
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("auth/login").permitAll()
+            .requestMatchers("/admin/**").hasRole("ADMIN")
+            .requestMatchers("/teachers/**").hasAnyRole("TEACHER", "ADMIN")
+            .requestMatchers("/students/**").hasAnyRole("STUDENT", "TEACHER", "ADMIN")
+            .anyRequest().authenticated()
+        )
+        .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
     return http.build();
   }

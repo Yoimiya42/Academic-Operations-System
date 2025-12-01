@@ -1,6 +1,5 @@
 package uk.ac.ucl.comp0010.repository;
 
-import java.sql.Ref;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.Set;
@@ -74,7 +73,7 @@ public class StudentRepositoryTest {
     assertThat(found.getLastName()).isEqualTo("Zhang");
     assertThat(found.getUserName()).isEqualTo("PeterZ");
     assertThat(found.getEmail()).isEqualTo("pz@outlook.com");
-    assertThat(found.getStudentId()).isEqualTo(studentId);
+    assertThat(found.getId()).isEqualTo(studentId);
   }
 
   @Test

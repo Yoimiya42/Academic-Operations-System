@@ -4,7 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.core.annotation.HandleBeforeCreate;
 import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
 import org.springframework.stereotype.Component;
-import uk.ac.ucl.comp0010.exception.UsernameAlreadyExistsException;
+import uk.ac.ucl.comp0010.enums.ResultCode;
+import uk.ac.ucl.comp0010.exception.ResourceAlreadyExistsException;
 import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.repository.StudentRepository;
 
@@ -47,7 +48,8 @@ public class StudentBeforeCreateValidator {
     // check whether username already exists
     studentRepository.findByUserName(student.getUserName())
         .ifPresent(s -> {
-          throw new UsernameAlreadyExistsException("Username already exists: "
+          throw new ResourceAlreadyExistsException(ResultCode.RESOURCE_ALREADY_EXISTS,
+              "Username already exists: "
               + student.getUserName());
         });
   }

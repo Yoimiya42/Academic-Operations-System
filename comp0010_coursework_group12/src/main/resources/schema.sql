@@ -2,14 +2,24 @@ DROP TABLE IF EXISTS grade CASCADE;
 DROP TABLE IF EXISTS registration CASCADE;
 DROP TABLE IF EXISTS student CASCADE;
 DROP TABLE IF EXISTS module CASCADE;
+DROP TABLE IF EXISTS user_account CASCADE;
 
+CREATE TABLE user_account(
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(30) NOT NULL UNIQUE,
+    password VARCHAR(255) Not Null,
+    role VARCHAR(20) NOT NULL
+);
 
 CREATE TABLE student(
   id INT PRIMARY KEY,
   first_name VARCHAR(30) NOT NULL,
   last_name VARCHAR(30) NOT NULL,
   username VARCHAR(30) NOT NULL UNIQUE,
-  email VARCHAR(50) NOT NULL
+  email VARCHAR(50) NOT NULL,
+  user_id INT UNIQUE,
+  FOREIGN KEY (user_id)
+    REFERENCES user_account (id)
 );
 
 CREATE TABLE module(

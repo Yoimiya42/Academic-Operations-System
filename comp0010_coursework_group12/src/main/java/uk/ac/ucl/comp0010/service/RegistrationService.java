@@ -5,10 +5,9 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import uk.ac.ucl.comp0010.exception.ModuleNotFoundException;
-import uk.ac.ucl.comp0010.exception.RegistrationAlreadyExistsException;
-import uk.ac.ucl.comp0010.exception.RegistrationNotFoundException;
-import uk.ac.ucl.comp0010.exception.StudentNotFoundException;
+import uk.ac.ucl.comp0010.enums.ResultCode;
+import uk.ac.ucl.comp0010.exception.ResourceAlreadyExistsException;
+import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;
@@ -44,12 +43,12 @@ public class RegistrationService {
   @Transactional
   public void addRegistration(String userName, String moduleCode) {
     Student student = studentRepository.findByUserName(userName)
-        .orElseThrow(() -> new StudentNotFoundException(
-            "Student not found with userName: " + userName));
+        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.STUDENT_NOT_FOUND,
+            "Student " + userName + " not found."));
 
     Module module = moduleRepository.findByCode(moduleCode)
-        .orElseThrow(() -> new ModuleNotFoundException(
-            "Module not found with moduleCode: " + moduleCode));
+        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.MODULE_NOT_FOUND,
+            "Module " + moduleCode + " not found."));
 
     for (Registration existingRegistration : student.getRegistrations()) {
       boolean sameModule =
@@ -58,7 +57,7 @@ public class RegistrationService {
           existingRegistration.getStudent().getUserName().equals(userName);
 
       if (sameModule && sameUser) {
-        throw new RegistrationAlreadyExistsException(
+        throw new ResourceAlreadyExistsException(ResultCode.RESOURCE_ALREADY_EXISTS,
             "Registration for " + userName + " on module "
                 + module.getName() + " already exists");
       }
@@ -76,16 +75,16 @@ public class RegistrationService {
   @Transactional
   public void deleteRegistration(String userName, String moduleCode) {
     Student student = studentRepository.findByUserName(userName)
-        .orElseThrow(() -> new StudentNotFoundException(
-            "Student not found with userName: " + userName));
+        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.STUDENT_NOT_FOUND,
+            "Student " + userName + " not found."));
 
     Module module = moduleRepository.findByCode(moduleCode)
-        .orElseThrow(() -> new ModuleNotFoundException(
-            "Module not found with moduleCode: " + moduleCode));
+        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.MODULE_NOT_FOUND,
+            "Module " + moduleCode + " not found."));
 
     if (student.getRegistrations().size() == 0) {
-      throw new RegistrationNotFoundException(
-         "Empty registration for the student");
+      throw new ResourceNotFoundException(ResultCode.REGISTRATION_NOT_FOUND,
+          "Empty registration for the student");
     }
     for (Registration registration : student.getRegistrations()) {
       if (registration.getModule().getCode().equals(moduleCode)) {
@@ -93,7 +92,7 @@ public class RegistrationService {
         return;
       }
     }
-    throw new RegistrationNotFoundException(
+    throw new ResourceNotFoundException(ResultCode.REGISTRATION_NOT_FOUND,
         "Registration not found for " + userName
             + " on moduleCode " + moduleCode);
   }
@@ -107,7 +106,7 @@ public class RegistrationService {
   @Transactional
   public Set<Registration> getStudentRegistrations(String userName) {
     Student student = studentRepository.findByUserName(userName)
-        .orElseThrow(() -> new StudentNotFoundException(
+        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.STUDENT_NOT_FOUND,
             "Student not found with userName: " + userName));
 
     return student.getRegistrations();
@@ -122,7 +121,7 @@ public class RegistrationService {
   @Transactional
   public Set<Registration> getModuleRegistrations(String moduleCode) {
     Module module = moduleRepository.findByCode(moduleCode)
-        .orElseThrow(() -> new ModuleNotFoundException(
+        .orElseThrow(() -> new ResourceNotFoundException(ResultCode.MODULE_NOT_FOUND,
             "Module not found with moduleCode: " + moduleCode));
 
     return module.getRegistrations();

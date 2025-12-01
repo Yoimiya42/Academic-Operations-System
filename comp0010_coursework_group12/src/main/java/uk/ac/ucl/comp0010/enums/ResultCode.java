@@ -21,11 +21,23 @@ public enum ResultCode {
 
   BAD_REQUEST(400000, "Bad Request"),
 
+  VALIDATION_ERROR(400001, "Validation failed"),
+
   UNAUTHORIZED(401000, "Unauthorized"),
+
+  RESOURCE_ALREADY_EXISTS(409000, "Resource already exists"),
+
+  NOT_FOUND(404000, "Resource not found"),
+  STUDENT_NOT_FOUND(404001, "Student not found"),
+  MODULE_NOT_FOUND(404002, "Module not found"),
+  GRADE_NOT_FOUND(404003, "Group not found"),
+  REGISTRATION_NOT_FOUND(404004, "Registration not found"),
 
   USERNAME_ALREADY_EXISTS(400401, "User name already exists"),
 
   PASSWORD_INCORRECT(400402, "Password Incorrect"),
+
+  INTERNAL_SERVER_ERROR(500000, "Internal Server Error"),
 
   ;
 

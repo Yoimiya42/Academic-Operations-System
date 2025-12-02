@@ -16,10 +16,11 @@ import uk.ac.ucl.comp0010.model.Module;
 public interface ModuleRepository extends JpaRepository<Module, String> {
   /**
    * Finds a module by their ModuleCode.
+   ** Fix: add {@link Param} to ensure Swagger can scan such api endpoint.
    *
    * @param code the code for the module
    * @return an {@link Optional} containing the {@link Module} if found,
    *         or an empty {@link Optional} otherwise
    */
-  Optional<Module> findByCode(String code);
+  Optional<Module> findByCode(@Param("code")String code);
 }

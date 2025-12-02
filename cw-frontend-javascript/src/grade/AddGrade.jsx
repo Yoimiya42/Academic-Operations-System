@@ -61,6 +61,11 @@ function AddGrade(props) {
   function addRequest() {
     clearStatus();
 
+    if (grade.score !== "" && (grade.score.toString().includes('.') || !Number.isInteger(Number(grade.score)))) {
+      setError("Add Error: Score must be a whole number.");
+      return;
+    } 
+
     axios
       .post(`${API_ENDPOINT}/grades`, {
         studentId: grade.studentId ? Number(grade.studentId) : null,
@@ -81,6 +86,11 @@ function AddGrade(props) {
       handleError({ message: "Grade ID is required for update." });
       return;
     }
+
+    if (grade.score !== "" && (grade.score.toString().includes('.') || !Number.isInteger(Number(grade.score)))) {
+      setError("Update Error: Score must be a whole number.");
+      return;
+    } 
 
     axios
       .put(`${API_ENDPOINT}/grades/${grade.gradeId}`, {

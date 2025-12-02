@@ -15,6 +15,7 @@ import App from "../App";
 import { API_ENDPOINT } from "../config";
 import AddStudent from "./AddStudent";
 import GetStudentById from "./GetStudentById"; 
+import AverageGrade from "./AverageGrade";
 
 function Students() {
   const [students, setStudents] = React.useState([]);
@@ -43,6 +44,7 @@ function Students() {
 
   /**
    * Add Delete function
+   * 
    * @param {number} id Studen id which would be deleted
    */
   function handleDelete(id) {
@@ -150,6 +152,8 @@ function Students() {
       )}
       <br />
       
+      <AverageGrade />
+
       <GetStudentById />
 
       <br />

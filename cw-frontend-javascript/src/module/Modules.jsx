@@ -14,6 +14,7 @@ import App from "../App.jsx";
 import { API_ENDPOINT } from "../config";
 import AddModule from "./AddModule";
 import GetModuleByCode from "./GetModuleByCode"; 
+import AverageGrade from "./AverageGrade";
 
 function Modules() {
   const [modules, setModules] = React.useState([]);
@@ -146,6 +147,7 @@ function Modules() {
         </>
       )}
       
+      <AverageGrade />
       <GetModuleByCode />
       
       <br />

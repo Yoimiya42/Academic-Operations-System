@@ -42,7 +42,7 @@ function AddGrade(props) {
   React.useEffect(() => {
     if (props.initialGrade) {
       setGrade({
-        gradeId: props.initialGrade.id,
+        gradeId: props.initialGrade.gradeId ?? null,
         studentId: props.initialGrade.studentId ?? "",
         moduleCode: props.initialGrade.moduleCode ?? "",
         score: props.initialGrade.score ?? "",
@@ -183,7 +183,10 @@ function AddGrade(props) {
           <Button onClick={addRequest} variant="contained" color="primary">
             Add Grade
           </Button>
-          <Button onClick={updateRequest} variant="contained" color="secondary">
+          <Button onClick={updateRequest} 
+          variant="contained" 
+          color="secondary"
+          disabled={!grade.gradeId}>
             Update Grade
           </Button>
           <Button onClick={resetForm} variant="outlined">

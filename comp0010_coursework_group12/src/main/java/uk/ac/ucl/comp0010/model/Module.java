@@ -139,4 +139,14 @@ public class Module {
   public String toString() {
     return "Module{" + "code='" + code + '\'' + ", name='" + name + '\'' + '}';
   }
+
+  /**
+   * Adds a grade to the student and automatically inserts the same grade
+   *    into the corresponding module to maintain data consistency.
+   *
+   * @param grade entity Grade which would be added in this module
+   */
+  public void addGrade(Grade grade) {
+    this.grades.add(grade);
+  }
 }

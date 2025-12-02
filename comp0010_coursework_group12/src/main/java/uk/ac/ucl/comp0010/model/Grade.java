@@ -13,6 +13,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
 
 
@@ -36,6 +39,9 @@ public class Grade {
   private Long id;
 
   @Column(name = "score", nullable = false)
+  @NotNull
+  @Min(0)
+  @Max(100)
   private Integer score;
 
   @ManyToOne(fetch = FetchType.LAZY)

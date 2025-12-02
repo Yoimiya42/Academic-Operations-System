@@ -9,8 +9,10 @@ import {
   Grid, 
   IconButton, 
   Collapse, 
+  Tooltip 
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete"; 
+import EmailIcon from "@mui/icons-material/Email"; 
 import App from "../App";
 import { API_ENDPOINT } from "../config";
 import AddStudent from "./AddStudent";
@@ -45,7 +47,7 @@ function Students() {
   /**
    * Add Delete function
    * 
-   * @param {number} id Studen id which would be deleted
+   * @param {number} id Student id which would be deleted
    */
   function handleDelete(id) {
     setError(null); 
@@ -59,6 +61,30 @@ function Students() {
       })
       .catch((response) => {
         setError(response.message);
+      });
+  }
+
+  /**
+   * Send email to student
+   * 
+   * @param {number} id Student id which would be sent 
+   */
+  function handleSendEmail(id) {
+    setError(null);
+    setSuccess(null);
+
+    axios
+      .post(`${API_ENDPOINT}/api/report/students/${id}/email-average-grade`)
+      .then((response) => {
+        const { averageGrade } = response.data;
+        setSuccess(`Success! Average grade (${averageGrade}) calculated and email sent to Student ${id}.`);
+      })
+      .catch((error) => {
+        if (error.response && error.response.data) {
+           setError(`Failed: ${error.response.data}`);
+        } else {
+           setError(`Failed to send email: ${error.message}`);
+        }
       });
   }
 
@@ -91,25 +117,14 @@ function Students() {
       {students.length > 0 && (
         <>
           <Grid container style={{ padding: "10px 0", fontWeight: "bold", borderBottom: "2px solid black" }}>
-            <Grid item xs={2}>
-              Student ID
-            </Grid>
-            <Grid item xs={2}>
-              First Name
-            </Grid>
-            <Grid item xs={2}>
-              Last Name
-            </Grid>
-            <Grid item xs={2}>
-              Username
-            </Grid>
-            <Grid item xs={3}>
-              email
-            </Grid>
-            <Grid item xs={1}> 
-              Actions
-            </Grid>
+            <Grid item xs={2}>Student ID</Grid>
+            <Grid item xs={2}>First Name</Grid>
+            <Grid item xs={2}>Last Name</Grid>
+            <Grid item xs={2}>Username</Grid>
+            <Grid item xs={2}>Email</Grid> 
+            <Grid item xs={2}>Actions</Grid> 
           </Grid>
+          
           {students.map((s) => {
             return (
               <Grid
@@ -121,29 +136,34 @@ function Students() {
                   alignItems: "center", 
                 }}
               >
-                <Grid item xs={2}>
-                  {s.id}
-                </Grid>
-                <Grid item xs={2}>
-                  {s.firstName}
-                </Grid>
-                <Grid item xs={2}>
-                  {s.lastName}
-                </Grid>
-                <Grid item xs={2}>
-                  {s.userName}
-                </Grid>
-                <Grid item xs={3}> 
-                  {s.email}
-                </Grid>
-                <Grid item xs={1}> 
-                  <IconButton
-                    aria-label="delete student"
-                    color="error"
-                    onClick={() => handleDelete(s.id)}
-                  >
-                    <DeleteIcon />
-                  </IconButton>
+                <Grid item xs={2}>{s.id}</Grid>
+                <Grid item xs={2}>{s.firstName}</Grid>
+                <Grid item xs={2}>{s.lastName}</Grid>
+                <Grid item xs={2}>{s.userName}</Grid>
+                <Grid item xs={2}>{s.email}</Grid> 
+                
+                <Grid item xs={2}> 
+                  <Tooltip title="Delete Student">
+                    <IconButton
+                      aria-label="delete student"
+                      color="error"
+                      onClick={() => handleDelete(s.id)}
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </Tooltip>
+
+                  <Tooltip title="Compute Average & Send Email">
+                    <IconButton
+                      aria-label="send email"
+                      color="primary" 
+                      onClick={() => handleSendEmail(s.id)}
+                      sx={{ marginLeft: 1 }} 
+                    >
+                      <EmailIcon />
+                    </IconButton>
+                  </Tooltip>
+
                 </Grid>
               </Grid>
             );

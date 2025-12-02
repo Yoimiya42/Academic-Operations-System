@@ -110,7 +110,7 @@ public class ReportService {
     String firstname = student.getFirstName();
     String subject = "Average Grade";
     String body = String.format(
-        "Dear %s, \n\n your average grade is: .%2f. \n",
+        "Dear %s, \n\n your average grade is: %.2f. \n",
         firstname != null ? firstname : " ",
         avgGrade
     );

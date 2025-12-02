@@ -177,7 +177,7 @@ public class GradeServiceImpl implements GradeService {
         });
   }
 
-   private Integer validateScore(Integer score) {
+  private Integer validateScore(Integer score) {
     if (score == null) {
       throw new IllegalArgumentException("Score cannot be null");
     }

@@ -1,3 +1,5 @@
+package uk.ac.ucl.comp0010.service;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;

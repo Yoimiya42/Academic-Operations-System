@@ -175,7 +175,8 @@ function AddGrade(props) {
           slotProps={{
             htmlInput: {
               min: 0,
-              max: 100
+              max: 100,
+              step: 1
             }
           }}
         />

@@ -40,5 +40,5 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
    * @return an {@link Optional} containing the {@link Student} if found,
    *         or an empty {@link Optional} otherwise
    */
-  Optional<Student> findByUserName(String userName);
+  Optional<Student> findByUserName(@Param("userName") String userName);
 }

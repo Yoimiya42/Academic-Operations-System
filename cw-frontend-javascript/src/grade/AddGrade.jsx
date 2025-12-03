@@ -42,7 +42,7 @@ function AddGrade(props) {
   React.useEffect(() => {
     if (props.initialGrade) {
       setGrade({
-        gradeId: props.initialGrade.id,
+        gradeId: props.initialGrade.gradeId ?? null,
         studentId: props.initialGrade.studentId ?? "",
         moduleCode: props.initialGrade.moduleCode ?? "",
         score: props.initialGrade.score ?? "",
@@ -60,6 +60,13 @@ function AddGrade(props) {
 
   function addRequest() {
     clearStatus();
+
+    if (grade.score !== "" && 
+      (grade.score.toString().includes('.') 
+          || !Number.isInteger(Number(grade.score)))) {
+      setError("Add Error: Score must be a whole number.");
+      return;
+    } 
 
     axios
       .post(`${API_ENDPOINT}/grades`, {
@@ -81,6 +88,11 @@ function AddGrade(props) {
       handleError({ message: "Grade ID is required for update." });
       return;
     }
+
+    if (grade.score !== "" && (grade.score.toString().includes('.') || !Number.isInteger(Number(grade.score)))) {
+      setError("Update Error: Score must be a whole number.");
+      return;
+    } 
 
     axios
       .put(`${API_ENDPOINT}/grades/${grade.gradeId}`, {
@@ -106,7 +118,21 @@ function AddGrade(props) {
 
   function handleError(response, actionLabel) {
     const prefix = actionLabel ? `${actionLabel} Error: ` : "";
-    const errorMsg = `${prefix}${response.message ?? "Unexpected error"}`;
+    let errorMsg = `${prefix}Unexpected error`;
+
+    // Check if there is structured error information returned from the backend
+    if (response.response && response.response.data) {
+      const backendError = response.response.data;
+      if (backendError.code && backendError.message) {
+        // Format the code and message returned from the backend
+        errorMsg = `${prefix}Code ${backendError.code}: ${backendError.message}`;
+      } else if (response.message) {
+        errorMsg = `${prefix}${response.message}`;
+      }
+    } else if (response.message) {
+      errorMsg = `${prefix}${response.message}`;
+    }
+
     setError(errorMsg);
     if (props.onError) props.onError(errorMsg);
   }
@@ -175,7 +201,8 @@ function AddGrade(props) {
           slotProps={{
             htmlInput: {
               min: 0,
-              max: 100
+              max: 100,
+              step: 1
             }
           }}
         />
@@ -183,7 +210,10 @@ function AddGrade(props) {
           <Button onClick={addRequest} variant="contained" color="primary">
             Add Grade
           </Button>
-          <Button onClick={updateRequest} variant="contained" color="secondary">
+          <Button onClick={updateRequest} 
+          variant="contained" 
+          color="secondary"
+          disabled={!grade.gradeId}>
             Update Grade
           </Button>
           <Button onClick={resetForm} variant="outlined">
@@ -197,5 +227,4 @@ function AddGrade(props) {
     </Paper>
   );
 }
-
 export default AddGrade;

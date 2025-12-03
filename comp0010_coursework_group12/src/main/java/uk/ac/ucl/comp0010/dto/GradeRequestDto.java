@@ -18,6 +18,8 @@ import lombok.Setter;
  */
 
 @AllArgsConstructor
+@NoArgsConstructor
+@Setter
 @Getter
 public class GradeRequestDto {
 

@@ -13,6 +13,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -192,6 +193,7 @@ public class Student {
   /**
    * Adds a new grade for this student.
    * This method manages the bidirectional relationship.
+   * Meanwhile, also add the grade for corresponding module.
    *
    * @param score  the numerical score.
    * @param module the module for which the grade is given.
@@ -200,6 +202,10 @@ public class Student {
     Grade grade = new Grade(score, module);
     grade.setStudent(this);
     this.grades.add(grade);
+
+    if (module != null) {
+      module.addGrade(grade);
+    }
   }
 
   public void addGrade(Grade grade) {

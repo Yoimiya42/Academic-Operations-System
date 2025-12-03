@@ -52,6 +52,7 @@ public class GradeServiceImpl implements GradeService {
    */
   @Override
   public GradeResponseDto createGrade(GradeRequestDto gradeRequestDto) {
+    Integer score = validateScore(gradeRequestDto.getScore());
     Student student = queryStudent(gradeRequestDto.getStudentId());
     Module module = queryModule(gradeRequestDto.getModuleCode());
 
@@ -59,7 +60,7 @@ public class GradeServiceImpl implements GradeService {
 
     ensureUnique(null, student.getId(), module.getCode());
 
-    Grade grade = new Grade(gradeRequestDto.getScore(), module);
+    Grade grade = new Grade(score, module);
     student.addGrade(grade);
 
     return toGradeResponseDto(gradeRepository.save(grade));
@@ -78,13 +79,14 @@ public class GradeServiceImpl implements GradeService {
    */
   @Override
   public GradeResponseDto updateGrade(Long gradeId, GradeRequestDto gradeRequestDto) {
+    Integer score = validateScore(gradeRequestDto.getScore());
     Grade grade = queryGrade(gradeId);
     Student student = queryStudent(gradeRequestDto.getStudentId());
     Module module = queryModule(gradeRequestDto.getModuleCode());
 
     ensureUnique(gradeId, student.getId(), module.getCode());
 
-    grade.setScore(gradeRequestDto.getScore());
+    grade.setScore(score);
 
     return toGradeResponseDto(gradeRepository.save(grade));
   }
@@ -175,6 +177,18 @@ public class GradeServiceImpl implements GradeService {
         });
   }
 
+  private Integer validateScore(Integer score) {
+    if (score == null) {
+      throw new IllegalArgumentException("Score cannot be null");
+    }
+
+    if (score < 0 || score > 100) {
+      throw new IllegalArgumentException("Score must be between 0 and 100");
+    }
+
+    return score;
+  }
+  
   private GradeResponseDto toGradeResponseDto(Grade grade) {
     Student student = grade.getStudent();
     Module module = grade.getModule();

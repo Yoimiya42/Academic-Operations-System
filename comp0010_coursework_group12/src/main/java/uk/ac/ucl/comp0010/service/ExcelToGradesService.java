@@ -146,7 +146,8 @@ public class ExcelToGradesService {
    * Ignored lines should be logged and process should not be aborted when they're found.
    *
    * @param inputStream input stream of the Excel file
-   * @return ExcelProcessResultDto object containing the number of successful rows and a list of error messages
+   * @return ExcelProcessResultDto object,
+   *         containing the number of successful rows and a list of error messages
    */
   public ExcelProcessResultDto processExcel(InputStream inputStream) {
     List<String> errorMessages = new ArrayList<>();

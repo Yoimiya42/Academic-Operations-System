@@ -22,7 +22,7 @@ import uk.ac.ucl.comp0010.enums.ResultCode;
  * @author Tianyi, Fangming Luan
  */
 @Slf4j
-@ControllerAdvice
+@ControllerAdvice(basePackages = "com.your.package")
 public class GlobalExceptionHandler {
 
   /** Handles all custom {@link BusinessException} types thrown by the application.

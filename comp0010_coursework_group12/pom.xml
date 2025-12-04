@@ -6,14 +6,14 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>3.5.6</version>
-        <relativePath/> <!-- lookup parent from repository -->
+        <relativePath/>
     </parent>
 
     <groupId>uk.ac.ucl.comp0010</groupId>
     <artifactId>comp0010_coursework_group12</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>comp0010_coursework_group12</name>
-    <description>COMP0010 Coursework (Group 12): Student Grades Management System built with Sping Boot and React.</description>
+    <description>COMP0010 Coursework (Group 12): Student Grades Management System built with Spring Boot and React.</description>
 
     <url/>
     <licenses>
@@ -225,7 +225,6 @@
                             <goal>report</goal>
                         </goals>
                     </execution>
-                    <!-- Add this checking -->
                     <execution>
                         <id>jacoco-check</id>
                         <goals>
@@ -297,7 +296,6 @@
                 <reportSets>
                     <reportSet>
                         <reports>
-                            <!-- select non-aggregate reports -->
                             <report>report</report>
                         </reports>
                     </reportSet>

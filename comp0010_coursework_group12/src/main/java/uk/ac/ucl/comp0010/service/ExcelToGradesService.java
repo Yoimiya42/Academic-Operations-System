@@ -33,7 +33,10 @@ import uk.ac.ucl.comp0010.service.RegistrationService;
 /**
  * Excel To Grades Service.
  * <ul>
- *   <li>Processes excel to store or change data</li>
+ *   <li>
+ *     Processes excel to store grade data,
+ *     invalid rows are ignored and will not stop the process of other rows.
+ *   </li>
  * </ul>
  *
  * @author WaiWai
@@ -62,6 +65,7 @@ public class ExcelToGradesService {
 
   /**
    * Processes a single Excel row for a student's grade.
+   * Throw exceptions if row invalid in format or in data.
    *
    * @param studentUserNameCell cell containing the student's username
    * @param moduleCodeCell cell containing the module code
@@ -118,8 +122,6 @@ public class ExcelToGradesService {
               + " ignored.");
     }
 
-    // TODO: once gradeService is implemented:
-    // gradeService.addGrade(studentUserName, moduleCode, gradeValue);
     try {
       Student student = studentRepository.findByUserName(studentUserName)
           .orElseThrow(() -> new ResourceNotFoundException(ResultCode.STUDENT_NOT_FOUND, "Student "
@@ -137,15 +139,15 @@ public class ExcelToGradesService {
               + rowIndex
               + " ignored.");
     }
-
-    //throw new InvalidRowException("Good but the grade part isn't implemented yet.");
   }
 
   /**
    * Processes an Excel file from the given input stream and returns a summary of the results.
+   * Ignored lines should be logged and process should not be aborted when they're found.
    *
    * @param inputStream input stream of the Excel file
-   * @return object containing the number of successful rows and a list of error messages
+   * @return ExcelProcessResultDto object,
+   *         containing the number of successful rows and a list of error messages
    */
   public ExcelProcessResultDto processExcel(InputStream inputStream) {
     List<String> errorMessages = new ArrayList<>();
@@ -175,12 +177,11 @@ public class ExcelToGradesService {
         } catch (InvalidRowException | RegistrationNotFoundException e) {
           errorMessages.add(e.getMessage());
         } catch (Exception e) {
-          // unexpected row-level issue – don't kill the whole file
           errorMessages.add("Error on line "
               + iteratorIndex
               + ": "
               + e.getMessage());
-          // optionally log stacktrace on server:
+          // log stacktrace on server:
           // e.printStackTrace();
         }
       }

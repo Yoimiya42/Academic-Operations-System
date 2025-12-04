@@ -17,10 +17,10 @@ import uk.ac.ucl.comp0010.repository.StudentRepository;
 /**
  * Registration Service.
  * <ul>
- *   <li>Add a registration for a student on a module: addRegistration</li>
- *   <li>Unregister a student on a module: deleteRegistration</li>
- *   <li>Check a student's all registrations: getStudentRegistrations(String userName)</li>
- *   <li>Check a module's all registered students: getModuleRegistrations(String moduleCode)</li>
+ *   <li>Add a registration for a student on a module</li>
+ *   <li>Unregister a student on a module</li>
+ *   <li>Check a student's all registrations</li>
+ *   <li>Check a module's all registered students</li>
  * </ul>
  *
  * @author WaiWai

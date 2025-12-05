@@ -10,7 +10,6 @@ import uk.ac.ucl.comp0010.model.User;
 import uk.ac.ucl.comp0010.repository.UserRepository;
 
 /**
- *
  * Automatically creates a default admin user
  * when application startups and no admin exists.
  *

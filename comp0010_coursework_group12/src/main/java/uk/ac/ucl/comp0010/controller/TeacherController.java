@@ -19,6 +19,17 @@ import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.repository.ModuleRepository;
 import uk.ac.ucl.comp0010.service.GradeService;
 
+/**
+ * Controller class for managing teacher-specific operations, primarily related to modules
+ * and student grades within those modules.
+ * <p>
+ * This class handles REST requests under the base path "/teachers/me". It uses
+ * Spring Security's {@link Principal} to determine the currently authenticated teacher.
+ * </p>
+ *
+ * @author Fangming Luan
+ */
+
 @RestController
 @RequestMapping("/teachers/me")
 public class TeacherController {
@@ -26,12 +37,25 @@ public class TeacherController {
   private final ModuleRepository moduleRepository;
   private final GradeService gradeService;
 
+
+  /**
+   * Constructs a new TeacherController with the required dependencies.
+   *
+   * @param moduleRepository The repository for accessing module data.
+   * @param gradeService The service for managing student grades.
+   */
   public TeacherController(ModuleRepository moduleRepository,
       GradeService gradeService) {
     this.moduleRepository = moduleRepository;
     this.gradeService = gradeService;
   }
 
+  /**
+   * Retrieves a list of all modules taught by the currently authenticated teacher.
+   *
+   * @param principal The security principal representing the authenticated teacher.
+   * @return A ResponseEntity containing a Result with a list of Module objects.
+   */
   @GetMapping("/modules")
   public ResponseEntity<Result<List<Module>>> getMyModules(Principal principal) {
     String teacherUsername = principal.getName();
@@ -39,6 +63,15 @@ public class TeacherController {
     return ResponseEntity.ok(Result.success(modules));
   }
 
+  /**
+   * Retrieves the grades for all students enrolled in a specific module, provided the
+   * authenticated teacher is assigned to that module.
+   *
+   * @param moduleCode The unique code of the module.
+   * @param principal The security principal representing the authenticated teacher.
+   * @return A ResponseEntity containing a Result with a list of GradeResponseDto objects.
+   * @throws ResourceNotFoundException if the module with the given code is not found.
+   */
   @GetMapping("/modules/{moduleCode}/grades")
   public ResponseEntity<Result<List<GradeResponseDto>>> getModuleGrades(
       @PathVariable String moduleCode, Principal principal) {
@@ -59,6 +92,17 @@ public class TeacherController {
         .body(Result.success(grades));
   }
 
+  /**
+   * Updates a specific student's grade for a module, provided the authenticated teacher
+   * is assigned to that module.
+   *
+   * @param moduleCode The unique code of the module.
+   * @param gradeId The ID of the grade entry to update.
+   * @param req The request body containing the new grade information.
+   * @param principal The security principal representing the authenticated teacher.
+   * @return A ResponseEntity containing a Result with the updated GradeResponseDto.
+   * @throws ResourceNotFoundException if the module or the grade ID is not found.
+   */
   @PutMapping("/modules/{moduleCode}/grades/{gradeId}")
   public ResponseEntity<Result<GradeResponseDto>> updateGrade(
       @PathVariable String moduleCode,

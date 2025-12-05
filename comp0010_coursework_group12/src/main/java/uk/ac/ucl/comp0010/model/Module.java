@@ -112,6 +112,7 @@ public class Module {
   public void setTeacherUsername(String teacherUsername) {
     this.teacherUsername = teacherUsername;
   }
+
   /**
    * Compares this module to another object for equality.
    * Two modules are considered equal if their codes are equal.

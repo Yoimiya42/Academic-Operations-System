@@ -43,4 +43,26 @@ const userStore = createSlice({
 export const { setToken, setRole, setUserInfo, clearUser } = userStore.actions;
 export default userStore.reducer;
 
+// ------------------
+// Async Actions
+// ------------------
 
+/**
+ * Login request
+ * Calls backend /auth/login
+ * Saves token + role
+ */
+export const fetchLogin = (loginForm) => {
+  return async (dispatch) => {
+    const res = await loginApi(loginForm);
+
+    // Backend returns { code, msg, data: { token, role } }
+    const token = res.data.token;
+    const role = res.data.role;
+
+    dispatch(setToken(token));
+    dispatch(setRole(role));
+
+    return role; // useful for deciding redirect in Login.jsx
+  };
+};

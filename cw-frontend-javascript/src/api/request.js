@@ -1,7 +1,7 @@
 
 import axios from "axios";
-import { getToken, removeToken } from "@utils/token";
-import { API_ENDPOINT } from "./config";
+import { getToken, removeToken } from "@/utils/token";
+import { API_ENDPOINT } from "../config";
 
 
 const request = axios.create(

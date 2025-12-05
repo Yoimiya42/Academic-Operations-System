@@ -2,6 +2,7 @@ package uk.ac.ucl.comp0010.controller;
 
 import java.security.Principal;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,13 +43,17 @@ public class TeacherController {
     Module module = queryModule(moduleCode);
 
     if (!principal.getName().equals(module.getTeacherUsername())) {
-      return ResponseEntity.status(403).build();
+      return ResponseEntity
+          .status(HttpStatus.FORBIDDEN)
+          .body(Result.failure(ResultCode.FORBIDDEN, "Access denied to module grades"));
     }
 
     List<GradeResponseDto> grades =
         gradeService.listGradesByModule(moduleCode);
 
-    return ResponseEntity.ok(Result.success(grades));
+    return ResponseEntity
+        .status(HttpStatus.OK)
+        .body(Result.success(grades));
   }
 
   private Module queryModule(String moduleCode) {

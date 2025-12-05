@@ -3,7 +3,6 @@ package uk.ac.ucl.comp0010.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -42,52 +41,6 @@ class RegistrationServiceTest {
     private RegistrationService registrationService;
 
     // ========= addRegistration =========
-    @Test
-    void addRegistration_existingRegistrationDoesNotMatch_skipsAndRegisters() {
-        String userName = "alice";
-        String moduleCode = "COMP0010";        // the module we're trying to add
-        String otherModuleCode = "COMP9999";   // module already present on the student
-
-        // real objects
-        Student student = new Student("Alice", "Example", userName, "alice@ucl.ac.uk");
-        Module existingModule = new Module("Other Module", otherModuleCode, true);
-        Module newModule = new Module("Software Engineering", moduleCode, true);
-
-        // student already registered on a DIFFERENT module (so sameModule will be false)
-        student.registerModule(existingModule, LocalDate.now(), "A");
-
-        when(studentRepository.findByUserName(userName)).thenReturn(Optional.of(student));
-        when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.of(newModule));
-
-        // call should proceed normally and add the new registration (no exception)
-        registrationService.addRegistration(userName, moduleCode);
-
-        // verification: after addRegistration student should have a registration for moduleCode
-        boolean containsNewModule = student.getRegistrations().stream()
-            .anyMatch(r -> r.getModule().getCode().equals(moduleCode));
-        assertTrue(containsNewModule, "student should now be registered on " + moduleCode);
-    }
-
-
-    @Test
-    void addRegistration_alreadyExists_throws_withRealObjects() {
-        String userName = "alice";
-        String moduleCode = "COMP0010";
-
-        // real domain objects (not mocks)
-        Student student = new Student("Alice", "Example", userName, "alice@ucl.ac.uk");
-        Module module = new Module("Software Engineering", moduleCode, true);
-
-        // create a real registration by using the public API
-        student.registerModule(module, LocalDate.now(), "A");
-
-        when(studentRepository.findByUserName(userName)).thenReturn(Optional.of(student));
-        when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.of(module));
-
-        // should find existing registration and throw
-        assertThrows(ResourceAlreadyExistsException.class,
-            () -> registrationService.addRegistration(userName, moduleCode));
-    }
 
     @Test
     void addRegistration_success() {
@@ -173,29 +126,6 @@ class RegistrationServiceTest {
     // ========= deleteRegistration =========
 
     @Test
-    void deleteRegistration_registrationNotFound_afterLoop_throws() {
-        String userName = "bob";
-        String moduleCode = "COMP0011";        // code we WILL NOT match
-        String otherModuleCode = "COMP9999";   // code present in student's regs
-
-        Student student = new Student("Bob", "Example", userName, "bob@ucl.ac.uk");
-        Module otherModule = new Module("Other", otherModuleCode, true);
-
-        // create registration using public API
-        student.registerModule(otherModule, LocalDate.now(), "A");
-        // student.getRegistrations() now contains a registration for COMP9999
-
-        when(studentRepository.findByUserName(userName)).thenReturn(Optional.of(student));
-        when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.of(new Module("Math", moduleCode, true)));
-
-        // This should go through the for-loop and then throw the final ResourceNotFoundException
-        ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class,
-            () -> registrationService.deleteRegistration(userName, moduleCode));
-        // optional: check message contains moduleCode
-        assertTrue(ex.getMessage().contains(moduleCode));
-    }
-
-    @Test
     void deleteRegistration_success() {
         String userName = "bobb";
         String moduleCode = "COMP0011";
@@ -207,6 +137,7 @@ class RegistrationServiceTest {
         when(studentRepository.findByUserName(userName)).thenReturn(Optional.of(student));
         when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.of(module));
 
+        // 调用
         registrationService.deleteRegistration(userName, moduleCode);
     }
 

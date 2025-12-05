@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import store from "./store";  
+import AuthRoute from "./components/AuthRoute.jsx";
+import { Navigate } from "react-router-dom";
 
 import "@fontsource/roboto/300.css";
 import "@fontsource/roboto/400.css";
@@ -18,15 +20,57 @@ import Login from "./pages/Login";
 
 const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/login" replace /> },
+
   { path: "/login", element: <Login /> },
 
-  { path: "/home", element: <Home /> },
-
-  { path: "/modules", element: <Modules /> },
-  { path: "/students", element: <Students /> },
-  { path: "/grades", element: <Grades /> },
-  { path: "/registration", element: <Registration /> },
-  { path: "/batchByExcel", element: <BatchByExcel />},
+  {
+    path: "/home",
+    element: (
+      <AuthRoute>
+        <Home />
+      </AuthRoute>
+    ),
+  },
+  {
+    path: "/modules",
+    element: (
+      <AuthRoute>
+        <Modules />
+      </AuthRoute>
+    ),
+  },
+  {
+    path: "/students",
+    element: (
+      <AuthRoute>
+        <Students />
+      </AuthRoute>
+    ),
+  },
+  {
+    path: "/grades",
+    element: (
+      <AuthRoute>
+        <Grades />
+      </AuthRoute>
+    ),
+  },
+  {
+    path: "/registration",
+    element: (
+      <AuthRoute>
+        <Registration />
+      </AuthRoute>
+    ),
+  },
+  {
+    path: "/batchByExcel",
+    element: (
+      <AuthRoute>
+        <BatchByExcel />
+      </AuthRoute>
+    ),
+  },
 ]);
 
 createRoot(document.getElementById("root")).render(

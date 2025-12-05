@@ -17,5 +17,5 @@ import uk.ac.ucl.comp0010.enums.Role;
 @Getter
 public class LoginResponseDto {
   private String token;
-  private Role role;
+  private String role;
 }

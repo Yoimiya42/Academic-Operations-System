@@ -48,8 +48,9 @@ public class AuthController {
     );
     UserDetails userDetails = (UserDetails) authentication.getPrincipal();
     String token = jwtUtil.generateToken(userDetails);
+    String role = jwtUtil.extractRole(token);
     return ResponseEntity
         .status(HttpStatus.OK)
-        .body(Result.success(new LoginResponseDto(token)));
+        .body(Result.success(new LoginResponseDto(token, role)));
   }
 }

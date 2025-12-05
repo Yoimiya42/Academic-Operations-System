@@ -3,6 +3,7 @@ package uk.ac.ucl.comp0010.service;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.Optional;
 import java.util.Collections;
 import java.util.Set;
 import org.apache.poi.ss.usermodel.Cell;
@@ -296,4 +297,160 @@ class ExcelToGradesServiceTest {
     );
     assertTrue(ex.getMessage().contains("Failed to parse Excel file"));
   }
+
+  @Test
+  void processRow_studentNotFound_throwsResourceNotFoundException() {
+    Row row = sheet.createRow(1);
+    Cell moduleCell = row.createCell(0);
+    Cell studentCell = row.createCell(1);
+    Cell gradeCell = row.createCell(2);
+
+    String studentUserName = "missingStudent";
+    String moduleCode = "COMP0001";
+    double gradeValue = 70.0;
+
+    moduleCell.setCellValue(moduleCode);
+    studentCell.setCellValue(studentUserName);
+    gradeCell.setCellValue(gradeValue);
+
+    // Registration exists so registration check passes
+    Registration reg = mock(Registration.class);
+    Module module = mock(Module.class);
+    when(module.getCode()).thenReturn(moduleCode);
+    when(reg.getModule()).thenReturn(module);
+    when(registrationService.getStudentRegistrations(studentUserName)).thenReturn(Set.of(reg));
+
+    // Student repository returns empty -> orElseThrow should fire
+    when(studentRepository.findByUserName(studentUserName)).thenReturn(Optional.empty());
+
+    ResourceNotFoundException ex = assertThrows(
+        ResourceNotFoundException.class,
+        () -> excelToGradesService.processRow(studentCell, moduleCell, gradeCell, 2)
+    );
+
+    // assert message mentions missing student
+    assertTrue(ex.getMessage().contains(studentUserName));
+  }
+  @Test
+  void processExcel_allRowsSuccess_incrementsSuccessCount() throws Exception {
+    // Row 1
+    Row row1 = sheet.createRow(1);
+    row1.createCell(0).setCellValue("COMP1001");
+    row1.createCell(1).setCellValue("stu1");
+    row1.createCell(2).setCellValue(88.0);
+
+    // Row 2
+    Row row2 = sheet.createRow(2);
+    row2.createCell(0).setCellValue("COMP1002");
+    row2.createCell(1).setCellValue("stu2");
+    row2.createCell(2).setCellValue(77.0);
+
+    // Registrations for both students
+    Registration reg1 = mock(Registration.class);
+    Module mod1 = mock(Module.class);
+    when(mod1.getCode()).thenReturn("COMP1001");
+    when(reg1.getModule()).thenReturn(mod1);
+    when(registrationService.getStudentRegistrations("stu1")).thenReturn(Set.of(reg1));
+
+    Registration reg2 = mock(Registration.class);
+    Module mod2 = mock(Module.class);
+    when(mod2.getCode()).thenReturn("COMP1002");
+    when(reg2.getModule()).thenReturn(mod2);
+    when(registrationService.getStudentRegistrations("stu2")).thenReturn(Set.of(reg2));
+
+    // Students found
+    Student s1 = mock(Student.class);
+    when(s1.getId()).thenReturn(11L);
+    when(studentRepository.findByUserName("stu1")).thenReturn(Optional.of(s1));
+
+    Student s2 = mock(Student.class);
+    when(s2.getId()).thenReturn(22L);
+    when(studentRepository.findByUserName("stu2")).thenReturn(Optional.of(s2));
+
+    // gradeService returns a response for both calls
+    GradeResponseDto resp = mock(GradeResponseDto.class);
+    when(gradeService.createGrade(any(GradeRequestDto.class))).thenReturn(resp);
+
+    // Write workbook to InputStream and call
+    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+    workbook.write(bos);
+    InputStream in = new ByteArrayInputStream(bos.toByteArray());
+
+    ExcelProcessResultDto result = excelToGradesService.processExcel(in);
+
+    assertEquals(2, result.getSuccessCount(), "both rows should be successful");
+    assertEquals(0, result.getErrors().size());
+    // verify createGrade invoked twice
+    verify(gradeService, org.mockito.Mockito.times(2)).createGrade(any(GradeRequestDto.class));
+  }
+
+  @Test
+  void processRow_registrationMatch_executesIfBody() {
+    Row row = sheet.createRow(1);
+    Cell moduleCell = row.createCell(0);
+    Cell studentCell = row.createCell(1);
+    Cell gradeCell = row.createCell(2);
+
+    String studentUserName = "stuTrue";
+    String moduleCode = "COMP_TRUE";
+
+    moduleCell.setCellValue(moduleCode);
+    studentCell.setCellValue(studentUserName);
+    gradeCell.setCellValue(75.0);
+
+    // Mock registration that matches module code exactly (true branch)
+    Registration reg = mock(Registration.class);
+    Module module = mock(Module.class);
+    when(module.getCode()).thenReturn(moduleCode); // EXACT match
+    when(reg.getModule()).thenReturn(module);
+    when(registrationService.getStudentRegistrations(studentUserName))
+        .thenReturn(Set.of(reg));
+
+    // Student exists and grade creation succeeds
+    Student student = mock(Student.class);
+    when(student.getId()).thenReturn(100L);
+    when(studentRepository.findByUserName(studentUserName)).thenReturn(Optional.of(student));
+    when(gradeService.createGrade(any(GradeRequestDto.class))).thenReturn(mock(GradeResponseDto.class));
+
+    // Act — should not throw
+    excelToGradesService.processRow(studentCell, moduleCell, gradeCell, 1);
+
+    // verify that the if-body path led to creating a grade
+    verify(gradeService).createGrade(any(GradeRequestDto.class));
+  }
+
+  @Test
+  void processRow_registrationPresentButDifferentModule_evaluatesIfFalse() {
+    Row row = sheet.createRow(1);
+    Cell moduleCell = row.createCell(0);
+    Cell studentCell = row.createCell(1);
+    Cell gradeCell = row.createCell(2);
+
+    String studentUserName = "stuFalse";
+    String soughtModuleCode = "COMP_SOUGHT";
+    String existingModuleCode = "COMP_OTHER";
+
+    moduleCell.setCellValue(soughtModuleCode);
+    studentCell.setCellValue(studentUserName);
+    gradeCell.setCellValue(60.0);
+
+    // Mock registration with a different module code (so the if condition is false)
+    Registration reg = mock(Registration.class);
+    Module existingModule = mock(Module.class);
+    when(existingModule.getCode()).thenReturn(existingModuleCode); // different code
+    when(reg.getModule()).thenReturn(existingModule);
+    when(registrationService.getStudentRegistrations(studentUserName))
+        .thenReturn(Set.of(reg)); // loop will run but condition false
+
+    // module exists (processRow will then throw RegistrationNotFoundException)
+    // We expect RegistrationNotFoundException because no matching registration was found
+    RegistrationNotFoundException ex = assertThrows(
+        RegistrationNotFoundException.class,
+        () -> excelToGradesService.processRow(studentCell, moduleCell, gradeCell, 1)
+    );
+
+    // ensure message references the sought module so we're hitting the right branch
+    assertTrue(ex.getMessage().contains(soughtModuleCode));
+  }
+
 }

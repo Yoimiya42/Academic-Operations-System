@@ -79,6 +79,24 @@ class TeacherControllerTest {
   }
 
   @Test
+  void testGetModuleGrades_NotFound() throws Exception {
+    String NON_EXISTENT_CODE = "NON_EXISTENT";
+
+    mockMvc.perform(get("/teachers/me/modules/" + NON_EXISTENT_CODE + "/grades")
+            .principal(() -> "teacherA"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("404002"))
+        .andExpect(jsonPath("$.message").value("Module " + NON_EXISTENT_CODE + " not found"));
+  }
+
+  @Test
+  void testGetModuleGrades_Forbidden() throws Exception {
+    mockMvc.perform(get("/teachers/me/modules/COMP0010/grades")
+            .principal(() -> "anotherTeacher"))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
   void testUpdateGrade() throws Exception {
 
     String json = """
@@ -95,6 +113,24 @@ class TeacherControllerTest {
             .content(json))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.score").value(95));
+  }
+
+  @Test
+  void testUpdateGrade_Forbidden() throws Exception {
+
+    String json = """
+        {
+            "score": 95,
+            "studentId": 99,
+            "moduleCode": "COMP0010"
+        }
+        """;
+
+    mockMvc.perform(put("/teachers/me/modules/COMP0010/grades/" + grade.getId())
+            .principal(() -> "anotherTeacher")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json))
+        .andExpect(status().isForbidden());
   }
 
 }

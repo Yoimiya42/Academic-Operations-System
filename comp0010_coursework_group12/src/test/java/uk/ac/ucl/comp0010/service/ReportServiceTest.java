@@ -5,17 +5,27 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.verify;
 
 import ch.qos.logback.core.testUtil.MockInitialContext;
 import java.awt.dnd.MouseDragGestureRecognizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+
 import org.apache.tomcat.util.http.parser.TE;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,28 +44,23 @@ import uk.ac.ucl.comp0010.repository.StudentRepository;
 
 
 @ExtendWith(MockitoExtension.class)
-public class ReportServiceTest {
-  @Mock
-  private StudentRepository studentRepository;
-  @Mock
-  private GradeRepository gradeRepository;
-  @Mock
-  private ModuleRepository moduleRepository;
+class ReportServiceTest {
 
-  @Mock
-  private EmailService emailService;
+  @Mock StudentRepository studentRepository;
+  @Mock ModuleRepository moduleRepository;
+  @Mock GradeRepository gradeRepository;
+  @Mock EmailService emailService;
 
-  @InjectMocks
-  private ReportService reportService;
-
-  private static final Long TEST_STUDENT_ID = 1L;
-  private static final String TEST_MODULE_CODE_1 = "COMP0010";
-  private static final String TEST_MODULE_CODE_2 = "MATH0014";
-  private static final String TEST_EMAIL = "jw@outlook.com";
+  @InjectMocks ReportService reportService;
 
   private Student testStudent;
   private Module testModule1;
   private Module testModule2;
+
+  private static final Long TEST_STUDENT_ID = 1L;
+  private static final String TEST_MODULE_CODE_1 = "SWE101";
+  private static final String TEST_MODULE_CODE_2 = "ALG101";
+  private static final String TEST_EMAIL = "james@mail.com";
 
   @BeforeEach
   void setup() {
@@ -67,139 +72,230 @@ public class ReportServiceTest {
     testStudent.addGrade(85, testModule1);
     testStudent.registerModule(testModule2, LocalDate.now(), "B");
     testStudent.addGrade(90, testModule2);
-
   }
 
+// =================== STUDENT AVERAGE TESTS ===================
+
   @Test
-  void testComputeStudentAvgGrade_Success() {
+  void testComputeStudentAvgGrade_AllNonNull() {
     when(studentRepository.findById(TEST_STUDENT_ID)).thenReturn(Optional.of(testStudent));
+    when(gradeRepository.findAllByStudentId(TEST_STUDENT_ID))
+        .thenReturn(new ArrayList<>(testStudent.getGrades()));
 
-    when(gradeRepository.findAllByStudentId(TEST_STUDENT_ID)).thenReturn(new ArrayList<>(testStudent.getGrades()));
-
-    Double avgGrade = reportService.computeStudentAvgGrade(TEST_STUDENT_ID);
-
-    assertEquals(87.5, avgGrade);
-
-    verify(gradeRepository).findAllByStudentId(TEST_STUDENT_ID);
+    Double avg = reportService.computeStudentAvgGrade(TEST_STUDENT_ID);
+    assertEquals(87.5, avg);
   }
 
   @Test
-  void testComputeStudentAvgGrade_IgnoreNullGrades() {
-    Student emptyStudent = new Student(2L, "Peter", "Zhang", "PeterZ", "email");
+  void testComputeStudentAvgGrade_WithNullGrade() {
+    Student s = new Student(2L, "Peter", "Zhang", "PeterZ", "email@mail.com");
+    Module m1 = new Module("M1", "CODE1", true);
+    Module m2 = new Module("M2", "CODE2", true);
 
-    emptyStudent.registerModule(testModule1, LocalDate.now(), "A");
-    emptyStudent.addGrade(80, testModule1);
-    emptyStudent.registerModule(testModule2, LocalDate.now(), "B");
-    emptyStudent.addGrade(null, testModule2);
+    s.addGrade(80, m1);
+    s.addGrade(null, m2);
 
-    when(studentRepository.findById(2L)).thenReturn(Optional.of(emptyStudent));
-    when(gradeRepository.findAllByStudentId(2L))
-        .thenReturn(new ArrayList<>(emptyStudent.getGrades()));
+    when(studentRepository.findById(2L)).thenReturn(Optional.of(s));
+    when(gradeRepository.findAllByStudentId(2L)).thenReturn(new ArrayList<>(s.getGrades()));
 
-    Double average = reportService.computeStudentAvgGrade(2L);
-
-    assertEquals(80.0, average);
+    Double avg = reportService.computeStudentAvgGrade(2L);
+    assertEquals(80.0, avg);
   }
 
   @Test
-  void testComputeStudentAvgGrade_NoGrades() {
-    Student emptyStudent = new Student(2L, "Peter", "Zhang", "PeterZ", "email");
+  void testComputeStudentAvgGrade_AllNullGrades() {
+    Student s = new Student(3L, "A", "B", "C", "x@mail.com");
+    Module m = new Module("Test", "T001", true);
+    s.addGrade(null, m);
 
-    when(studentRepository.findById(2L)).thenReturn(Optional.of(emptyStudent));
-    when(gradeRepository.findAllByStudentId(2L)).thenReturn(null);
+    when(studentRepository.findById(3L)).thenReturn(Optional.of(s));
+    when(gradeRepository.findAllByStudentId(3L)).thenReturn(new ArrayList<>(s.getGrades()));
 
-    Double average = reportService.computeStudentAvgGrade(2L);
+    Double avg = reportService.computeStudentAvgGrade(3L);
+    assertEquals(0.0, avg);
+  }
 
-    assertEquals(0.0, average);
+  @Test
+  void testComputeStudentAvgGrade_EmptyGradesList() {
+    Student s = new Student(4L, "A", "B", "C", "x@mail.com");
+
+    when(studentRepository.findById(4L)).thenReturn(Optional.of(s));
+    when(gradeRepository.findAllByStudentId(4L)).thenReturn(Collections.emptyList());
+
+    Double avg = reportService.computeStudentAvgGrade(4L);
+    assertEquals(0.0, avg);
   }
 
   @Test
   void testComputeStudentAvgGrade_StudentNotFound() {
-    when(studentRepository.findById(anyLong())).thenReturn(Optional.empty());
+    when(studentRepository.findById(999L)).thenReturn(Optional.empty());
 
-    ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> {
-      reportService.computeStudentAvgGrade(3L);
-    });
-
-    assertEquals(ResultCode.STUDENT_NOT_FOUND, exception.getResultCode());
+    ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class,
+        () -> reportService.computeStudentAvgGrade(999L));
+    assertEquals(ResultCode.STUDENT_NOT_FOUND, ex.getResultCode());
   }
 
-  @Test
-  void testComputeAndEmailAvgGrade_Success() {
-    when(studentRepository.findById(TEST_STUDENT_ID)).thenReturn(Optional.of(testStudent));
 
-    when(gradeRepository.findAllByStudentId(TEST_STUDENT_ID)).thenReturn(new ArrayList<>(testStudent.getGrades()));
-
-    Double result = reportService.computeAndEmailStudentAvgGrade(TEST_STUDENT_ID);
-
-    assertEquals(87.5, result);
-
-    verify(emailService, times(1)).sendSimpleMail(
-        eq(TEST_EMAIL),
-        anyString(),
-        anyString()
-    );
-  }
+// =================== MODULE AVERAGE TESTS ===================
 
   @Test
-  void testComputeModuleAvgGrade_Success() {
+  void testComputeModuleAvgGrade_AllNonNull() {
     when(moduleRepository.findByCode(TEST_MODULE_CODE_1)).thenReturn(Optional.of(testModule1));
-    when(moduleRepository.findByCode(TEST_MODULE_CODE_2)).thenReturn(Optional.of(testModule2));
-
     when(gradeRepository.findAllByModuleCode(TEST_MODULE_CODE_1))
         .thenReturn(new ArrayList<>(testModule1.getGrades()));
-    when(gradeRepository.findAllByModuleCode(TEST_MODULE_CODE_2))
-        .thenReturn(new ArrayList<>(testModule2.getGrades()));
 
-    Double avgGrade1 = reportService.computeModuleAvgGrade(TEST_MODULE_CODE_1);
-    Double avgGrade2 = reportService.computeModuleAvgGrade(TEST_MODULE_CODE_2);
-
-    assertEquals(85, avgGrade1);
-    assertEquals(90, avgGrade2);
-
-    verify(gradeRepository).findAllByModuleCode(TEST_MODULE_CODE_1);
-    verify(gradeRepository).findAllByModuleCode(TEST_MODULE_CODE_2);
-
+    Double avg = reportService.computeModuleAvgGrade(TEST_MODULE_CODE_1);
+    assertEquals(85.0, avg);
   }
 
   @Test
-  void testComputeModuleAvgGrade_IgnoreNullGrades() {
-    String moduleCode = "COMP0099";
-    Module moduleWithNulls = new Module("Test Module", moduleCode, false);
+  void testComputeModuleAvgGrade_WithNullGrade() {
+    String code = "MNULL";
+    Module m = new Module("Test", code, true);
 
-    Student dummyStudent = new Student(2L, "Tester", "T", "test", "test@email.com");
+    Grade grade1 = new Grade(null, m);  // null score
+    Grade grade2 = new Grade(70, m);    // non-null score
 
-    dummyStudent.addGrade(80, moduleWithNulls);
-    dummyStudent.addGrade(null, moduleWithNulls);
+    when(moduleRepository.findByCode(code)).thenReturn(Optional.of(m));
+    when(gradeRepository.findAllByModuleCode(code))
+        .thenReturn(Arrays.asList(grade1, grade2));
 
-    when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.of(moduleWithNulls));
-
-    when(gradeRepository.findAllByModuleCode(moduleCode))
-        .thenReturn(new ArrayList<>(moduleWithNulls.getGrades()));
-
-    Double average = reportService.computeModuleAvgGrade(moduleCode);
-
-    assertEquals(80.0, average);
+    Double avg = reportService.computeModuleAvgGrade(code);
+    assertEquals(70.0, avg);
   }
 
   @Test
-  void testComputeModuleAvgGrade_NoGrades() {
-    when(moduleRepository.findByCode(TEST_MODULE_CODE_1)).thenReturn(Optional.of(testModule1));
-    when(gradeRepository.findAllByModuleCode(TEST_MODULE_CODE_1)).thenReturn(Collections.emptyList());
+  void testComputeModuleAvgGrade_NullGrades() {
+    String code = "NULLGRADES";
+    Module m = new Module("TestModule", code, true);
 
-    Double average = reportService.computeModuleAvgGrade(TEST_MODULE_CODE_1);
+    when(moduleRepository.findByCode(code)).thenReturn(Optional.of(m));
+    when(gradeRepository.findAllByModuleCode(code)).thenReturn(null); // null list
 
-    assertEquals(0.0, average);
+    Double avg = reportService.computeModuleAvgGrade(code);
+    assertEquals(0.0, avg);
+  }
+
+
+
+  @Test
+  void testComputeModuleAvgGrade_EmptyGrades() {
+    when(moduleRepository.findByCode(TEST_MODULE_CODE_2)).thenReturn(Optional.of(testModule2));
+    when(gradeRepository.findAllByModuleCode(TEST_MODULE_CODE_2)).thenReturn(Collections.emptyList());
+
+    Double avg = reportService.computeModuleAvgGrade(TEST_MODULE_CODE_2);
+    assertEquals(0.0, avg);
   }
 
   @Test
   void testComputeModuleAvgGrade_ModuleNotFound() {
-    when(moduleRepository.findByCode(anyString())).thenReturn(Optional.empty());
+    when(moduleRepository.findByCode("NON_EXISTENT")).thenReturn(Optional.empty());
 
-    ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> {
-      reportService.computeModuleAvgGrade("NON_EXISTENT_CODE");
-    });
-
-    assertEquals(ResultCode.MODULE_NOT_FOUND, exception.getResultCode());
+    ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class,
+        () -> reportService.computeModuleAvgGrade("NON_EXISTENT"));
+    assertEquals(ResultCode.MODULE_NOT_FOUND, ex.getResultCode());
   }
+
+// =================== EMAIL TESTS ===================
+
+  @Test
+  void testComputeAndEmailStudentAvgGrade_Success() {
+    when(studentRepository.findById(TEST_STUDENT_ID)).thenReturn(Optional.of(testStudent));
+    when(gradeRepository.findAllByStudentId(TEST_STUDENT_ID))
+        .thenReturn(new ArrayList<>(testStudent.getGrades()));
+
+    Double avg = reportService.computeAndEmailStudentAvgGrade(TEST_STUDENT_ID);
+    assertEquals(87.5, avg);
+
+    verify(emailService, times(1)).sendSimpleMail(eq(TEST_EMAIL), anyString(), anyString());
+  }
+
+  @Test
+  void testComputeAndEmailStudentAvgGrade_WithEmail() {
+    when(studentRepository.findById(TEST_STUDENT_ID)).thenReturn(Optional.of(testStudent));
+    when(gradeRepository.findAllByStudentId(TEST_STUDENT_ID))
+        .thenReturn(new ArrayList<>(testStudent.getGrades()));
+
+    reportService.computeAndEmailStudentAvgGrade(TEST_STUDENT_ID);
+
+    verify(emailService).sendSimpleMail(eq(TEST_EMAIL), anyString(), anyString());
+  }
+
+  @Test
+  void testComputeAndEmailStudentAvgGrade_NoEmail() {
+    Student s = new Student(2L, "A", "B", "C", null);
+    when(studentRepository.findById(2L)).thenReturn(Optional.of(s));
+    when(gradeRepository.findAllByStudentId(2L)).thenReturn(Collections.emptyList());
+
+    reportService.computeAndEmailStudentAvgGrade(2L);
+
+    verify(emailService, never()).sendSimpleMail(any(), any(), any());
+  }
+  @Test
+  void testComputeAndEmailStudentAvgGrade_EmptyEmail() {
+    Student s = new Student(3L, "A", "B", "C", "");
+    when(studentRepository.findById(3L)).thenReturn(Optional.of(s));
+    when(gradeRepository.findAllByStudentId(3L)).thenReturn(Collections.emptyList());
+
+    reportService.computeAndEmailStudentAvgGrade(3L);
+
+    verify(emailService, never()).sendSimpleMail(any(), any(), any());
+  }
+
+
+  @Test
+  void testComputeStudentAvgGrade_GradesNull() {
+    when(studentRepository.findById(1L)).thenReturn(Optional.of(testStudent));
+    when(gradeRepository.findAllByStudentId(1L)).thenReturn(null);
+
+    Double avg = reportService.computeStudentAvgGrade(1L);
+    assertEquals(0.0, avg);
+  }
+
+  @Test
+  void testComputeStudentAvgGrade_GradesEmpty() {
+    when(studentRepository.findById(1L)).thenReturn(Optional.of(testStudent));
+    when(gradeRepository.findAllByStudentId(1L)).thenReturn(Collections.emptyList());
+
+    Double avg = reportService.computeStudentAvgGrade(1L);
+    assertEquals(0.0, avg);
+  }
+
+  @Test
+  void testComputeModuleAvgGrade_GradesEmpty() {
+    when(moduleRepository.findByCode("CODE")).thenReturn(Optional.of(testModule1));
+    when(gradeRepository.findAllByModuleCode("CODE")).thenReturn(Collections.emptyList());
+
+    Double avg = reportService.computeModuleAvgGrade("CODE");
+    assertEquals(0.0, avg);
+  }
+
+  @Test
+  void testComputeAndEmailStudentAvgGrade_StudentNotFound() {
+    when(studentRepository.findById(999L)).thenReturn(Optional.empty());
+
+    ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class,
+        () -> reportService.computeAndEmailStudentAvgGrade(999L));
+    assertEquals(ResultCode.STUDENT_NOT_FOUND, ex.getResultCode());
+  }
+
+  @Test
+  void testComputeAndEmailStudentAvgGrade_NullFirstName() {
+    // Create a student with null first name but a valid email
+    Student s = new Student(10L, null, "Doe", "JDoe", "test@mail.com");
+
+    // Mock repository calls
+    when(studentRepository.findById(10L)).thenReturn(Optional.of(s));
+    when(gradeRepository.findAllByStudentId(10L)).thenReturn(Collections.singletonList(new Grade(80, new Module("Test", "CODE", true))));
+
+    // Call the service
+    Double avg = reportService.computeAndEmailStudentAvgGrade(10L);
+
+    // The average grade should be correctly computed
+    assertEquals(80.0, avg);
+
+    // Verify that the email was sent using the default " " for first name
+    verify(emailService).sendSimpleMail(eq("test@mail.com"), anyString(), contains("Dear  "));
+  }
+
 }

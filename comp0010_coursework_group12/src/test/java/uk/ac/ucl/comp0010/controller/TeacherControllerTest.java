@@ -78,5 +78,24 @@ class TeacherControllerTest {
         .andExpect(jsonPath("$.data[0].studentId").value(99));
   }
 
+  @Test
+  void testUpdateGrade() throws Exception {
+
+    String json = """
+        {
+            "score": 95,
+            "studentId": 99,
+            "moduleCode": "COMP0010"
+        }
+        """;
+
+    mockMvc.perform(put("/teachers/me/modules/COMP0010/grades/" + grade.getId())
+            .principal(() -> "teacherA")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.score").value(95));
+  
+
 
 }

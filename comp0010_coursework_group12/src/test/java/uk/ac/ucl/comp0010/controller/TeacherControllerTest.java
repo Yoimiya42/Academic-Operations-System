@@ -48,12 +48,13 @@ class TeacherControllerTest {
   @BeforeEach
   void setup() throws NoSuchFieldException, IllegalAccessException {
     module = new Module ("COMP0010", "SWE", true);
+    module.setTeacherUsername("teacherA");
     moduleRepo.save(module);
 
     student = new Student(99L, "Alice", "Smith", "aliceS", "alice@test.com");
     studentRepo.save(student);
 
-    grade = createGradeEntity(student, module, 10L, 99);
+    grade = createGradeEntity(student, module, 10L, 78);
   }
 
   private Grade createGradeEntity(Student student, Module module, Long gradeId, Integer score)
@@ -64,5 +65,14 @@ class TeacherControllerTest {
     idField.set(grade, gradeId);
     student.addGrade(grade);
     return grade;
+  }
+
+  @Test
+  void testGetMyModules() throws Exception {
+    mockMvc.perform(get("/teachers/me/modules")
+            .principal(() -> "teacherA"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data[0].code").value("COMP8888"))
+        .andExpect(jsonPath("$.data[0].name").value("Advanced Testing"));
   }
 }

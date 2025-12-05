@@ -47,7 +47,7 @@ class TeacherControllerTest {
 
   @BeforeEach
   void setup() throws NoSuchFieldException, IllegalAccessException {
-    module = new Module ("COMP0010", "SWE", true);
+    module = new Module ("SWE", "COMP0010", true);
     module.setTeacherUsername("teacherA");
     moduleRepo.save(module);
 
@@ -72,7 +72,7 @@ class TeacherControllerTest {
     mockMvc.perform(get("/teachers/me/modules")
             .principal(() -> "teacherA"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.data[0].code").value("COMP8888"))
-        .andExpect(jsonPath("$.data[0].name").value("Advanced Testing"));
+        .andExpect(jsonPath("$.data[0].code").value("COMP0010"))
+        .andExpect(jsonPath("$.data[0].name").value("SWE"));
   }
 }

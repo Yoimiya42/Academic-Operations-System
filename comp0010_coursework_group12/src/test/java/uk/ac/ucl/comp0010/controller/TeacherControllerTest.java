@@ -95,7 +95,6 @@ class TeacherControllerTest {
             .content(json))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.score").value(95));
-  
-
+  }
 
 }

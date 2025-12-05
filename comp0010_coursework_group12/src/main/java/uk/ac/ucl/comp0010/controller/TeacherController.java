@@ -6,9 +6,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.ucl.comp0010.common.Result;
+import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
 import uk.ac.ucl.comp0010.enums.ResultCode;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
@@ -54,6 +57,25 @@ public class TeacherController {
     return ResponseEntity
         .status(HttpStatus.OK)
         .body(Result.success(grades));
+  }
+
+  @PutMapping("/modules/{moduleCode}/grades/{gradeId}")
+  public ResponseEntity<Result<GradeResponseDto>> updateGrade(
+      @PathVariable String moduleCode,
+      @PathVariable Long gradeId,
+      @RequestBody GradeRequestDto req,
+      Principal principal) {
+
+    Module module = queryModule(moduleCode);
+
+    if (!principal.getName().equals(module.getTeacherUsername())) {
+      return ResponseEntity
+          .status(HttpStatus.FORBIDDEN)
+          .body(Result.failure(ResultCode.FORBIDDEN, "Access denied to update grade"));
+    }
+
+    GradeResponseDto updated = gradeService.updateGrade(gradeId, req);
+    return ResponseEntity.ok(Result.success(updated));
   }
 
   private Module queryModule(String moduleCode) {

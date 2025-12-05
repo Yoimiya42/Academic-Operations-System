@@ -54,18 +54,11 @@ class TeacherControllerTest {
     student = new Student(99L, "Alice", "Smith", "aliceS", "alice@test.com");
     studentRepo.save(student);
 
-    grade = createGradeEntity(student, module, 10L, 78);
+    grade = new Grade(78,module);
+    student.addGrade(grade);
+    gradeRepo.save(grade);
   }
 
-  private Grade createGradeEntity(Student student, Module module, Long gradeId, Integer score)
-      throws IllegalAccessException, NoSuchFieldException {
-    Grade grade = new Grade(score, module);
-    Field idField = Grade.class.getDeclaredField("id");
-    idField.setAccessible(true);
-    idField.set(grade, gradeId);
-    student.addGrade(grade);
-    return grade;
-  }
 
   @Test
   void testGetMyModules() throws Exception {

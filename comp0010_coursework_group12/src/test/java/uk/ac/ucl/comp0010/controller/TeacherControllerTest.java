@@ -78,7 +78,7 @@ class TeacherControllerTest {
 
   @Test
   void testGetModuleGrades() throws Exception {
-    mockMvc.perform(get("/teachers/me/modules/COMP1234/grades")
+    mockMvc.perform(get("/teachers/me/modules/COMP0010/grades")
             .principal(() -> "teacherA"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].score").value(78))

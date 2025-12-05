@@ -13,6 +13,33 @@ import {
 } from "@mui/material";
 
 const Login = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  // Form fields
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg("");
+
+    try {
+      // dispatch → fetchLogin → loginApi → backend
+      const role = await dispatch(fetchLogin({ username, password }));
+
+      // Redirect based on role
+      if (role === "ADMIN") navigate("/admin");
+      else if (role === "TEACHER") navigate("/teacher");
+      else if (role === "STUDENT") navigate("/student");
+      else navigate("/");
+
+    } catch (err) {
+      console.error(err);
+      setErrorMsg("Invalid username or password.");
+    }
+  };
 
   return (
     <Box

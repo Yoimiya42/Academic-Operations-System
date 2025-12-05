@@ -11,10 +11,10 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import App from "../App.jsx";
-import { API_ENDPOINT } from "../config";
-import AddModule from "./AddModule";
-import GetModuleByCode from "./GetModuleByCode"; 
-import AverageGrade from "./AverageGrade";
+import { API_ENDPOINT } from "../config.js";
+import AddModule from "./AddModule.jsx";
+import GetModuleByCode from "./GetModuleByCode.jsx"; 
+import AverageGrade from "./AverageGrade.jsx";
 
 function Modules() {
   const [modules, setModules] = React.useState([]);

@@ -2,8 +2,10 @@ package uk.ac.ucl.comp0010.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.times;
@@ -33,15 +35,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import uk.ac.ucl.comp0010.component.GradeCalculator;
+import uk.ac.ucl.comp0010.dto.GradeReportDto;
 import uk.ac.ucl.comp0010.enums.ResultCode;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Grade;
-import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.model.Module;
+import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.repository.GradeRepository;
 import uk.ac.ucl.comp0010.repository.ModuleRepository;
 import uk.ac.ucl.comp0010.repository.StudentRepository;
-
 
 @ExtendWith(MockitoExtension.class)
 class ReportServiceTest {
@@ -53,9 +56,7 @@ class ReportServiceTest {
 
   @InjectMocks ReportService reportService;
 
-  private Student testStudent;
-  private Module testModule1;
-  private Module testModule2;
+    when(studentRepository.findById(studentId)).thenReturn(Optional.of(mockStudent));
 
   private static final Long TEST_STUDENT_ID = 1L;
   private static final String TEST_MODULE_CODE_1 = "SWE101";

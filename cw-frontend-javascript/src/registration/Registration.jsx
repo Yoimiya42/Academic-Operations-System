@@ -1,8 +1,5 @@
-// src/pages/Registration.jsx
-
 import React from "react";
 import axios from "axios";
-
 import {
   Breadcrumbs,
   Link,
@@ -13,31 +10,35 @@ import {
   Button,
   Collapse,
   Divider,
+  Autocomplete,
 } from "@mui/material";
 
 import App from "../App";
 import { API_ENDPOINT } from "../config";
 
 function Registration() {
-  // --- Add Registration ---
-  const [addUserName, setAddUserName] = React.useState("");
-  const [addModuleCode, setAddModuleCode] = React.useState("");
+  // ── Form States (now using full objects) ─────────────────────────────────
+  const [addStudent, setAddStudent] = React.useState(null);
+  const [addModule, setAddModule] = React.useState(null);
 
-  // --- Delete Registration ---
-  const [delUserName, setDelUserName] = React.useState("");
-  const [delModuleCode, setDelModuleCode] = React.useState("");
-  // --- Query by Student ---
-  const [studentUserName, setStudentUserName] = React.useState("");
+  const [delStudent, setDelStudent] = React.useState(null);
+  const [delModule, setDelModule] = React.useState(null);
+
+  const [queryStudent, setQueryStudent] = React.useState(null);
   const [studentRegistrations, setStudentRegistrations] = React.useState([]);
   const [studentHasSearched, setStudentHasSearched] = React.useState(false);
   const [searchedStudentName, setSearchedStudentName] = React.useState("");
-  // --- Query by Module ---
-  const [queryModuleCode, setQueryModuleCode] = React.useState("");
+
+  const [queryModule, setQueryModule] = React.useState(null);
   const [moduleRegistrations, setModuleRegistrations] = React.useState([]);
   const [moduleHasSearched, setModuleHasSearched] = React.useState(false);
   const [searchedModuleCode, setSearchedModuleCode] = React.useState("");
 
+  // ── Dropdown Data ───────────────────────────────────────────────────────
+  const [students, setStudents] = React.useState([]);
+  const [modules, setModules] = React.useState([]);
 
+  // ── Alerts & Loading ─────────────────────────────────────────────────────
   const [error, setError] = React.useState(null);
   const [success, setSuccess] = React.useState(null);
   const [loading, setLoading] = React.useState(false);
@@ -45,399 +46,303 @@ function Registration() {
   const closeError = () => setError(null);
   const closeSuccess = () => setSuccess(null);
 
+  // ── Load students & modules once ────────────────────────────────────────
+  React.useEffect(() => {
+    axios.get(`${API_ENDPOINT}/students`)
+      .then(res => setStudents(res.data._embedded?.students || []))
+      .catch(() => setStudents([]));
 
-  // === Add Registration ===
-  function handleAddSubmit(e) {
+    axios.get(`${API_ENDPOINT}/modules`)
+      .then(res => setModules(res.data._embedded?.modules || []))
+      .catch(() => setModules([]));
+  }, []);
+
+  // ── Add Registration ─────────────────────────────────────────────────────
+  const handleAddSubmit = (e) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
 
-    if (!addUserName || !addModuleCode) {
-      setError("（Add）User name and module code are all must-fill");
+    if (!addStudent || !addModule) {
+      setError("(Add) Please select both a student and a module");
       return;
     }
 
     setLoading(true);
-
-    axios
-      .post(`${API_ENDPOINT}/registrations`, {
-        userName: addUserName,
-        moduleCode: addModuleCode,
-      })
+    axios.post(`${API_ENDPOINT}/registrations`, {
+      userName: addStudent.userName,
+      moduleCode: addModule.code,
+    })
       .then(() => {
-        setSuccess(
-          `（Add）Registration creation success：userName = ${addUserName}, moduleCode = ${addModuleCode}`
-        );
-        setAddUserName("");
-        setAddModuleCode("");
+        setSuccess(`(Add) Registration added: ${addStudent.userName} - ${addModule.code}`);
+        setAddStudent(null);
+        setAddModule(null);
       })
-      .catch((err) => {
-        const msg =
-          err.response?.data?.message ||
-          err.message ||
-          "（Add）Creating registration failed";
-        setError(msg);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }
+      .catch((err) => setError(err.response?.data?.message || "(Add) Failed to create registration"))
+      .finally(() => setLoading(false));
+  };
 
-
-  // === Delete Registration ===
-  function handleDeleteSubmit(e) {
+  // ── Delete Registration ──────────────────────────────────────────────────
+  const handleDeleteSubmit = (e) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
 
-    if (!delUserName || !delModuleCode) {
-      setError("（Delete）User name and module code are all must have");
+    if (!delStudent || !delModule) {
+      setError("(Delete) Please select both a student and a module");
       return;
     }
 
     setLoading(true);
-
-    axios
-      .delete(`${API_ENDPOINT}/registrations`, {
-        data: {
-          userName: delUserName,
-          moduleCode: delModuleCode,
-        },
-      })
+    axios.delete(`${API_ENDPOINT}/registrations`, {
+      data: {
+        userName: delStudent.userName,
+        moduleCode: delModule.code,
+      },
+    })
       .then(() => {
-        setSuccess(
-          `（Delete）Registration deletion success: userName = ${delUserName}, moduleCode = ${delModuleCode}`
-        );
-        setDelUserName("");
-        setDelModuleCode("");
+        setSuccess(`(Delete) Registration removed: ${delStudent.userName} - ${delModule.code}`);
+        setDelStudent(null);
+        setDelModule(null);
+      })
+      .catch((err) => setError(err.response?.data?.message || "(Delete) Failed to delete registration"))
+      .finally(() => setLoading(false));
+  };
+
+  // ── Query by Student ─────────────────────────────────────────────────────
+  const handleGetStudentRegistrations = (e) => {
+    e.preventDefault();
+    setStudentHasSearched(true);
+    setError(null);
+    setSuccess(null);
+
+    if (!queryStudent) {
+      setError("(Query Student) Please select a student");
+      return;
+    }
+
+    setLoading(true);
+    axios.get(`${API_ENDPOINT}/registrations/student/${encodeURIComponent(queryStudent.userName)}`)
+      .then((res) => {
+        const list = res.data || [];
+        setStudentRegistrations(list);
+        setSearchedStudentName(queryStudent.userName);
+        setSuccess(list.length
+          ? `Found ${list.length} registration(s)`
+          : `No registrations for ${queryStudent.userName}`);
       })
       .catch((err) => {
-        const msg =
-          err.response?.data?.message ||
-          err.message ||
-          "（Delete）Delete registration failed";
-        setError(msg);
+        setError(err.response?.data?.message || "Failed to fetch student registrations");
+        setStudentHasSearched(false);
       })
-      .finally(() => {
-        setLoading(false);
-      });
-  }
+      .finally(() => setLoading(false));
+  };
 
-  // === Get Registrations by Student ===
-    function handleGetStudentRegistrations(e) {
-      e.preventDefault();
-      setStudentHasSearched(true);
-      setError(null);
-      setSuccess(null);
+  // ── Query by Module ──────────────────────────────────────────────────────
+  const handleGetModuleRegistrations = (e) => {
+    e.preventDefault();
+    setModuleHasSearched(true);
+    setError(null);
+    setSuccess(null);
 
-      if (!studentUserName) {
-        setError("（Query Student）User name is required");
-        return;
-      }
-
-      setLoading(true);
-
-      axios
-        .get(
-          `${API_ENDPOINT}/registrations/student/${encodeURIComponent(
-            studentUserName
-          )}`
-        )
-        .then((res) => {
-          const list = res.data || [];
-          setStudentRegistrations(list);
-          if (!list.length) {
-            setSuccess(`No registrations found for student ${studentUserName}`);
-          } else {
-            setSuccess(
-              `Found ${list.length} registrations for student ${studentUserName}`
-            );
-          }
-          setSearchedStudentName(studentUserName);
-        })
-        .catch((err) => {
-          const msg =
-            err.response?.data?.message ||
-            err.message ||
-            "（Query Student）Failed to get registrations";
-          setError(msg);
-          setStudentHasSearched(false);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+    if (!queryModule) {
+      setError("(Query Module) Please select a module");
+      return;
     }
 
-    // === Get Registrations by Module ===
-    function handleGetModuleRegistrations(e) {
-      e.preventDefault();
-      setModuleHasSearched(true);
-      setError(null);
-      setSuccess(null);
+    setLoading(true);
+    axios.get(`${API_ENDPOINT}/registrations/module/${encodeURIComponent(queryModule.code)}`)
+      .then((res) => {
+        const list = res.data || [];
+        setModuleRegistrations(list);
+        setSearchedModuleCode(queryModule.code);
+        setSuccess(list.length
+          ? `Found ${list.length} registration(s)`
+          : `No registrations for module ${queryModule.code}`);
+      })
+      .catch((err) => {
+        setError(err.response?.data?.message || "Failed to fetch module registrations");
+        setModuleHasSearched(false);
+      })
+      .finally(() => setLoading(false));
+  };
 
-      if (!queryModuleCode) {
-        setError("（Query Module）Module code is required");
-        return;
-      }
-
-      setLoading(true);
-
-      axios
-        .get(
-          `${API_ENDPOINT}/registrations/module/${encodeURIComponent(
-            queryModuleCode
-          )}`
-        )
-        .then((res) => {
-          const list = res.data || [];
-          setModuleRegistrations(list);
-          if (!list.length) {
-            setSuccess(`No students found for module ${queryModuleCode}`);
-          } else {
-            setSuccess(
-              `Found ${list.length} registrations for module ${queryModuleCode}`
-            );
-          }
-          setSearchedModuleCode(queryModuleCode);
-        })
-        .catch((err) => {
-          const msg =
-            err.response?.data?.message ||
-            err.message ||
-            "（Query Module）Failed to get registrations";
-          setError(msg);
-          setModuleHasSearched(false);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    }
-
-    // helper to display each registration fairly robustly
-    const renderRegistration = (reg, index) => {
-      const student =
-        reg.userName ||
-        reg.studentUserName ||
-        reg.student ||
-        reg.studentId ||
-        "student?";
-      const module =
-        reg.moduleCode || reg.module || reg.moduleName || "module?";
-
-      return (
-        <li key={index}>
-          {student} - {module}
-        </li>
-      );
-    };
-
+  const renderRegistration = (reg, idx) => {
+    const student = reg.userName || reg.studentUserName || "student?";
+    const module = reg.moduleCode || reg.moduleName || "module?";
+    return <li key={idx}>{student} — {module}</li>;
+  };
 
   return (
     <App>
-      {/* Breadcrumbs */}
-      <Breadcrumbs sx={{ marginBottom: "30px" }}>
-        <Link underline="hover" color="inherit" href="/">
-          Home
-        </Link>
-        <Typography sx={{ color: "text.primary" }}>Registration</Typography>
+      <Breadcrumbs sx={{ mb: 3 }}>
+        <Link underline="hover" color="inherit" href="/">Home</Link>
+        <Typography color="text.primary">Registration</Typography>
       </Breadcrumbs>
 
-      {/* hint */}
       <Collapse in={!!error}>
-        <Alert severity="error" onClose={closeError} sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+        <Alert severity="error" onClose={closeError} sx={{ mb: 2 }}>{error}</Alert>
       </Collapse>
       <Collapse in={!!success}>
-        <Alert severity="success" onClose={closeSuccess} sx={{ mb: 2 }}>
-          {success}
-        </Alert>
+        <Alert severity="success" onClose={closeSuccess} sx={{ mb: 2 }}>{success}</Alert>
       </Collapse>
 
-      {/* ====== Add Registration form ====== */}
+      {/* ==================== ADD REGISTRATION ==================== */}
       <form onSubmit={handleAddSubmit}>
-        <Grid container spacing={2} sx={{ maxWidth: 600, mb: 4 }}>
-          <Grid item xs={12}>
-            <Typography variant="h6">Add Registration</Typography>
-          </Grid>
+        <Grid container spacing={2} sx={{ maxWidth: 700, mb: 4 }}>
+          <Grid item xs={12}><Typography variant="h6">Add Registration</Typography></Grid>
 
           <Grid item xs={12} sm={6}>
-            <TextField
-              label="User Name"
-              fullWidth
-              value={addUserName}
-              onChange={(e) => setAddUserName(e.target.value)}
+            <Autocomplete
+              options={students}
+              getOptionLabel={(option) => option.userName || ""}
+              isOptionEqualToValue={(option, value) => option.userName === value?.userName}
+              value={addStudent}
+              onChange={(_, newValue) => setAddStudent(newValue)}
+              renderInput={(params) => <TextField {...params} label="Student" fullWidth />}
             />
           </Grid>
 
           <Grid item xs={12} sm={6}>
-            <TextField
-              label="Module Code"
-              fullWidth
-              value={addModuleCode}
-              onChange={(e) => setAddModuleCode(e.target.value)}
+            <Autocomplete
+              options={modules}
+              getOptionLabel={(option) => option ? `${option.code} - ${option.name}` : ""}
+              isOptionEqualToValue={(option, value) => option.code === value?.code}
+              value={addModule}
+              onChange={(_, newValue) => setAddModule(newValue)}
+              renderInput={(params) => <TextField {...params} label="Module" fullWidth />}
             />
           </Grid>
 
           <Grid item xs={12}>
             <Button type="submit" variant="contained" disabled={loading}>
-              {loading ? "Saving..." : "Add Registration"}
+              {loading ? "Adding..." : "Add Registration"}
             </Button>
           </Grid>
         </Grid>
       </form>
 
-      <Divider sx={{ my: 2 }} />
+      <Divider sx={{ my: 4 }} />
 
-      {/* ====== Delete Registration Form ====== */}
+      {/* ==================== DELETE REGISTRATION ==================== */}
       <form onSubmit={handleDeleteSubmit}>
-        <Grid container spacing={2} sx={{ maxWidth: 600 }}>
-          <Grid item xs={12}>
-            <Typography variant="h6" color="error">
-              Delete Registration
-            </Typography>
-          </Grid>
+        <Grid container spacing={2} sx={{ maxWidth: 700, mb: 4 }}>
+          <Grid item xs={12}><Typography variant="h6" color="error">Delete Registration</Typography></Grid>
 
           <Grid item xs={12} sm={6}>
-            <TextField
-              label="User Name"
-              fullWidth
-              value={delUserName}
-              onChange={(e) => setDelUserName(e.target.value)}
+            <Autocomplete
+              options={students}
+              getOptionLabel={(option) => option.userName || ""}
+              isOptionEqualToValue={(o, v) => o.userName === v?.userName}
+              value={delStudent}
+              onChange={(_, v) => setDelStudent(v)}
+              renderInput={(params) => <TextField {...params} label="Student" fullWidth />}
             />
           </Grid>
 
           <Grid item xs={12} sm={6}>
-            <TextField
-              label="Module Code"
-              fullWidth
-              value={delModuleCode}
-              onChange={(e) => setDelModuleCode(e.target.value)}
+            <Autocomplete
+              options={modules}
+              getOptionLabel={(option) => option ? `${option.code} - ${option.name}` : ""}
+              isOptionEqualToValue={(o, v) => o.code === v?.code}
+              value={delModule}
+              onChange={(_, v) => setDelModule(v)}
+              renderInput={(params) => <TextField {...params} label="Module" fullWidth />}
             />
           </Grid>
 
           <Grid item xs={12}>
-            <Button
-              type="submit"
-              variant="contained"
-              color="error"
-              disabled={loading}
-            >
+            <Button type="submit" variant="contained" color="error" disabled={loading}>
               {loading ? "Deleting..." : "Delete Registration"}
             </Button>
           </Grid>
         </Grid>
       </form>
 
-      <Divider sx={{ my: 2 }} />
+      <Divider sx={{ my: 4 }} />
 
-      {/* ====== Get Registrations by Student ====== */}
+      {/* ==================== QUERY BY STUDENT ==================== */}
       <form onSubmit={handleGetStudentRegistrations}>
-              <Grid container spacing={2} sx={{ maxWidth: 600, mb: 4 }}>
-                <Grid item xs={12}>
-                  <Typography variant="h6">Query Registrations by Student</Typography>
-                </Grid>
+        <Grid container spacing={2} sx={{ maxWidth: 700, mb: 4 }}>
+          <Grid item xs={12}><Typography variant="h6">Registrations by Student</Typography></Grid>
 
-                <Grid item xs={12} sm={8}>
-                  <TextField
-                    label="User Name"
-                    fullWidth
-                    value={studentUserName}
-                    onChange={(e) => setStudentUserName(e.target.value)}
-                  />
-                </Grid>
+          <Grid item xs={12} sm={6}>
+            <Autocomplete
+              options={students}
+              getOptionLabel={(option) => option.userName || ""}
+              isOptionEqualToValue={(o, v) => o.userName === v?.userName}
+              value={queryStudent}
+              onChange={(_, v) => setQueryStudent(v)}
+              renderInput={(params) => <TextField {...params} label="Student" fullWidth />}
+            />
+          </Grid>
 
-                <Grid item xs={12} sm={4}>
-                  <Button
-                    type="submit"
-                    variant="outlined"
-                    fullWidth
-                    disabled={loading}
-                    sx={{ height: "100%" }}
-                  >
-                    {loading ? "Loading..." : "Search"}
-                  </Button>
-                </Grid>
+          <Grid item xs={12} sm={6} alignSelf="end">
+            <Button type="submit" variant="outlined" disabled={loading}>
+              {loading ? "Loading..." : "Search"}
+            </Button>
+          </Grid>
 
-                {studentHasSearched && studentRegistrations.length > 0 && (
-                  <Grid item xs={12}>
-                    <Typography variant="subtitle1">
-                      Registrations for {searchedStudentName}
-                    </Typography>
-                    <ul>{studentRegistrations.map(renderRegistration)}</ul>
-                  </Grid>
-                )}
-                {studentHasSearched && studentRegistrations.length === 0 && (
-                  <Grid item xs={12}>
-                    <Typography variant="subtitle1">
-                      No registrations found for {searchedStudentName}
-                    </Typography>
-                  </Grid>
-                )}
-                {!studentHasSearched && (
-                    <Grid item xs={12}>
-                        <Typography variant="subtitle1">
-                            Student not found or empty
-                        </Typography>
-                    </Grid>
-                )}
+          {studentHasSearched && (
+            <Grid item xs={12}>
+              {studentRegistrations.length > 0 ? (
+                <>
+                  <Typography variant="subtitle1" gutterBottom>
+                    Registrations for {searchedStudentName}
+                  </Typography>
+                  <ul>{studentRegistrations.map(renderRegistration)}</ul>
+                </>
+              ) : (
+                <Typography variant="subtitle1">
+                  No registrations found for {searchedStudentName}
+                </Typography>
+              )}
+            </Grid>
+          )}
+        </Grid>
+      </form>
 
-              </Grid>
-            </form>
+      <Divider sx={{ my: 4 }} />
 
-            <Divider sx={{ my: 2 }} />
+      {/* ==================== QUERY BY MODULE ==================== */}
+      <form onSubmit={handleGetModuleRegistrations}>
+        <Grid container spacing={2} sx={{ maxWidth: 700, mb: 4 }}>
+          <Grid item xs={12}><Typography variant="h6">Registrations by Module</Typography></Grid>
 
-            {/* ====== Get Registrations by Module ====== */}
-            <form onSubmit={handleGetModuleRegistrations}>
-              <Grid container spacing={2} sx={{ maxWidth: 600, mb: 4 }}>
-                <Grid item xs={12}>
-                  <Typography variant="h6">Query Registrations by Module</Typography>
-                </Grid>
+          <Grid item xs={12} sm={6}>
+            <Autocomplete
+              options={modules}
+              getOptionLabel={(option) => option ? `${option.code} - ${option.name}` : ""}
+              isOptionEqualToValue={(o, v) => o.code === v?.code}
+              value={queryModule}
+              onChange={(_, v) => setQueryModule(v)}
+              renderInput={(params) => <TextField {...params} label="Module" fullWidth />}
+            />
+          </Grid>
 
-                <Grid item xs={12} sm={8}>
-                  <TextField
-                    label="Module Code"
-                    fullWidth
-                    value={queryModuleCode}
-                    onChange={(e) => setQueryModuleCode(e.target.value)}
-                  />
-                </Grid>
+          <Grid item xs={12} sm={6} alignSelf="end">
+            <Button type="submit" variant="outlined" disabled={loading}>
+              {loading ? "Loading..." : "Search"}
+            </Button>
+          </Grid>
 
-                <Grid item xs={12} sm={4}>
-                  <Button
-                    type="submit"
-                    variant="outlined"
-                    fullWidth
-                    disabled={loading}
-                    sx={{ height: "100%" }}
-                  >
-                    {loading ? "Loading..." : "Search"}
-                  </Button>
-                </Grid>
-
-                {moduleHasSearched && moduleRegistrations.length > 0 && (
-                  <Grid item xs={12}>
-                    <Typography variant="subtitle1">
-                      Registrations for module {searchedModuleCode}
-                    </Typography>
-                    <ul>{moduleRegistrations.map(renderRegistration)}</ul>
-                  </Grid>
-                )}
-                {moduleHasSearched && moduleRegistrations.length === 0 && (
-                                  <Grid item xs={12}>
-                                    <Typography variant="subtitle1">
-                                      No registrations found for {searchedModuleCode}
-                                    </Typography>
-                                  </Grid>
-                )}
-                {!moduleHasSearched && (
-                                   <Grid item xs={12}>
-                                     <Typography variant="subtitle1">
-                                       Module not found or empty
-                                     </Typography>
-                                   </Grid>
-                )}
-              </Grid>
+          {moduleHasSearched && (
+            <Grid item xs={12}>
+              {moduleRegistrations.length > 0 ? (
+                <>
+                  <Typography variant="subtitle1" gutterBottom>
+                    Registrations for module {searchedModuleCode}
+                  </Typography>
+                  <ul>{moduleRegistrations.map(renderRegistration)}</ul>
+                </>
+              ) : (
+                <Typography variant="subtitle1">
+                  No registrations found for module {searchedModuleCode}
+                </Typography>
+              )}
+            </Grid>
+          )}
+        </Grid>
       </form>
     </App>
   );

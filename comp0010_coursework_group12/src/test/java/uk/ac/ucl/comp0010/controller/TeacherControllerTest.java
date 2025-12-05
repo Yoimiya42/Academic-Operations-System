@@ -75,4 +75,13 @@ class TeacherControllerTest {
         .andExpect(jsonPath("$.data[0].code").value("COMP0010"))
         .andExpect(jsonPath("$.data[0].name").value("SWE"));
   }
+
+  @Test
+  void testGetModuleGrades() throws Exception {
+    mockMvc.perform(get("/teachers/me/modules/COMP1234/grades")
+            .principal(() -> "teacherA"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data[0].score").value(78))
+        .andExpect(jsonPath("$.data[0].studentId").value(99));
+  }
 }

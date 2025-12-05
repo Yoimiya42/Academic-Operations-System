@@ -6,7 +6,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import uk.ac.ucl.comp0010.dto.GradeReportDto; 
 import uk.ac.ucl.comp0010.enums.ResultCode;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.service.ReportService;
@@ -23,6 +23,7 @@ import uk.ac.ucl.comp0010.service.ReportService;
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 public class ReportControllerTest {
+
   @Autowired
   private MockMvc mockMvc;
 
@@ -33,13 +34,23 @@ public class ReportControllerTest {
   void testGetStudentAvgGrade_ReturnCorrectAvgGrade() throws Exception {
     Long studentId = 1L;
     Double expectedAvg = 87.5;
+    
+    GradeReportDto mockReport = new GradeReportDto(
+        studentId, 
+        null, 
+        "STUDENT", 
+        expectedAvg, 
+        "Calculation successful"
+    );
 
-    when(reportService.computeStudentAvgGrade(studentId)).thenReturn(expectedAvg);
+    when(reportService.computeStudentAvgGrade(studentId)).thenReturn(mockReport);
 
     mockMvc.perform(get("/api/report/students/" + studentId + "/average-grade"))
         .andExpect(status().isOk()) // 200
         .andExpect(jsonPath("$.studentId", is(studentId.intValue())))
-        .andExpect(jsonPath("$.averageGrade", is(expectedAvg)));
+        .andExpect(jsonPath("$.averageGrade", is(expectedAvg)))
+        .andExpect(jsonPath("$.type", is("STUDENT"))) 
+        .andExpect(jsonPath("$.message", is("Calculation successful")));
   }
 
   @Test
@@ -47,13 +58,21 @@ public class ReportControllerTest {
     String moduleCode = "COMP0010";
     Double expectedAvg = 90.0;
 
-    when(reportService.computeModuleAvgGrade(moduleCode)).thenReturn(expectedAvg);
+    GradeReportDto mockReport = new GradeReportDto(
+        null, 
+        moduleCode, 
+        "MODULE", 
+        expectedAvg, 
+        "Module average calculated"
+    );
 
-    // Act & Assert
+    when(reportService.computeModuleAvgGrade(moduleCode)).thenReturn(mockReport);
+
     mockMvc.perform(get("/api/report/modules/" + moduleCode + "/average-grade"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.moduleCode", is(moduleCode)))
-        .andExpect(jsonPath("$.averageGrade", is(expectedAvg)));
+        .andExpect(jsonPath("$.averageGrade", is(expectedAvg)))
+        .andExpect(jsonPath("$.type", is("MODULE")));
   }
 
   @Test
@@ -87,19 +106,26 @@ public class ReportControllerTest {
   @Test
   void testEmailStudentAvgGrade_Success() throws Exception{
     Long studentId = 1L;
-
     Double avgGrade = 87.5;
+    String successMsg = "Average calculated and email sent";
 
-    when(reportService.computeAndEmailStudentAvgGrade(studentId)).thenReturn(avgGrade);
+    GradeReportDto mockReport = new GradeReportDto(
+        studentId, 
+        null, 
+        "STUDENT", 
+        avgGrade, 
+        successMsg
+    );
+
+    when(reportService.computeAndEmailStudentAvgGrade(studentId)).thenReturn(mockReport);
 
     mockMvc.perform(post("/api/report/students/" + studentId + "/email-average-grade"))
         .andExpect(status().isOk()) // 200
         .andExpect(jsonPath("$.studentId", is(studentId.intValue())))
         .andExpect(jsonPath("$.averageGrade", is(avgGrade)))
-        .andExpect(jsonPath("$.message", is("Average grade calculated and email notification attempted.")));
+        .andExpect(jsonPath("$.message", is(successMsg)));
 
     verify(reportService, times(1)).computeAndEmailStudentAvgGrade(studentId);
-
   }
 
   @Test
@@ -110,7 +136,7 @@ public class ReportControllerTest {
     when(reportService.computeAndEmailStudentAvgGrade(studentNotExistsId))
         .thenThrow(new ResourceNotFoundException(
             ResultCode.STUDENT_NOT_FOUND,
-            "Student does not found with id: " + studentNotExistsId
+            expectedMessage
         ));
 
     mockMvc.perform(post("/api/report/students/" + studentNotExistsId + "/email-average-grade"))
@@ -118,6 +144,5 @@ public class ReportControllerTest {
         .andExpect(jsonPath("$.message", is(expectedMessage)));
 
     verify(reportService, times(1)).computeAndEmailStudentAvgGrade(studentNotExistsId);
-
   }
 }

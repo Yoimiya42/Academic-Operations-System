@@ -4,6 +4,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import uk.ac.ucl.comp0010.component.GradeCalculator;
+import uk.ac.ucl.comp0010.dto.GradeReportDto;
 import uk.ac.ucl.comp0010.enums.ResultCode;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Grade;
@@ -13,9 +15,10 @@ import uk.ac.ucl.comp0010.repository.GradeRepository;
 import uk.ac.ucl.comp0010.repository.ModuleRepository;
 import uk.ac.ucl.comp0010.repository.StudentRepository;
 
+
 /**
- * Service layer responsible for business logic relating to academic reports and calculations.
- * It primarily focuses on aggregating data from existing repositories (Student, Module, Grade).
+ * Service layer responsible for business logic relating to grade calculations and notifications.
+ * It focuses on aggregating data from existing repositories (Student, Module, Grade).
  *
  * @author Tianyi
  */
@@ -30,6 +33,8 @@ public class ReportService {
   private GradeRepository gradeRepository;
 
   @Autowired
+  private GradeCalculator gradeCalculator;
+  @Autowired
   private EmailService emailService;
 
 
@@ -41,7 +46,7 @@ public class ReportService {
    * @throws ResourceNotFoundException if a student with the given ID does not exist.
    */
   @Transactional(readOnly = true)
-  public Double computeStudentAvgGrade(Long studentId) {
+  public GradeReportDto computeStudentAvgGrade(Long studentId) {
     Student student = studentRepository.findById(studentId)
         .orElseThrow(() -> new ResourceNotFoundException(
             ResultCode.STUDENT_NOT_FOUND,
@@ -50,15 +55,9 @@ public class ReportService {
 
     List<Grade> grades = gradeRepository.findAllByStudentId(studentId);
 
-    if (grades == null || grades.isEmpty()) {
-      return 0.0;
-    }
+    Double average = gradeCalculator.calculateAverage(grades);
 
-    return grades.stream()
-        .filter(grade -> grade.getScore() != null)
-        .mapToDouble(Grade::getScore)
-        .average()
-        .orElse(0.0);
+    return new GradeReportDto(studentId, null, "STUDENT", average, "Calculation successful");
   }
 
   /**
@@ -69,7 +68,7 @@ public class ReportService {
    * @throws ResourceNotFoundException if a module with the given code does not exist.
    */
   @Transactional(readOnly = true)
-  public Double computeModuleAvgGrade(String moduleCode) {
+  public GradeReportDto computeModuleAvgGrade(String moduleCode) {
     Module module = moduleRepository.findByCode(moduleCode)
         .orElseThrow(() -> new ResourceNotFoundException(
             ResultCode.MODULE_NOT_FOUND,
@@ -78,15 +77,9 @@ public class ReportService {
 
     List<Grade> grades = gradeRepository.findAllByModuleCode(moduleCode);
 
-    if (grades == null || grades.isEmpty()) {
-      return 0.0;
-    }
+    Double average = gradeCalculator.calculateAverage(grades);
 
-    return grades.stream()
-        .filter(grade -> grade.getScore() != null)
-        .mapToDouble(Grade::getScore)
-        .average()
-        .orElse(0.0);
+    return new GradeReportDto(null, moduleCode, "MODULE", average, "Module average calculated");
   }
 
   /**
@@ -97,32 +90,32 @@ public class ReportService {
    * @throws ResourceNotFoundException if a student with the given id does not found.
    */
   @Transactional
-  public Double computeAndEmailStudentAvgGrade(Long studentId) {
+  public GradeReportDto computeAndEmailStudentAvgGrade(Long studentId) {
+    GradeReportDto report = computeStudentAvgGrade(studentId);
+
     Student student = studentRepository.findById(studentId)
         .orElseThrow(() -> new ResourceNotFoundException(
             ResultCode.STUDENT_NOT_FOUND,
-            "Student not found with id: " + studentId
+            "Student not found with id:" + studentId
         ));
 
-    Double avgGrade = computeStudentAvgGrade(studentId);
+    sendGradeNotification(student, report.averageGrade());
 
-    String recipient = student.getEmail();
-    String firstname = student.getFirstName();
-    String subject = "Average Grade";
-    String body = String.format(
-        "Dear %s, \n\n your average grade is: %.2f. \n",
-        firstname != null ? firstname : " ",
-        avgGrade
+    return new GradeReportDto(
+        studentId,
+        null,
+        "STUDENT",
+        report.averageGrade(),
+        "Average calculated and email sent"
     );
+  }
 
+  private void sendGradeNotification(Student student, Double grade) {
+    String recipient = student.getEmail();
     if (recipient != null && !recipient.isEmpty()) {
-      emailService.sendSimpleMail(recipient, subject, body);
-    } else {
-      System.err.println("StudentId " + studentId
-          + " has no email address. Email sending skipped.");
+      String body = String.format("Dear %s, your average is %.2f", student.getFirstName(), grade);
+      emailService.sendSimpleMail(recipient, "Average Grade", body);
     }
-
-    return avgGrade;
   }
 
 

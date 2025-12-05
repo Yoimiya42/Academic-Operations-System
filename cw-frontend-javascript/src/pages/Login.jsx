@@ -30,7 +30,7 @@ const Login = () => {
       const role = await dispatch(fetchLogin({ username, password }));
 
       // Redirect based on role
-      if (role === "ADMIN") navigate("/admin");
+      if (role === "ADMIN") navigate("/home");
       else if (role === "TEACHER") navigate("/teacher");
       else if (role === "STUDENT") navigate("/student");
       else navigate("/");

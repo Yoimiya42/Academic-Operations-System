@@ -27,8 +27,6 @@ const router = createBrowserRouter([
   { path: "/grades", element: <Grades /> },
   { path: "/registration", element: <Registration /> },
   { path: "/batchByExcel", element: <BatchByExcel />},
-
-  { path: "/login", element: <Login /> },
 ]);
 
 createRoot(document.getElementById("root")).render(

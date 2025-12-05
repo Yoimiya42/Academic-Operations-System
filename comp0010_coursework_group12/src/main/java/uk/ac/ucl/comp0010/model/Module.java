@@ -46,9 +46,8 @@ public class Module {
   @OneToMany(mappedBy = "module", fetch = FetchType.LAZY)
   private Set<Registration> registrations;
 
-  @OneToOne
-  @JoinColumn(name = "teacher_id")
-  private User teacher;
+  @Column(name = "teacher_username")
+  private String teacherUsername;
 
   /**
    * Default constructor for JPA.
@@ -106,6 +105,13 @@ public class Module {
     return registrations;
   }
 
+  public String getTeacherUsername() {
+    return teacherUsername;
+  }
+
+  public void setTeacherUsername(String teacherUsername) {
+    this.teacherUsername = teacherUsername;
+  }
   /**
    * Compares this module to another object for equality.
    * Two modules are considered equal if their codes are equal.

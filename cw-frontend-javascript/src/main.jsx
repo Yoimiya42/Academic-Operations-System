@@ -71,6 +71,9 @@ const router = createBrowserRouter([
       </AuthRoute>
     ),
   },
+  { path: "/teacher", 
+    element: <TeacherDashboard /> 
+  }
 ]);
 
 createRoot(document.getElementById("root")).render(

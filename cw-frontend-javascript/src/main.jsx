@@ -17,12 +17,17 @@ import BatchByExcel from "./batchByExcel/BatchByExcel";
 import Login from "./pages/Login";
 
 const router = createBrowserRouter([
+  { path: "/", element: <Navigate to="/login" replace /> },
+  { path: "/login", element: <Login /> },
+
+  { path: "/home", element: <Home /> },
+
   { path: "/modules", element: <Modules /> },
   { path: "/students", element: <Students /> },
   { path: "/grades", element: <Grades /> },
   { path: "/registration", element: <Registration /> },
   { path: "/batchByExcel", element: <BatchByExcel />},
-  { path: "/", element: <Home /> },
+
   { path: "/login", element: <Login /> },
 ]);
 

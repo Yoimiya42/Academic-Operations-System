@@ -1,4 +1,4 @@
-package uk.ac.ucl.comp0010.event;
+package uk.ac.ucl.comp0010.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.rest.core.annotation.HandleAfterCreate;
@@ -22,7 +22,7 @@ import uk.ac.ucl.comp0010.repository.UserRepository;
  * User with the TEACHER role and assigns a predictable,
  * temporary default password.</p>
  *
- *
+ * @author Fangming Luan
  */
 @Slf4j
 @Component

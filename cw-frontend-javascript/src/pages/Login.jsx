@@ -31,7 +31,7 @@ const Login = () => {
 
       // Redirect based on role
       if (role === "ADMIN") navigate("/home");
-      else if (role === "TEACHER") navigate("/teacher");
+      else if (role === "TEACHER") navigate("/teacherdashboard");
       else if (role === "STUDENT") navigate("/studentdashboard");
       else navigate("/");
 

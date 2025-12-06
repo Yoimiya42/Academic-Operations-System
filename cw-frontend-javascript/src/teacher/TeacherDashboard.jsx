@@ -1,63 +1,203 @@
-import { useEffect, useState } from "react";
-import { request } from "@/api/request";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import {
-  Box,
-  Paper,
+  Container,
   Typography,
-  Table,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableBody,
+  Paper,
+  Button,
+  Alert,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Stack
 } from "@mui/material";
-// import TeacherGradeTable from "./TeacherGradeTable";
+import { useNavigate } from "react-router-dom";
+import { API_ENDPOINT } from "../config";
 
-export default function TeacherDashboard() {
+function TeacherDashboard() {
   const [modules, setModules] = useState([]);
   const [selectedModule, setSelectedModule] = useState(null);
+  const [moduleGrades, setModuleGrades] = useState([]);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+
+  const [currentGradeId, setCurrentGradeId] = useState(null);
+  const [currentScore, setCurrentScore] = useState("");
+
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
-    request.get("/teachers/me/modules").then((res) => {
-      setModules(res.data);
-    });
+    fetchModules();
   }, []);
 
-  const handleSelectModule = (moduleCode) => {
-    setSelectedModule(moduleCode);
+  const getAuthConfig = () => ({
+    headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+  });
+
+  // ---------------------------------------
+  // Fetch the teacher's modules
+  // ---------------------------------------
+  const fetchModules = async () => {
+    try {
+      const res = await axios.get(
+        `${API_ENDPOINT}/teachers/me/modules`,
+        getAuthConfig()
+      );
+
+      const mods = res.data.data || [];
+      setModules(mods);
+
+      // Auto-select first module
+      if (mods.length > 0) {
+        selectModule(mods[0].code);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Failed to load modules");
+    }
   };
 
+  // ---------------------------------------
+  // Select a module and load its grades
+  // ---------------------------------------
+  const selectModule = async (moduleCode) => {
+    try {
+      setSelectedModule(moduleCode);
+
+      const res = await axios.get(
+        `${API_ENDPOINT}/teachers/me/modules/${moduleCode}/grades`,
+        getAuthConfig()
+      );
+
+      setModuleGrades(res.data.data || []);
+    } catch (err) {
+      console.error(err);
+      setError("Failed to load grades");
+    }
+  };
+
+  // ---------------------------------------
+  // Open Update popup dialog
+  // ---------------------------------------
+  const openUpdateDialog = (gradeId, currentScore) => {
+    setCurrentGradeId(gradeId);
+    setCurrentScore(currentScore);
+    setEditDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setEditDialogOpen(false);
+    setCurrentGradeId(null);
+    setCurrentScore("");
+  };
+
+  // ---------------------------------------
+  // Update grade
+  // ---------------------------------------
+  const updateScore = async () => {
+    try {
+      await axios.put(
+        `${API_ENDPOINT}/teachers/me/modules/${selectedModule}/grades/${currentGradeId}`,
+        { score: Number(currentScore) },
+        getAuthConfig()
+      );
+
+      closeDialog();
+      selectModule(selectedModule); // refresh grades
+    } catch (err) {
+      console.error(err);
+      setError("Failed to update grade");
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.clear();
+    navigate("/login");
+  };
+
+  // --------------------------------------------------
+  // UI
+  // --------------------------------------------------
   return (
-    <Box sx={{ p: 4 }}>
-      <Paper sx={{ p: 3, mb: 4 }}>
-        <Typography variant="h5">My Modules</Typography>
+    <Container maxWidth="md" sx={{ mt: 4 }}>
 
-        <Table sx={{ mt: 2 }}>
-          <TableHead>
-            <TableRow>
-              <TableCell>Module Code</TableCell>
-              <TableCell>Module Name</TableCell>
-            </TableRow>
-          </TableHead>
+      {/* Header */}
+      <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <Typography variant="h4">Teacher Dashboard</Typography>
+        <Button color="error" variant="outlined" onClick={handleLogout}>
+          Logout
+        </Button>
+      </Stack>
 
-          <TableBody>
-            {modules.map((m) => (
-              <TableRow
-                key={m.code}
-                hover
-                onClick={() => handleSelectModule(m.code)}
-                sx={{ cursor: "pointer" }}
-              >
-                <TableCell>{m.code}</TableCell>
-                <TableCell>{m.name}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      {error && (
+        <Alert severity="error" sx={{ mt: 2 }}>
+          {error}
+        </Alert>
+      )}
+
+      {/* Show module title */}
+      {selectedModule && (
+        <Typography variant="h5" sx={{ mt: 4 }}>
+          {selectedModule} –{" "}
+          {modules.find((m) => m.code === selectedModule)?.name}
+        </Typography>
+      )}
+
+      {/* Grade list */}
+      <Paper elevation={3} sx={{ mt: 2, p: 2 }}>
+        {moduleGrades.map((g) => (
+          <Stack
+            key={g.gradeId}
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            sx={{
+              borderBottom: "1px solid #ddd",
+              padding: "10px 0",
+            }}
+          >
+            <Typography>
+              {g.studentName} ({g.studentId})
+            </Typography>
+
+            <Typography sx={{ fontWeight: "bold" }}>{g.score}</Typography>
+
+            <Button
+              variant="contained"
+              onClick={() => openUpdateDialog(g.gradeId, g.score)}
+            >
+              Update
+            </Button>
+          </Stack>
+        ))}
       </Paper>
 
-      {selectedModule && (
-        <TeacherGradeTable moduleCode={selectedModule} />
-      )}
-    </Box>
+      {/* Update Score Dialog */}
+      <Dialog open={editDialogOpen} onClose={closeDialog}>
+        <DialogTitle>Update Student Grade</DialogTitle>
+        <DialogContent>
+          <TextField
+            label="Score"
+            type="number"
+            fullWidth
+            value={currentScore}
+            onChange={(e) => setCurrentScore(e.target.value)}
+            inputProps={{ min: 0, max: 100 }}
+            sx={{ mt: 2 }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeDialog}>Cancel</Button>
+          <Button variant="contained" onClick={updateScore}>
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+    </Container>
   );
 }
+
+export default TeacherDashboard;

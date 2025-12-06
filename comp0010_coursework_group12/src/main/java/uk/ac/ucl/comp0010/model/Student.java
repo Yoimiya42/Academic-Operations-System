@@ -157,6 +157,14 @@ public class Student {
     return registrations;
   }
 
+  public void setUser(User user) {
+    this.user = user;
+  }
+
+  public User getUser() {
+    return user;
+  }
+
   /**
    * Compares this student to another object for equality.
    * Two students are equal if their usernames are equal.

@@ -47,7 +47,7 @@ public class ReportService {
    */
   @Transactional(readOnly = true)
   public GradeReportDto computeStudentAvgGrade(Long studentId) {
-    Student student = studentRepository.findById(studentId)
+    studentRepository.findById(studentId)
         .orElseThrow(() -> new ResourceNotFoundException(
             ResultCode.STUDENT_NOT_FOUND,
             "Student not found with id:" + studentId
@@ -69,7 +69,7 @@ public class ReportService {
    */
   @Transactional(readOnly = true)
   public GradeReportDto computeModuleAvgGrade(String moduleCode) {
-    Module module = moduleRepository.findByCode(moduleCode)
+    moduleRepository.findByCode(moduleCode)
         .orElseThrow(() -> new ResourceNotFoundException(
             ResultCode.MODULE_NOT_FOUND,
             "Module not found with code" + moduleCode

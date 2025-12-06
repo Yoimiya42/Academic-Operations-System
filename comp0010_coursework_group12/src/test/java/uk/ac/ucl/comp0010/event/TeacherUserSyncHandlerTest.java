@@ -32,11 +32,6 @@ public class TeacherUserSyncHandlerTest {
   // Simulate the encoded password
   private static final String ENCODED_PASSWORD = "encodedPassword123";
 
-  @BeforeEach
-  void setUp() {
-    when(passwordEncoder.encode(anyString())).thenReturn(ENCODED_PASSWORD);
-  }
-
   @Test
   void handleModuleCreated_ShouldCreateNewTeacherUser() {
 
@@ -47,6 +42,7 @@ public class TeacherUserSyncHandlerTest {
     module.setTeacherUsername(teacherUsername);
 
     when(userRepository.existsByUsername(teacherUsername)).thenReturn(false);
+    when(passwordEncoder.encode(anyString())).thenReturn(ENCODED_PASSWORD);
 
     teacherUserSyncHandler.handleModuleCreated(module);
 
@@ -77,7 +73,7 @@ public class TeacherUserSyncHandlerTest {
   void handleModuleCreated_ShouldReturnWhenTeacherUsernameIsBlank() {
 
     Module module = new Module();
-    module.setTeacherUsername("   "); // 空白字符串
+    module.setTeacherUsername("   ");
 
     teacherUserSyncHandler.handleModuleCreated(module);
 
@@ -96,9 +92,7 @@ public class TeacherUserSyncHandlerTest {
     teacherUserSyncHandler.handleModuleCreated(module);
 
     verify(userRepository, times(1)).existsByUsername(teacherUsername);
-
     verify(userRepository, never()).save(any(User.class));
-
     verify(passwordEncoder, never()).encode(anyString());
   }
 }

@@ -2,6 +2,7 @@ package uk.ac.ucl.comp0010.controller;
 
 import java.security.Principal;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import uk.ac.ucl.comp0010.common.Result;
 import uk.ac.ucl.comp0010.dto.GradeRequestDto;
 import uk.ac.ucl.comp0010.dto.GradeResponseDto;
+import uk.ac.ucl.comp0010.dto.ModuleResponseDto;
 import uk.ac.ucl.comp0010.enums.ResultCode;
 import uk.ac.ucl.comp0010.exception.ResourceNotFoundException;
 import uk.ac.ucl.comp0010.model.Module;
@@ -30,6 +32,7 @@ import uk.ac.ucl.comp0010.service.GradeService;
  * @author Fangming Luan
  */
 
+@Slf4j
 @RestController
 @RequestMapping("/teachers/me")
 public class TeacherController {
@@ -54,13 +57,20 @@ public class TeacherController {
    * Retrieves a list of all modules taught by the currently authenticated teacher.
    *
    * @param principal The security principal representing the authenticated teacher.
-   * @return A ResponseEntity containing a Result with a list of Module objects.
+   * @return A ResponseEntity containing a Result with a list of ModuleResponseDto objects.
    */
   @GetMapping("/modules")
-  public ResponseEntity<Result<List<Module>>> getMyModules(Principal principal) {
+  public ResponseEntity<Result<List<ModuleResponseDto>>> getMyModules(Principal principal) {
+
     String teacherUsername = principal.getName();
+
     List<Module> modules = moduleRepository.findByTeacherUsername(teacherUsername);
-    return ResponseEntity.ok(Result.success(modules));
+
+    List<ModuleResponseDto> result = modules.stream()
+        .map(m -> new ModuleResponseDto(m.getCode(), m.getName()))
+        .toList();
+
+    return ResponseEntity.ok(Result.success(result));
   }
 
   /**

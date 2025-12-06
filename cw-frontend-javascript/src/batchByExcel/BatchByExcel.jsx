@@ -2,7 +2,7 @@ import App from "../App";
 import { API_ENDPOINT } from "../config";
 import React, { useState } from "react";
 import axios from "axios";
-import { Alert, AlertTitle, Button, Grid, Typography } from "@mui/material";
+import { Alert, AlertTitle, Breadcrumbs, Button, Grid, Link, Typography } from "@mui/material";
 
 
 function BatchByExcel() {
@@ -69,17 +69,12 @@ function BatchByExcel() {
 
   return (
     <App>
-      <Grid container spacing={2} sx={{ p: 2 }}>
-                <Grid item>
-                  <Button
-                    variant="contained"
-                    component="a"
-                    href={`${API_ENDPOINT}/excel-to-grades/excel-template`}
-                  >
-                    Download Excel Template
-                  </Button>
-                </Grid>
-      </Grid>
+      <Breadcrumbs sx={{ marginBottom: "30px" }}>
+                    <Link underline="hover" color="inherit" href="/Home">
+                      Home
+                    </Link>
+                    <Typography sx={{ color: "text.primary" }}>BatchGradesByExcel</Typography>
+      </Breadcrumbs>
       <Grid container spacing={2} sx={{ p: 2 }}>
         <Grid item xs={12}>
           <Typography variant="h6">
@@ -127,6 +122,17 @@ function BatchByExcel() {
           </Alert>
         </Grid>
       )}
+     <Grid container spacing={2} sx={{ p: 2 }}>
+                     <Grid item xs={12}>
+                       <Button
+                         variant="contained"
+                         component="a"
+                         href={`${API_ENDPOINT}/excel-to-grades/excel-template`}
+                       >
+                         Download Excel Template
+                       </Button>
+                     </Grid>
+     </Grid>
     </App>
   );
 }

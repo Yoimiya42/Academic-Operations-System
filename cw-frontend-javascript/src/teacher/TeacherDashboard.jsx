@@ -10,7 +10,7 @@ import {
   TableCell,
   TableBody,
 } from "@mui/material";
-import TeacherGradeTable from "./TeacherGradeTable";
+// import TeacherGradeTable from "./TeacherGradeTable";
 
 export default function TeacherDashboard() {
   const [modules, setModules] = useState([]);

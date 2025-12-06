@@ -17,6 +17,7 @@ import Grades from "./grade/Grades";
 import Registration from "./registration/Registration";
 import BatchByExcel from "./batchByExcel/BatchByExcel";
 import Login from "./pages/Login";
+import TeacherDashboard from "./teacher/TeacherDashboard.jsx";
 
 const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/login" replace /> },

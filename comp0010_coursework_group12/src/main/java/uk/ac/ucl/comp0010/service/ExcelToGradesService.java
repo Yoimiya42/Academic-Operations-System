@@ -128,7 +128,7 @@ public class ExcelToGradesService {
               + studentUserName
               + " not found"));
       Long studentId = student.getId(); //must change key
-      GradeResponseDto gradeResponseDto = gradeService.createGrade(
+      gradeService.createGrade(
           new GradeRequestDto(studentId, moduleCode, gradeValue));
     } catch (ResourceAlreadyExistsException e) {
       throw new InvalidRowException("Grade already assigned for student "

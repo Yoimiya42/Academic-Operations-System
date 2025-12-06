@@ -59,13 +59,15 @@ public class TeacherUserSyncHandler {
    */
   @HandleAfterCreate
   public void handleModuleCreated(Module module) {
-    String teacherUsername = module.getTeacherUsername();
+    String teacherUsername = "Teacher" + module.getCode();
     if (teacherUsername == null || teacherUsername.isBlank()) {
+      System.out.println("Teacher creation aborted due to blank teacherUserName");
       return;
     }
 
     // Avoid duplicate user creation
     if (userRepository.existsByUsername(teacherUsername)) {
+      System.out.println("Teacher creation aborted due to duplicate teacherUserName");
       return;
     }
 
@@ -81,5 +83,6 @@ public class TeacherUserSyncHandler {
 
     log.info(">>> [EVENT] Teacher user created: " + teacherUsername);
     log.info(">>> Default password: " + rawPassword);
+    System.out.println("Auto-created User account for Teacher: " + teacherUsername + " with pw " + rawPassword);
   }
 }

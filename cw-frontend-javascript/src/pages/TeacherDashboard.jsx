@@ -20,7 +20,7 @@ function TeacherDashboard() {
           marginBottom: "20px",
         }}
       >
-        <Typography variant="h4">Teacher Dashboard</Typography>
+        <Typography variant="h4">DUMMY Teacher Dashboard</Typography>
         <Button variant="outlined" color="error" onClick={handleLogout}>
           Logout
         </Button>

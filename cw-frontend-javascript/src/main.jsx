@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import store from "./store";  
-import AuthRoute from "./components/AuthRoute.jsx";
+import RoleRoute from "./components/RoleRoute";
 import { Navigate } from "react-router-dom";
 
 import "@fontsource/roboto/300.css";
@@ -19,6 +19,7 @@ import BatchByExcel from "./batchByExcel/BatchByExcel";
 import Login from "./pages/Login";
 
 import StudentDashboard from "./pages/StudentDashboard.jsx";
+import TeacherDashboard from "./pages/TeacherDashboard.jsx";
 
 const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/login" replace /> },
@@ -29,49 +30,49 @@ const router = createBrowserRouter([
   {
     path: "/home",
     element: (
-      <AuthRoute>
+      <RoleRoute allowedRoles={["ADMIN"]}>
         <Home />
-      </AuthRoute>
+      </RoleRoute>
     ),
   },
   {
     path: "/modules",
     element: (
-      <AuthRoute>
+      <RoleRoute allowedRoles={["ADMIN"]}>
         <Modules />
-      </AuthRoute>
+      </RoleRoute>
     ),
   },
   {
     path: "/students",
     element: (
-      <AuthRoute>
+      <RoleRoute allowedRoles={["ADMIN"]}>
         <Students />
-      </AuthRoute>
+      </RoleRoute>
     ),
   },
   {
     path: "/grades",
     element: (
-      <AuthRoute>
+      <RoleRoute allowedRoles={["ADMIN"]}>
         <Grades />
-      </AuthRoute>
+      </RoleRoute>
     ),
   },
   {
     path: "/registration",
     element: (
-      <AuthRoute>
+      <RoleRoute allowedRoles={["ADMIN"]}>
         <Registration />
-      </AuthRoute>
+      </RoleRoute>
     ),
   },
   {
     path: "/batchByExcel",
     element: (
-      <AuthRoute>
+      <RoleRoute allowedRoles={["ADMIN"]}>
         <BatchByExcel />
-      </AuthRoute>
+      </RoleRoute>
     ),
   },
 
@@ -79,11 +80,20 @@ const router = createBrowserRouter([
   {
     path: "/studentdashboard",
     element: (
-      <AuthRoute>
+      <RoleRoute allowedRoles={["STUDENT"]}>
         <StudentDashboard />
-      </AuthRoute>
+      </RoleRoute>
     ),
   },
+  // DUMMYTeacherDashboard
+    {
+      path: "/teacherdashboard",
+      element: (
+        <RoleRoute allowedRoles={["TEACHER"]}>
+          <TeacherDashboard />
+        </RoleRoute>
+      ),
+    },
 ]);
 
 createRoot(document.getElementById("root")).render(

@@ -176,7 +176,7 @@ function Registration() {
   return (
     <App>
       <Breadcrumbs sx={{ mb: 3 }}>
-        <Link underline="hover" color="inherit" href="/">Home</Link>
+        <Link underline="hover" color="inherit" href="/Home">Home</Link>
         <Typography color="text.primary">Registration</Typography>
       </Breadcrumbs>
 

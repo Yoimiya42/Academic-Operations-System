@@ -11,6 +11,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -27,6 +29,7 @@ import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.repository.ModuleRepository;
+import uk.ac.ucl.comp0010.repository.RegistrationRepository;
 import uk.ac.ucl.comp0010.repository.StudentRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,6 +40,9 @@ class RegistrationServiceTest {
 
     @Mock
     private ModuleRepository moduleRepository;
+
+    @Mock
+    private RegistrationRepository registrationRepository;
 
     @InjectMocks
     private RegistrationService registrationService;
@@ -266,17 +272,19 @@ class RegistrationServiceTest {
     @Test
     void getStudentRegistrations_success() {
         String userName = "charlie";
+        Long studentId = 1L;
 
         Student student = org.mockito.Mockito.mock(Student.class);
         Set<Registration> regs = new HashSet<>();
         regs.add(org.mockito.Mockito.mock(Registration.class));
 
         when(studentRepository.findByUserName(userName)).thenReturn(Optional.of(student));
-        when(student.getRegistrations()).thenReturn(regs);
+        when(student.getId()).thenReturn(studentId);
+        when(registrationRepository.findAllByStudentId(studentId)).thenReturn(new ArrayList<>(regs)); //over stubbing I think...
 
         Set<Registration> result = registrationService.getStudentRegistrations(userName);
 
-        assertSame(regs, result);
+        assertEquals(regs, result);
         assertEquals(1, result.size());
     }
 
@@ -301,11 +309,11 @@ class RegistrationServiceTest {
         regs.add(org.mockito.Mockito.mock(Registration.class));
 
         when(moduleRepository.findByCode(moduleCode)).thenReturn(Optional.of(module));
-        when(module.getRegistrations()).thenReturn(regs);
+        when(registrationRepository.findAllByModuleCode(moduleCode)).thenReturn(new ArrayList<>(regs));
 
         Set<Registration> result = registrationService.getModuleRegistrations(moduleCode);
 
-        assertSame(regs, result);
+        assertEquals(regs, result);
         assertEquals(1, result.size());
     }
 

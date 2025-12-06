@@ -1,6 +1,7 @@
 package uk.ac.ucl.comp0010.service;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import uk.ac.ucl.comp0010.model.Module;
 import uk.ac.ucl.comp0010.model.Registration;
 import uk.ac.ucl.comp0010.model.Student;
 import uk.ac.ucl.comp0010.repository.ModuleRepository;
+import uk.ac.ucl.comp0010.repository.RegistrationRepository;
 import uk.ac.ucl.comp0010.repository.StudentRepository;
 
 /**
@@ -33,6 +35,9 @@ public class RegistrationService {
 
   @Autowired
   private ModuleRepository moduleRepository;
+
+  @Autowired
+  private RegistrationRepository registrationRepository;
 
   /**
    * Add a registration for a student on a module.
@@ -109,7 +114,7 @@ public class RegistrationService {
         .orElseThrow(() -> new ResourceNotFoundException(ResultCode.STUDENT_NOT_FOUND,
             "Student not found with userName: " + userName));
 
-    return student.getRegistrations();
+    return new HashSet<>(registrationRepository.findAllByStudentId(student.getId()));
   }
 
   /**
@@ -124,6 +129,6 @@ public class RegistrationService {
         .orElseThrow(() -> new ResourceNotFoundException(ResultCode.MODULE_NOT_FOUND,
             "Module not found with moduleCode: " + moduleCode));
 
-    return module.getRegistrations();
+    return new HashSet<>(registrationRepository.findAllByModuleCode(moduleCode));
   }
 }

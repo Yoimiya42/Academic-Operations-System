@@ -17,6 +17,9 @@ import uk.ac.ucl.comp0010.model.Registration;
 public interface RegistrationRepository extends JpaRepository<Registration, Long> {
   /**
    * Find a specific registration for a student in a particular module.
+   *
+   * @param studentId student's id
+   * @param moduleCode module's code
    */
   Optional<Registration> findByStudentIdAndModuleCode(
       @Param("studentId") Long studentId,
@@ -24,16 +27,23 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
 
   /**
    * Find all registrations for a given student.
+   *
+   * @param studentId student's id
    */
   List<Registration> findAllByStudentId(@Param("studentId") Long studentId);
 
   /**
    * Find all registrations for a given module.
+   *
+   * @param moduleCode module's code
    */
   List<Registration> findAllByModuleCode(@Param("moduleCode") String moduleCode);
 
   /**
    * Check if a student is already registered for a specific module.
+   *
+   * @param studentId student's id
+   * @param moduleCode module's code
    */
   boolean existsByStudentIdAndModuleCode(
       @Param("studentId") Long studentId,

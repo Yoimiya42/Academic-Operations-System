@@ -1,4 +1,4 @@
-package uk.ac.ucl.comp0010.events;
+package uk.ac.ucl.comp0010.event;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

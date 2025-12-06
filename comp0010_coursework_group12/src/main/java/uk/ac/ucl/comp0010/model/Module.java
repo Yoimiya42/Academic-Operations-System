@@ -46,6 +46,7 @@ public class Module {
 
   @Column(name = "teacher_username")
   private String teacherUsername;
+
   /**
    * Default constructor for JPA.
    */

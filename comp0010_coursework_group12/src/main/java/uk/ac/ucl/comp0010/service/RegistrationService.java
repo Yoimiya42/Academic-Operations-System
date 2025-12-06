@@ -78,7 +78,7 @@ public class RegistrationService {
         .orElseThrow(() -> new ResourceNotFoundException(ResultCode.STUDENT_NOT_FOUND,
             "Student " + userName + " not found."));
 
-    Module module = moduleRepository.findByCode(moduleCode)
+    moduleRepository.findByCode(moduleCode)
         .orElseThrow(() -> new ResourceNotFoundException(ResultCode.MODULE_NOT_FOUND,
             "Module " + moduleCode + " not found."));
 

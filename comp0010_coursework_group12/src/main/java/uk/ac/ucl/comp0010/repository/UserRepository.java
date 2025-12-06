@@ -10,7 +10,7 @@ import uk.ac.ucl.comp0010.model.User;
  * @author Fangming Luan
  */
 public interface UserRepository extends JpaRepository<User, Long> {
-  
+
   boolean existsByUsername(String username);
 
   Optional<User> findByUsername(String username);

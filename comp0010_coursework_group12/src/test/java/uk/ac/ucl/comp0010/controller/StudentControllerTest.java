@@ -136,7 +136,7 @@ public class StudentControllerTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content(studentJson))
         .andExpect(status().isBadRequest())
-        .andExpect(content().string(containsString("Username is required.")));
+        .andExpect(content().string(containsString("Username cannot be empty")));
   }
 
   @Test

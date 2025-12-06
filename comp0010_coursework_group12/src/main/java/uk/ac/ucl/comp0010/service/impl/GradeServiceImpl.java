@@ -202,4 +202,12 @@ public class GradeServiceImpl implements GradeService {
         module.getName()
     );
   }
+
+  @Override
+  public List<GradeResponseDto> listGradesByUsername(String username) {
+    return gradeRepository.findAllByStudentUserName(username)
+        .stream()
+        .map(this::toGradeResponseDto)
+        .toList();
+  }
 }

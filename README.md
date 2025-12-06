@@ -28,15 +28,15 @@ pom.xml is changed.
 - poi-ooxml
 - spring-boot-starter-validation
 
-To Run:
+# To Run:
 - Run backend in backend folder 'comp0010_coursework_group12' first using `mvn spring-boot:run` (it should run on the port 2800)  
 - Run the command, `npm run dev`, in the frontend folder 'cw-frontend-javascript'
 - Open your browser and access http://localhost:5173
 
-To verify:
+# To verify:
 - In backend folder, execute `mvn compile test checkstyle:check spotbugs:check verify site` (as stated in the cw description).
 
-Features:
+# Features:
 - Basic features include adding/deleting/editing/querying 
 data of students, modules, registration and grades. 
 - Computes and gives metadata like average grade on modules.

@@ -26,7 +26,7 @@ CREATE TABLE module(
   code VARCHAR(10) PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   mnc BOOLEAN NOT NULL,
-  teacher_username VARCHAR(30)
+  teacher_username VARCHAR(10)
 );
 
 CREATE TABLE grade(

@@ -2,6 +2,7 @@ package uk.ac.ucl.comp0010.controller;
 
 
 import jakarta.validation.Valid;
+import java.security.Principal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,7 @@ import uk.ac.ucl.comp0010.service.GradeService;
 /**
  * REST endpoints for managing grade resources.
  *
- * @author Fangming Luan
+ * @author Fangming Luan, Tianyi
  */
 
 @RestController
@@ -125,5 +126,20 @@ public class GradeController {
     return ResponseEntity
         .status(HttpStatus.OK)
         .body(Result.success(list));
+  }
+
+  /**
+   * Retrieves the list of grades for the currently authenticated user.
+   * This endpoint uses the {@link Principal} object to extract the current user's username
+   *     and fetches the corresponding grades from the service.
+   *
+   * @param principal the authenticated user principal, injected by Spring Security.
+   * @return a {@link ResponseEntity} containing a list of {@link GradeResponseDto} objects
+   *     and an HTTP 200 OK status.
+   */
+  @GetMapping("/my-grades")
+  public ResponseEntity<List<GradeResponseDto>> getMyGrades(Principal principal) {
+    List<GradeResponseDto> grades = gradeService.listGradesByUsername(principal.getName());
+    return ResponseEntity.ok(grades);
   }
 }

@@ -19,11 +19,14 @@ import BatchByExcel from "./batchByExcel/BatchByExcel";
 import Login from "./pages/Login";
 import TeacherDashboard from "./teacher/TeacherDashboard.jsx";
 
+import StudentDashboard from "./pages/StudentDashboard.jsx";
+
 const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/login" replace /> },
 
   { path: "/login", element: <Login /> },
 
+  // Admin
   {
     path: "/home",
     element: (
@@ -72,9 +75,16 @@ const router = createBrowserRouter([
       </AuthRoute>
     ),
   },
-  { path: "/teacher", 
-    element: <TeacherDashboard /> 
-  }
+
+  // StudentDashboard
+  {
+    path: "/studentdashboard",
+    element: (
+      <AuthRoute>
+        <StudentDashboard />
+      </AuthRoute>
+    ),
+  },
 ]);
 
 createRoot(document.getElementById("root")).render(

@@ -1,5 +1,6 @@
 package uk.ac.ucl.comp0010.repository;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,5 +15,27 @@ import uk.ac.ucl.comp0010.model.Registration;
  */
 @RepositoryRestResource(collectionResourceRel = "registrations", path = "registrations")
 public interface RegistrationRepository extends JpaRepository<Registration, Long> {
+  /**
+   * Find a specific registration for a student in a particular module.
+   */
+  Optional<Registration> findByStudentIdAndModuleCode(
+      @Param("studentId") Long studentId,
+      @Param("moduleCode") String moduleCode);
 
+  /**
+   * Find all registrations for a given student.
+   */
+  List<Registration> findAllByStudentId(@Param("studentId") Long studentId);
+
+  /**
+   * Find all registrations for a given module.
+   */
+  List<Registration> findAllByModuleCode(@Param("moduleCode") String moduleCode);
+
+  /**
+   * Check if a student is already registered for a specific module.
+   */
+  boolean existsByStudentIdAndModuleCode(
+      @Param("studentId") Long studentId,
+      @Param("moduleCode") String moduleCode);
 }

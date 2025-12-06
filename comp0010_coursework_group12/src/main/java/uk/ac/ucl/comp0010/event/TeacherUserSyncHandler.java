@@ -21,6 +21,8 @@ import uk.ac.ucl.comp0010.repository.UserRepository;
  * it checks if a User with the specified teacher username already exists. If not, it creates a new
  * User with the TEACHER role and assigns a predictable,
  * temporary default password.</p>
+ *
+ *
  */
 @Slf4j
 @Component

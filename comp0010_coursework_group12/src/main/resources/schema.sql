@@ -25,8 +25,13 @@ CREATE TABLE student(
 CREATE TABLE module(
   code VARCHAR(10) PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
+<<<<<<< HEAD
   mnc BOOLEAN NOT NULL
 
+=======
+  mnc BOOLEAN NOT NULL,
+  teacher_username VARCHAR(10)
+>>>>>>> 375d349a3b4b564a39e33a6fd229ce5f5d2b40d6
 );
 
 CREATE TABLE grade(

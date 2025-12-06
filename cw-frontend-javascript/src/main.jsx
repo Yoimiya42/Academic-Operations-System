@@ -29,7 +29,7 @@ const router = createBrowserRouter([
   {
     path: "/home",
     element: (
-      <AuthRoute>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Home />
       </AuthRoute>
     ),
@@ -37,7 +37,7 @@ const router = createBrowserRouter([
   {
     path: "/modules",
     element: (
-      <AuthRoute>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Modules />
       </AuthRoute>
     ),
@@ -45,7 +45,7 @@ const router = createBrowserRouter([
   {
     path: "/students",
     element: (
-      <AuthRoute>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Students />
       </AuthRoute>
     ),
@@ -53,7 +53,7 @@ const router = createBrowserRouter([
   {
     path: "/grades",
     element: (
-      <AuthRoute>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Grades />
       </AuthRoute>
     ),
@@ -61,7 +61,7 @@ const router = createBrowserRouter([
   {
     path: "/registration",
     element: (
-      <AuthRoute>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Registration />
       </AuthRoute>
     ),
@@ -69,7 +69,7 @@ const router = createBrowserRouter([
   {
     path: "/batchByExcel",
     element: (
-      <AuthRoute>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <BatchByExcel />
       </AuthRoute>
     ),
@@ -79,7 +79,7 @@ const router = createBrowserRouter([
   {
     path: "/studentdashboard",
     element: (
-      <AuthRoute>
+      <AuthRoute allowedRoles={["STUDENT"]}>
         <StudentDashboard />
       </AuthRoute>
     ),

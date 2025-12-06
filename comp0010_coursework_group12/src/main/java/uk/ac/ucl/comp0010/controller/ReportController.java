@@ -1,5 +1,6 @@
 package uk.ac.ucl.comp0010.controller;
 
+import java.security.Principal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -56,6 +57,26 @@ public class ReportController {
   @PostMapping("/students/{id}/email-average-grade")
   public ResponseEntity<GradeReportDto> emailStudentAvgGrade(@PathVariable("id") Long studentId) {
     GradeReportDto report = reportService.computeAndEmailStudentAvgGrade(studentId);
+    return ResponseEntity.ok(report);
+  }
+
+  /**
+   * Calculates the average grade for the currently logged-in student.
+   * The username is extracted from the security token (Principal).
+   *
+   * @param principal the security principal containing authentication details of the current user;
+   * @return a ResponseEntity containing the GradeReportDTO with status message.
+   */
+  @GetMapping("/my-average-grade")
+  public ResponseEntity<GradeReportDto> getMyAverageGrade(Principal principal) {
+    if (principal == null) {
+      return ResponseEntity.status(401).build();
+    }
+
+    String username = principal.getName(); // get username from token
+
+    GradeReportDto report = reportService.computeStudentAvgGradeByUsername(username);
+
     return ResponseEntity.ok(report);
   }
 }

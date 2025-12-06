@@ -51,6 +51,6 @@ public class AuthController {
     String role = jwtUtil.extractRole(token);
     return ResponseEntity
         .status(HttpStatus.OK)
-        .body(Result.success(new LoginResponseDto(token, role)));
+        .body(Result.success(new LoginResponseDto(token, role, loginRequestDto.getUsername())));
   }
 }

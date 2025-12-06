@@ -99,11 +99,14 @@ function Modules() {
               fontWeight: "bold",
             }}
           >
-            <Grid item xs={3}> 
+            <Grid item xs={2}> 
               Module Code
             </Grid>
-            <Grid item xs={6}> 
+            <Grid item xs={4}> 
               Module Name
+            </Grid>
+            <Grid item xs={3}>
+              Teacher Username
             </Grid>
             <Grid item xs={2}>
               Is MNC
@@ -123,11 +126,14 @@ function Modules() {
                   alignItems: "center",
                 }}
               >
-                <Grid item xs={3}>
+                <Grid item xs={2}>
                   {m.code}
                 </Grid>
-                <Grid item xs={6}>
+                <Grid item xs={4}>
                   {m.name}
+                </Grid>
+                <Grid item xs={3}>
+                  {m.teacherUsername || "-"}
                 </Grid>
                 <Grid item xs={2}>
                   {m.mnc ? "Yes" : "No"}

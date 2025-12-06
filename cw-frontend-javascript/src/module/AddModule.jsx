@@ -122,7 +122,7 @@ function AddModule(props) {
         name="teacherUsername"
         value={module.teacherUsername}
         onChange={handleChange}
-        helperText="Required. This will create a teacher account with a default password."
+        helperText={`Required. This will create a teacher account with a default password: 'teach'+ moduleCode`}
         error={formError && !module.teacherUsername}
       />
       <br />

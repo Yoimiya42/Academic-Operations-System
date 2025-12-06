@@ -118,5 +118,23 @@ public class ReportService {
     }
   }
 
+  /**
+   * Facade method: Computes average grade for a student identified by username.
+   * Useful for "My Average Grade" feature where we only have the token (username).
+   *
+   * @param username the username of Student
+   * @return the calculated average grade for the student, or 0.0 if no grades are recorded.
+   */
+  @Transactional(readOnly = true)
+  public GradeReportDto computeStudentAvgGradeByUsername(String username) {
+    Student student = studentRepository.findByUserName(username)
+        .orElseThrow(() -> new ResourceNotFoundException(
+            ResultCode.STUDENT_NOT_FOUND,
+            "Student not found with username: " + username
+        ));
+
+    return computeStudentAvgGrade(student.getId());
+  }
+
 
 }

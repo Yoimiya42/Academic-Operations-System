@@ -77,4 +77,12 @@ public interface GradeService {
    * @throws ResourceNotFoundException if the module is not found.
    */
   List<GradeResponseDto> listGradesByModule(String moduleCode);
+
+  /**
+   * Retrieves a list of all grades for a specific username of student.
+   *
+   * @param username The unique username of Student.
+   * @return A list of GradeResponseDto objects for the student.
+   */
+  List<GradeResponseDto> listGradesByUsername(String username);
 }

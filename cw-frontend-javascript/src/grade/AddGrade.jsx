@@ -28,14 +28,14 @@ function AddGrade(props) {
 
   React.useEffect(() => {
     request
-      .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
+      .get(`${API.ADMIN.SDR_STUDENTS}`)
       .then((response) => {
         setStudents(response.data._embedded.students);
       })
       .catch((response) => setError(response.message));
 
     request
-      .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
+      .get(`${API.ADMIN.SDR_MODULES}`)
       .then((response) => setModules(response.data._embedded.modules))
       .catch((response) => setError(response.message));
   }, []);
@@ -70,7 +70,7 @@ function AddGrade(props) {
     } 
 
     request
-      .post(`${API_ENDPOINT}${API.ADMIN.GRADES}`, {
+      .post(`${API.ADMIN.GRADES}`, {
         studentId: grade.studentId ? Number(grade.studentId) : null,
         moduleCode: grade.moduleCode,
         score: grade.score ? Number(grade.score) : null,
@@ -96,7 +96,7 @@ function AddGrade(props) {
     } 
 
     request
-      .put(`${API_ENDPOINT}${API.ADMIN.GRADE(grade.gradeId)}`, {
+      .put(`${API.ADMIN.GRADE(grade.gradeId)}`, {
         studentId: grade.studentId ? Number(grade.studentId) : null,
         moduleCode: grade.moduleCode,
         score: grade.score ? Number(grade.score) : null,

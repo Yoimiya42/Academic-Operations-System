@@ -28,7 +28,7 @@ function GetModuleByCode() {
     setModule(null);
 
     request
-      .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}/${code.toUpperCase()}`) 
+      .get(`${API.ADMIN.SDR_MODULES}/${code.toUpperCase()}`) 
       .then((response) => {
         setModule(response.data);
       })

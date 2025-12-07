@@ -58,11 +58,8 @@ export const fetchLogin = (loginForm) => {
 
     // Backend returns { code, msg, data: { token, role } }
 
-    if (!res || !res.data) {
-      throw new Error("Invalid login response");
-    }
-    
-    const { token, role } = res.data;
+  const token = res.data.data.token;
+  const role  = res.data.data.role;
 
     dispatch(setToken(token));
     dispatch(setRole(role));

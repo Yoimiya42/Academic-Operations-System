@@ -24,8 +24,8 @@ function StudentDashboard() {
 
       // get Grades list and compute avg grade
       const [gradesRes, avgRes] = await Promise.all([
-        request.get(`${API_ENDPOINT}${API.STUDENT.GRADES}`, config), 
-        request.get(`${API_ENDPOINT}${API.STUDENT.AVERAGE_GRADE}`, config)
+        request.get(`${API.STUDENT.GRADES}`, config), 
+        request.get(`${API.STUDENT.AVERAGE_GRADE}`, config)
       ]);
       
       console.log("DEBUG Grades Data:", gradesRes.data);

@@ -27,7 +27,7 @@ function BatchByExcel() {
 
     try {
       const res = await request.post(
-        `${API_ENDPOINT}${API.ADMIN.EXCEL_UPLOAD}`,
+        `${API.ADMIN.EXCEL_UPLOAD}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );

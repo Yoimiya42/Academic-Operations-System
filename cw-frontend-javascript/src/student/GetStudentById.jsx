@@ -1,5 +1,6 @@
 import React from "react";
 import axios from "axios";
+import request from "../api/request";
 import {
   Paper,
   TextField,
@@ -28,7 +29,7 @@ function GetStudentById() {
     setStudent(null);
 
     request
-      .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}/${id}`)
+      .get(`${API.ADMIN.SDR_STUDENTS}/${id}`)
       .then((response) => {
         setStudent(response.data);
       })

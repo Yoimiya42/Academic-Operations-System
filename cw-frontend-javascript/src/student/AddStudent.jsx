@@ -1,5 +1,6 @@
 import React from "react";
 import axios from "axios";
+import request from "../api/request";
 import {
   Paper,
   TextField,
@@ -40,7 +41,7 @@ function AddStudent(props) {
     if (props.onSuccess) props.onSuccess(null);
 
     request
-      .post(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`, student)
+      .post(`${API.ADMIN.SDR_STUDENTS}`, student)
       .then(() => {
         const successMsg = `Student ${student.userName} added successfully!`;
         setSuccess(successMsg);
@@ -73,7 +74,7 @@ function AddStudent(props) {
     }
 
     request
-      .put(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}/${student.id}`, student)
+      .put(`${API.ADMIN.SDR_STUDENTS}/${student.id}`, student)
       .then(() => {
         const successMsg = `Student ${student.id} updated successfully!`;
         setSuccess(successMsg);

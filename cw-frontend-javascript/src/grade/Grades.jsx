@@ -76,14 +76,14 @@ function Grades() {
     updateGrades();
 
     request
-      .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
+      .get(`${API.ADMIN.SDR_STUDENTS}`)
       .then((res) => {
         setStudents(res.data._embedded.students || []);
       })
       .catch(() => setError("Failed to load students list"));
 
     request
-      .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
+      .get(`${API.ADMIN.SDR_MODULES}`)
       .then((res) => {
         setModules(res.data._embedded.modules || []);
       })
@@ -101,7 +101,7 @@ function Grades() {
     if (filter.moduleCode) params.moduleCode = filter.moduleCode;
 
     request
-      .get(`${API_ENDPOINT}${API.ADMIN.GRADES}`, { params })
+      .get(`${API.ADMIN.GRADES}`, { params })
       .then((response) => {
         setGrades(response.data?.data ?? []);
       })
@@ -116,7 +116,7 @@ function Grades() {
     setSuccess(null);
 
     request
-      .delete(`${API_ENDPOINT}${API.ADMIN.GRADE(id)}`)
+      .delete(`${API.ADMIN.GRADE(id)}`)
       .then(() => {
         setSuccess(`Grade ${id} deleted successfully.`);
         updateGrades();

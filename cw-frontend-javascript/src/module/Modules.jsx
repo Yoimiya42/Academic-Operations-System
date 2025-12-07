@@ -28,7 +28,7 @@ function Modules() {
 
   function updateModules() {
     request
-      .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
+      .get(`${API.ADMIN.SDR_MODULES}`)
       .then((response) => {
         if (response.data && response.data._embedded) {
           setModules(response.data._embedded.modules);
@@ -51,7 +51,7 @@ function Modules() {
     setSuccess(null);
 
     request
-      .delete(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}/${code}`)
+      .delete(`${API.ADMIN.SDR_MODULES}/${code}`)
       .then(() => {
         setSuccess(`Module ${code} deleted successfully.`);
         updateModules(); 

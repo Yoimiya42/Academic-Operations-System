@@ -58,7 +58,7 @@ function AddModule(props) {
     if (!validateForm()) return; 
 
     request
-      .post(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`, module)
+      .post(`${API.ADMIN.SDR_MODULES}`, module)
       .then(() => {
         props.onSuccess(`Module ${module.code} added successfully!`);
         props.update();
@@ -84,7 +84,7 @@ function AddModule(props) {
     if (!validateForm()) return;
 
     request
-      .put(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}/${module.code}`, module)
+      .put(`${API.ADMIN.SDR_MODULES}/${module.code}`, module)
       .then(() => {
         props.onSuccess(`Module ${module.code} updated successfully!`);
         props.update();

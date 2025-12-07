@@ -9,7 +9,9 @@ export const API = {
   },
 
   TEACHER: {
-    MODULES: "/teacher/me/modules",
+    MODULES: "/teacher/me/modules", // TeacherController - getMyModules
+    MODULES_GRADES: (moduleCode) => `/teacher/me/modules/${moduleCode}/grades`, // TeacherController - getModuleGrades
+    UPDATE_GRADE: (moduleCode, gradeId) => `/teacher/me/modules/${moduleCode}/grades/${gradeId}`, // TeacherController - updateGrade
   },
 
   ADMIN: {

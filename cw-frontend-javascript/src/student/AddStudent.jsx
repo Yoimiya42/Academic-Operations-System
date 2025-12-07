@@ -48,11 +48,11 @@ function AddStudent(props) {
         props.update();
         setStudent(emptyStudent);
       })
-      .catch((response) => {
-        // use message from backend
-        const errorMsg = `ADD Error: ${response.message} - ${
-          response.response?.data || "(Check if ID or Username already exists)"
-        }`;
+      .catch((error) => {
+        const errorData = error.response?.data;
+        const backendMsg = errorData?.message || JSON.stringify(errorData) || "(Check if student ID exists)";
+
+        const errorMsg = `UPDATE Error: ${backendMsg}`;
         setError(errorMsg);
         if (props.onError) props.onError(errorMsg);
       });
@@ -81,10 +81,11 @@ function AddStudent(props) {
         props.update();
         setStudent(emptyStudent);
       })
-      .catch((response) => {
-        const errorMsg = `UPDATE Error: ${response.message} - ${
-          response.response?.data || "(Check if student ID exists)"
-        }`;
+      .catch((error) => {
+        const errorData = error.response?.data;
+        const backendMsg = errorData?.message || JSON.stringify(errorData) || "(Check if student ID exists)";
+
+        const errorMsg = `UPDATE Error: ${backendMsg}`;
         setError(errorMsg);
         if (props.onError) props.onError(errorMsg);
       });

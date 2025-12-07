@@ -31,8 +31,9 @@ function ModuleAvgLookup() {
         average: response.data.averageGrade.toFixed(2) 
       });
     } catch (e) {
-      const message = e.response?.data || e.message;
-      setError(`Error getting Module average: ${message}`);
+      const errorData = e.response?.data;
+      const backendMsg = errorData?.message || JSON.stringify(errorData) || e.message;
+      setError(`Error getting Student average: ${backendMsg}`);
     } finally {
       setLoading(false);
     }

@@ -54,9 +54,18 @@ data of students, modules, registration and grades.
 
 # Notes before use
 **ON LOGIN SYSTEM**:
-- Default Password for admin is username: admin, password: 123456
+- Default Password for admin is username: 'admin', password: '123456'.
 - Teacher accounts are created with modules by admin, 
 - with username as input and default password ("teach-" + modulecode)
 - Student accounts are created with students by admin,
 - with username as input and default password "password"
+
+**Initial Demo Data**
+- Again, since its very important, default admin has username 'admin' and password '123456'.
+- Students with accounts with username 'Red','White','Black','Yellow' added initially.
+- Modules with teacher accounts of 'MODU0001', 'MODU0002' added,
+- username-password for teachers are 'teacher1'-'teach-MODU0001', 'teacher2'-'teach-MODU0002'.
+- All existing Students are registered for all existing Modules.
+- In admin's batch-grade-by-excel function, 
+- the template excel can directly be used to add grades for those students on those modules.
  

@@ -1,12 +1,17 @@
 --data.sql
 --Those are for the initial data setup
 
--- 1. user_account
+-- 1. user_account hashed password
+-- 这么写代码会被人打死吗
 INSERT INTO user_account (username, password, role) VALUES
-('Red',    'password', 'STUDENT'),
-('White',  'password', 'STUDENT'),
-('Black',  'password', 'STUDENT'),
-('Yellow', 'password', 'STUDENT');
+('Red', '$2a$10$ejJXS/alaYlFNt37u.AUW.AVkRVt5Y8.bNbrGwlUf5q75YtXzeVQu', 'STUDENT'),
+('White', '$2a$10$ejJXS/alaYlFNt37u.AUW.AVkRVt5Y8.bNbrGwlUf5q75YtXzeVQu' , 'STUDENT'),
+('Black',  '$2a$10$ejJXS/alaYlFNt37u.AUW.AVkRVt5Y8.bNbrGwlUf5q75YtXzeVQu', 'STUDENT'),
+('Yellow', '$2a$10$ejJXS/alaYlFNt37u.AUW.AVkRVt5Y8.bNbrGwlUf5q75YtXzeVQu', 'STUDENT'),
+('Teacher1', '$2a$10$MCYJna1Z8Ip9aBCwY5kz8u6hL3nJNE/KXzj7WfnlNVV8LCxKKyOwO', 'TEACHER'), --password: teach-MODU0001
+('Teacher2', '$2a$10$QIJ.fPMOzJhliVSMVb9jZuHU/ae1VKQ2OC9NuICzPf6Zv7B4A7hN.', 'TEACHER'); --password: teach-MODU0002
+
+
 
 -- 2. student
 INSERT INTO student (id, first_name, last_name, username, email, user_id) VALUES
@@ -21,8 +26,8 @@ INSERT INTO student (id, first_name, last_name, username, email, user_id) VALUES
 
 -- 3. module
 INSERT INTO module (code, name, mnc, teacher_username) VALUES
-('MODU0001', 'Software', FALSE, 'teacher1'),
-('MODU0002', 'Hardware', FALSE, 'teacher2');
+('MODU0001', 'Software', FALSE, 'Teacher1'),
+('MODU0002', 'Hardware', FALSE, 'Teacher2');
 
 -- 4. registration
 INSERT INTO registration (student_id, module_code, registration_data, status) VALUES

@@ -1,17 +1,25 @@
-
+import React from "react";
 import { useSelector } from "react-redux";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 
-const AuthRoute = ({ children }) => {
-  const token = useSelector((state) => state.user.token);
+export default function AuthRoute({ allowedRoles = [], children }) {
+  const token = useSelector((s) => s.user.token);
+  const role = useSelector((s) => s.user.role);
+  const location = useLocation();
 
-  // if no token → redirect to login
+  // 1) Not authenticated
   if (!token) {
-    return <Navigate to="/login" replace />;
+    // send to login, keep where they tried to go
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  // if token → render target page
-  return children;
-};
+  // 2) Role check
+  // If allowedRoles empty -> just requires authentication
+  if (allowedRoles.length === 0 || allowedRoles.includes(role)) {
+    return children;
+  }
 
-export default AuthRoute;
+  // 3) Authenticated but not authorized
+  // navigate to login or unauthorized
+  return <Navigate to="/login" replace />;
+}

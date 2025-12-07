@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import store from "./store";  
-import RoleRoute from "./components/RoleRoute";
+import AuthRoute from "./components/AuthRoute";
 import { Navigate } from "react-router-dom";
 
 import "@fontsource/roboto/300.css";
@@ -30,49 +30,49 @@ const router = createBrowserRouter([
   {
     path: "/home",
     element: (
-      <RoleRoute allowedRoles={["ADMIN"]}>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Home />
-      </RoleRoute>
+      </AuthRoute>
     ),
   },
   {
     path: "/modules",
     element: (
-      <RoleRoute allowedRoles={["ADMIN"]}>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Modules />
-      </RoleRoute>
+      </AuthRoute>
     ),
   },
   {
     path: "/students",
     element: (
-      <RoleRoute allowedRoles={["ADMIN"]}>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Students />
-      </RoleRoute>
+      </AuthRoute>
     ),
   },
   {
     path: "/grades",
     element: (
-      <RoleRoute allowedRoles={["ADMIN"]}>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Grades />
-      </RoleRoute>
+      </AuthRoute>
     ),
   },
   {
     path: "/registration",
     element: (
-      <RoleRoute allowedRoles={["ADMIN"]}>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <Registration />
-      </RoleRoute>
+      </AuthRoute>
     ),
   },
   {
     path: "/batchByExcel",
     element: (
-      <RoleRoute allowedRoles={["ADMIN"]}>
+      <AuthRoute allowedRoles={["ADMIN"]}>
         <BatchByExcel />
-      </RoleRoute>
+      </AuthRoute>
     ),
   },
 
@@ -80,18 +80,18 @@ const router = createBrowserRouter([
   {
     path: "/studentdashboard",
     element: (
-      <RoleRoute allowedRoles={["STUDENT"]}>
+      <AuthRoute allowedRoles={["STUDENT"]}>
         <StudentDashboard />
-      </RoleRoute>
+      </AuthRoute>
     ),
   },
   // DUMMYTeacherDashboard
     {
       path: "/teacherdashboard",
       element: (
-        <RoleRoute allowedRoles={["TEACHER"]}>
+        <AuthRoute allowedRoles={["TEACHER"]}>
           <TeacherDashboard />
-        </RoleRoute>
+        </AuthRoute>
       ),
     },
 ]);

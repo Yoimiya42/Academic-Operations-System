@@ -26,6 +26,7 @@ class SecurityConfigTest {
         .andExpect(status().is4xxClientError());
   }
 
+  @Test
   @WithMockUser(username = "admin", authorities = {"ADMIN"})
   void adminEndpoint_ShouldAllowAdmin() throws Exception {
     mockMvc.perform(get("/admin/test"))

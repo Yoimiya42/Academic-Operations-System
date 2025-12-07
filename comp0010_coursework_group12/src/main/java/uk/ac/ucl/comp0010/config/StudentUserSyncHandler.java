@@ -1,5 +1,6 @@
 package uk.ac.ucl.comp0010.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.core.annotation.HandleBeforeCreate;
 import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
@@ -18,6 +19,7 @@ import uk.ac.ucl.comp0010.repository.UserRepository;
  *
  * @author Tianyi
  */
+@Slf4j
 @Component
 @RepositoryEventHandler(Student.class)
 public class StudentUserSyncHandler {
@@ -67,6 +69,8 @@ public class StudentUserSyncHandler {
 
     student.setUser(savedUser);
 
+    log.info(">>> [EVENT] Student user created: " + username);
+    log.info(">>> Default password: " + "password");
     System.out.println("Auto-created User account for Student: " + username);
   }
 }

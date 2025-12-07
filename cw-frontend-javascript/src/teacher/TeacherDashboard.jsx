@@ -14,6 +14,7 @@ import {
   Stack
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function TeacherDashboard() {

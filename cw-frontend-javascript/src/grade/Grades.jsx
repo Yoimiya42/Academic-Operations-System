@@ -16,6 +16,7 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import App from "../App";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 import AddGrade from "./AddGrade";
 

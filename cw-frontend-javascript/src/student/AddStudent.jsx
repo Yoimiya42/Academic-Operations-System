@@ -8,6 +8,7 @@ import {
   Alert,
   Stack,
 } from "@mui/material";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function AddStudent(props) {

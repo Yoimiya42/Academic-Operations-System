@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 
 import App from "../App";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function Registration() {

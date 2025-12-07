@@ -10,6 +10,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function AddGrade(props) {

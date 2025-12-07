@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Container, Typography, Table, TableBody, TableCell, TableHead, TableRow, Paper, Button, Alert } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function StudentDashboard() {

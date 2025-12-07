@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import App from "../App.jsx";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config.js";
 import AddModule from "./AddModule.jsx";
 import GetModuleByCode from "./GetModuleByCode.jsx"; 

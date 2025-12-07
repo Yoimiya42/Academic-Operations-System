@@ -30,7 +30,7 @@ public class StudentBeforeCreateValidator {
 
     // check whether username empty
     if (student.getUserName() == null || student.getUserName().trim().isEmpty()) {
-      throw new IllegalArgumentException("Username is required.");
+      throw new IllegalArgumentException("Username cannot be empty");
     }
 
     // check whether id is empty

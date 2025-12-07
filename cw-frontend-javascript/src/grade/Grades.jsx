@@ -5,7 +5,7 @@ import {
   Breadcrumbs,
   Button,
   Collapse,
-  Grid2,
+  Grid,
   IconButton,
   Link,
   Stack,
@@ -20,7 +20,7 @@ import AddGrade from "./AddGrade";
 
 function GradeRow({ grade, onEdit, onDelete }) {
   return (
-    <Grid2
+    <Grid
       key={grade.gradeId}
       container
       style={{
@@ -29,19 +29,19 @@ function GradeRow({ grade, onEdit, onDelete }) {
         alignItems: "center",
       }}
     >
-      <Grid2 item xs={1}>
+      <Grid item xs={1}>
         {grade.gradeId}
-      </Grid2>
-      <Grid2 item xs={3}>
+      </Grid>
+      <Grid item xs={3}>
         {grade.studentName} ({grade.studentId})
-      </Grid2>
-      <Grid2 item xs={3}>
+      </Grid>
+      <Grid item xs={3}>
         {grade.moduleName} ({grade.moduleCode})
-      </Grid2>
-      <Grid2 item xs={2}>
+      </Grid>
+      <Grid item xs={2}>
         {grade.score}
-      </Grid2>
-      <Grid2 item xs={3}>
+      </Grid>
+      <Grid item xs={3}>
         <Stack direction="row" spacing={1}>
           <Button
             variant="outlined"
@@ -59,8 +59,8 @@ function GradeRow({ grade, onEdit, onDelete }) {
             <DeleteIcon />
           </IconButton>
         </Stack>
-      </Grid2>
-    </Grid2>
+      </Grid>
+    </Grid>
   );
 }
 
@@ -179,7 +179,7 @@ function Grades() {
       {!error && grades.length < 1 && <Alert color="warning">No grades</Alert>}
       {grades.length > 0 && (
         <>
-          <Grid2
+          <Grid
             container
             style={{
               padding: "10px 0",
@@ -187,22 +187,22 @@ function Grades() {
               fontWeight: "bold",
             }}
           >
-            <Grid2 item xs={1}>
+            <Grid item xs={1}>
               ID
-            </Grid2>
-            <Grid2 item xs={3}>
+            </Grid>
+            <Grid item xs={3}>
               Student
-            </Grid2>
-            <Grid2 item xs={3}>
+            </Grid>
+            <Grid item xs={3}>
               Module
-            </Grid2>
-            <Grid2 item xs={2}>
+            </Grid>
+            <Grid item xs={2}>
               Score
-            </Grid2>
-            <Grid2 item xs={3}>
+            </Grid>
+            <Grid item xs={3}>
               Actions
-            </Grid2>
-          </Grid2>
+            </Grid>
+          </Grid>
           {grades.map((g) => (
             <GradeRow
               key={g.gradeId}

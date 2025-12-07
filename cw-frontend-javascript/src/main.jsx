@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import store from "./store";  
-import AuthRoute from "./components/AuthRoute";
+import AuthRoute from "./components/AuthRoute.jsx";
 import { Navigate } from "react-router-dom";
 
 import "@fontsource/roboto/300.css";
@@ -17,9 +17,9 @@ import Grades from "./grade/Grades";
 import Registration from "./registration/Registration";
 import BatchByExcel from "./batchByExcel/BatchByExcel";
 import Login from "./pages/Login";
+import TeacherDashboard from "./teacher/TeacherDashboard.jsx";
 
 import StudentDashboard from "./pages/StudentDashboard.jsx";
-import TeacherDashboard from "./pages/TeacherDashboard.jsx";
 
 const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/login" replace /> },
@@ -85,15 +85,15 @@ const router = createBrowserRouter([
       </AuthRoute>
     ),
   },
-  // DUMMYTeacherDashboard
-    {
-      path: "/teacherdashboard",
-      element: (
-        <AuthRoute allowedRoles={["TEACHER"]}>
-          <TeacherDashboard />
-        </AuthRoute>
-      ),
-    },
+  // TeacherDashboard
+  {
+    path: "/teacherdashboard",
+    element: (
+      <AuthRoute>
+        <TeacherDashboard />
+      </AuthRoute>
+    ),
+  },
 ]);
 
 createRoot(document.getElementById("root")).render(

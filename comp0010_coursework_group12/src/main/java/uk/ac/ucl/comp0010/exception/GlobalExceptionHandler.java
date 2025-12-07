@@ -2,6 +2,7 @@ package uk.ac.ucl.comp0010.exception;
 
 import static java.util.stream.Collectors.joining;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -101,5 +102,20 @@ public class GlobalExceptionHandler {
     log.error("Unexpected exception: ", ex);
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
         .body(Result.failure(ResultCode.INTERNAL_SERVER_ERROR));
+  }
+
+  /**
+   * Handles JPA entity or Spring Data REST resource not found exceptions.
+   *
+   * @param ex the exception instance
+   * @return a {@link ResponseEntity} with HTTP 404 Not Found status
+   */
+  @ExceptionHandler({
+      EntityNotFoundException.class,
+      org.springframework.data.rest.webmvc.ResourceNotFoundException.class
+  })
+  public ResponseEntity<Result<Void>> handleNotFound(Exception ex) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        .body(Result.failure(ResultCode.NOT_FOUND, "Resource not found (ID does not exist)"));
   }
 }

@@ -1,5 +1,6 @@
 import React from "react";
 import axios from "axios";
+import request from "../api/request.js";
 import {
   Breadcrumbs,
   Link,
@@ -27,7 +28,7 @@ function Modules() {
   }, []);
 
   function updateModules() {
-    axios
+    request
       .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
       .then((response) => {
         if (response.data && response.data._embedded) {
@@ -50,7 +51,7 @@ function Modules() {
     setError(null);
     setSuccess(null);
 
-    axios
+    request
       .delete(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}/${code}`)
       .then(() => {
         setSuccess(`Module ${code} deleted successfully.`);

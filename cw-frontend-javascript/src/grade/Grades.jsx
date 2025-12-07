@@ -100,7 +100,7 @@ function Grades() {
     if (filter.moduleCode) params.moduleCode = filter.moduleCode;
 
     axios
-      .get(`${API_ENDPOINT}/grades`, { params })
+      .get(`${API_ENDPOINT}${API.ADMIN.GRADES}`, { params })
       .then((response) => {
         setGrades(response.data?.data ?? []);
       })
@@ -115,7 +115,7 @@ function Grades() {
     setSuccess(null);
 
     axios
-      .delete(`${API_ENDPOINT}/grades/${id}`)
+      .delete(`${API_ENDPOINT}${API.ADMIN.GRADES}/${id}`)
       .then(() => {
         setSuccess(`Grade ${id} deleted successfully.`);
         updateGrades();

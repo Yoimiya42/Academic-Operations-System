@@ -97,6 +97,10 @@ function TeacherDashboard() {
   // Update grade
   // ---------------------------------------
   const updateScore = async () => {
+      console.log("selectedModule:", selectedModule);
+      console.log("currentGradeId:", currentGradeId);
+      //console.log("studentId (to send):", studentId); // whatever variable you use
+      //console.log("score:", scoreNum);
     // Validate currentScore before making API call
     const scoreNum = Number(currentScore);
     if (
@@ -111,7 +115,11 @@ function TeacherDashboard() {
     try {
       await axios.put(
         `${API_ENDPOINT}/teachers/me/modules/${selectedModule}/grades/${currentGradeId}`,
-        { score: scoreNum },
+        {
+            studentId: moduleGrades.find(g => g.gradeId === currentGradeId).studentId,
+            moduleCode: selectedModule,
+            score: scoreNum
+        },
         getAuthConfig()
       );
 

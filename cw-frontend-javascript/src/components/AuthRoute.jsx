@@ -1,25 +1,25 @@
+import React from "react";
 import { useSelector } from "react-redux";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 
-// new parameter allowedRoles: an array like ["ADMIN"] or ["STUDENT", "TEACHER"]
-const AuthRoute = ({ children, allowedRoles }) => {
-  const token = useSelector((state) => state.user.token);
-  
-  // Read role from Redux first. If Redux is empty after a page refresh,
-  // fallback to localStorage to avoid incorrect role detection.
-  const userRole = useSelector((state) => state.user.role) || localStorage.getItem("role");
+export default function AuthRoute({ allowedRoles = [], children }) {
+  const token = useSelector((s) => s.user.token);
+  const role = useSelector((s) => s.user.role);
+  const location = useLocation();
 
+  // 1) Not authenticated
   if (!token) {
-    return <Navigate to="/login" replace />;
+    // send to login, keep where they tried to go
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (allowedRoles && allowedRoles.length > 0) {
-    if (!allowedRoles.includes(userRole)) {
-      return <Navigate to="/login" replace />;
-    }
+  // 2) Role check
+  // If allowedRoles empty -> just requires authentication
+  if (allowedRoles.length === 0 || allowedRoles.includes(role)) {
+    return children;
   }
 
-  return children;
-};
-
-export default AuthRoute;
+  // 3) Authenticated but not authorized
+  // navigate to login or unauthorized
+  return <Navigate to="/login" replace />;
+}

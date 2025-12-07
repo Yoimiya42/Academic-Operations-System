@@ -40,7 +40,7 @@ class UserDetailsServiceImplTest {
   }
 
   @Test
-  void loadUserByUsername_WhenUserExists_ReturnsUserDetailsWithRolePrefix() {
+  void loadUserByUsername_WhenUserExists_ReturnsUserDetailsWithoutRolePrefix() {
     User user = new User();
     user.setUsername("username");
     user.setPassword("encryptedPwd");
@@ -55,7 +55,7 @@ class UserDetailsServiceImplTest {
     assertEquals("encryptedPwd", details.getPassword());
     assertTrue(
         details.getAuthorities().stream()
-            .anyMatch(a -> a.getAuthority().equals("ROLE_STUDENT"))
+            .anyMatch(a -> a.getAuthority().equals("STUDENT"))
     );
 
     verify(userRepository, times(1)).findByUsername("username");

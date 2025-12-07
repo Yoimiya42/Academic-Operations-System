@@ -7,7 +7,7 @@ import {
   Alert,
   Grid,
   IconButton, 
-  Collapse, 
+  Collapse,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import App from "../App.jsx";
@@ -66,7 +66,7 @@ function Modules() {
   return (
     <App>
       <Breadcrumbs sx={{ marginBottom: "30px" }}>
-        <Link underline="hover" color="inherit" href="/">
+        <Link underline="hover" color="inherit" href="/Home">
           Home
         </Link>
         <Typography sx={{ color: "text.primary" }}>Modules</Typography>

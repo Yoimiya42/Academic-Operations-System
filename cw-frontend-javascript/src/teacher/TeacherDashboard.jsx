@@ -111,7 +111,11 @@ function TeacherDashboard() {
     try {
       await axios.put(
         `${API_ENDPOINT}/teachers/me/modules/${selectedModule}/grades/${currentGradeId}`,
-        { score: scoreNum },
+        {
+            studentId: moduleGrades.find(g => g.gradeId === currentGradeId).studentId,
+            moduleCode: selectedModule,
+            score: scoreNum
+        },
         getAuthConfig()
       );
 

@@ -28,11 +28,11 @@ const Login = () => {
     try {
       // dispatch → fetchLogin → loginApi → backend
       const role = await dispatch(fetchLogin({ username, password }));
-      
+
       // Redirect based on role
-      if (role === "ROLE_ADMIN") navigate("/home");
-      else if (role === "ROLE_TEACHER") navigate("/teacherdashboard");
-      else if (role === "ROLE_STUDENT") navigate("/studentdashboard");
+      if (role === "ADMIN") navigate("/home");
+      else if (role === "TEACHER") navigate("/teacherdashboard");
+      else if (role === "STUDENT") navigate("/studentdashboard");
       else navigate("/");
 
     } catch (err) {

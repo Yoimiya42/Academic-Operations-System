@@ -131,7 +131,7 @@ function Grades() {
   return (
     <App>
       <Breadcrumbs sx={{ marginBottom: "30px" }}>
-        <Link underline="hover" color="inherit" href="/">
+        <Link underline="hover" color="inherit" href="/Home">
           Home
         </Link>
         <Typography sx={{ color: "text.primary" }}>Grades</Typography>

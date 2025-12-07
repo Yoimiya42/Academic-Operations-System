@@ -63,11 +63,13 @@ public class TeacherUserSyncHandler {
   public void handleModuleCreated(Module module) {
     String teacherUsername = module.getTeacherUsername();
     if (teacherUsername == null || teacherUsername.isBlank()) {
+      log.info("Teacher creation aborted due to blank teacherUserName");
       return;
     }
 
     // Avoid duplicate user creation
     if (userRepository.existsByUsername(teacherUsername)) {
+      log.info("Teacher creation aborted due to duplicate teacherUserName");
       return;
     }
 

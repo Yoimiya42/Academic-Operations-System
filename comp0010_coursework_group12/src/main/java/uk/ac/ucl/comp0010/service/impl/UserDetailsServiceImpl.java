@@ -30,7 +30,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         .orElseThrow(() -> new UsernameNotFoundException(username));
 
     SimpleGrantedAuthority authority =
-        new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
+        new SimpleGrantedAuthority(user.getRole().name());
 
     return new org.springframework.security.core.userdetails.User(
         user.getUsername(), user.getPassword(), Collections.singleton(authority));

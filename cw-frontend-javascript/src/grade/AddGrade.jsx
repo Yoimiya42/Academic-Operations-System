@@ -95,7 +95,7 @@ function AddGrade(props) {
     } 
 
     axios
-      .put(`${API_ENDPOINT}${API.ADMIN.GRADES}/${grade.gradeId}`, {
+      .put(`${API_ENDPOINT}${API.ADMIN.GRADE(grade.gradeId)}`, {
         studentId: grade.studentId ? Number(grade.studentId) : null,
         moduleCode: grade.moduleCode,
         score: grade.score ? Number(grade.score) : null,

@@ -115,7 +115,7 @@ function Grades() {
     setSuccess(null);
 
     axios
-      .delete(`${API_ENDPOINT}${API.ADMIN.GRADES}/${id}`)
+      .delete(`${API_ENDPOINT}${API.ADMIN.GRADE(id)}`)
       .then(() => {
         setSuccess(`Grade ${id} deleted successfully.`);
         updateGrades();

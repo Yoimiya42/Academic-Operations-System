@@ -1,6 +1,6 @@
 export const API = {
   AUTH: {
-    LOGIN: "/auth/login",
+    LOGIN: "/auth/login", // AuthController - login
   },
 
   STUDENT: {
@@ -15,6 +15,9 @@ export const API = {
   },
 
   ADMIN: {
+    SDR_STUDENTS: "/sdr/students",   // Spring Data REST: StudentRepository
+    SDR_MODULES: "/sdr/modules",     // Spring Data REST: ModuleRepository
+   
     REGISTRATIONS: "/admin/registrations", // RegistrationController - addRegistration, deleteRegistration
     STUDENT_REGISTRATIONS: (username) => `/admin/registrations/student/${username}`, // RegistrationController
     MODULE_REGISTRATIONS: (moduleCode) => `/admin/registrations/module/${moduleCode}`, // RegistrationController
@@ -26,7 +29,7 @@ export const API = {
     EXCEL_UPLOAD: "/admin/excel/upload",
 
     REPORT_STUDENT_AVG: (id) => `/admin/report/students/${id}/average-grade`, // ReportController
-    REPORT_MODULE_AVG: (code) => `/admin/report/modules/${code}/average-grade`, // ReportController
+    REPORT_MODULE_AVG: (code) => `/admin/report/modules/${code}/average-grade`, // ReportController 
     EMAIL_STUDENT_AVG: (id) => `/admin/report/students/${id}/email-average-grade`, // ReportController
   }
 }

@@ -27,7 +27,7 @@ function GetModuleByCode() {
     setModule(null);
 
     axios
-      .get(`${API_ENDPOINT}/modules/${code.toUpperCase()}`) 
+      .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}/${code.toUpperCase()}`) 
       .then((response) => {
         setModule(response.data);
       })

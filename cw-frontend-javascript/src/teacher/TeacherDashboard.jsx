@@ -42,7 +42,7 @@ function TeacherDashboard() {
   const fetchModules = async () => {
     try {
       const res = await axios.get(
-        `${API_ENDPOINT}/teachers/me/modules`,
+        `${API_ENDPOINT}${API.TEACHER.MODULES}`,
         getAuthConfig()
       );
 
@@ -67,7 +67,7 @@ function TeacherDashboard() {
       setSelectedModule(moduleCode);
 
       const res = await axios.get(
-        `${API_ENDPOINT}/teachers/me/modules/${moduleCode}/grades`,
+        `${API_ENDPOINT}${API.TEACHER.MODULE_GRADES(moduleCode)}`,
         getAuthConfig()
       );
 
@@ -110,7 +110,7 @@ function TeacherDashboard() {
     }
     try {
       await axios.put(
-        `${API_ENDPOINT}/teachers/me/modules/${selectedModule}/grades/${currentGradeId}`,
+        `${API_ENDPOINT}${API.TEACHER.UPDATE_GRADES(selectedModule)}/${currentGradeId}`,
         {
             studentId: moduleGrades.find(g => g.gradeId === currentGradeId).studentId,
             moduleCode: selectedModule,

@@ -25,7 +25,7 @@ function ModuleAvgLookup() {
 
     try {
       // backend API: /api/report/modules/{code}/average-grade
-      const response = await axios.get(`${API_ENDPOINT}/api/report/modules/${moduleCode}/average-grade`);
+      const response = await axios.get(`${API_ENDPOINT}${API.ADMIN.REPORT_MODULE_AVG(moduleCode)}`);
       setResult({ 
         code: moduleCode.toUpperCase(), 
         average: response.data.averageGrade.toFixed(2) 

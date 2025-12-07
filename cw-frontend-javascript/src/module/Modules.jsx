@@ -27,7 +27,7 @@ function Modules() {
 
   function updateModules() {
     axios
-      .get(`${API_ENDPOINT}/modules`)
+      .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
       .then((response) => {
         if (response.data && response.data._embedded) {
           setModules(response.data._embedded.modules);
@@ -50,7 +50,7 @@ function Modules() {
     setSuccess(null);
 
     axios
-      .delete(`${API_ENDPOINT}/modules/${code}`)
+      .delete(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}/${code}`)
       .then(() => {
         setSuccess(`Module ${code} deleted successfully.`);
         updateModules(); 

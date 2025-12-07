@@ -27,14 +27,14 @@ function AddGrade(props) {
 
   React.useEffect(() => {
     axios
-      .get(`${API_ENDPOINT}/students`)
+      .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
       .then((response) => {
         setStudents(response.data._embedded.students);
       })
       .catch((response) => setError(response.message));
 
     axios
-      .get(`${API_ENDPOINT}/modules`)
+      .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
       .then((response) => setModules(response.data._embedded.modules))
       .catch((response) => setError(response.message));
   }, []);

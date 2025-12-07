@@ -75,14 +75,14 @@ function Grades() {
     updateGrades();
 
     axios
-      .get(`${API_ENDPOINT}/students`)
+      .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
       .then((res) => {
         setStudents(res.data._embedded.students || []);
       })
       .catch(() => setError("Failed to load students list"));
 
     axios
-      .get(`${API_ENDPOINT}/modules`)
+      .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
       .then((res) => {
         setModules(res.data._embedded.modules || []);
       })

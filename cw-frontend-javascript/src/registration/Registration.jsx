@@ -48,11 +48,11 @@ function Registration() {
 
   // ── Load students & modules once ────────────────────────────────────────
   React.useEffect(() => {
-    axios.get(`${API_ENDPOINT}/students`)
+    axios.get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
       .then(res => setStudents(res.data._embedded?.students || []))
       .catch(() => setStudents([]));
 
-    axios.get(`${API_ENDPOINT}/modules`)
+    axios.get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
       .then(res => setModules(res.data._embedded?.modules || []))
       .catch(() => setModules([]));
   }, []);
@@ -122,7 +122,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.get(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}/student/${encodeURIComponent(queryStudent.userName)}`)
+    axios.get(`${API_ENDPOINT}${API.ADMIN.STUDENT_REGISTRATIONS(encodeURIComponent(queryStudent.userName))}`)
       .then((res) => {
         const list = res.data || [];
         setStudentRegistrations(list);
@@ -151,7 +151,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.get(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}/module/${encodeURIComponent(queryModule.code)}`)
+    axios.get(`${API_ENDPOINT}${API.ADMIN.MODULE_REGISTRATIONS(encodeURIComponent(queryModule.code))}`)
       .then((res) => {
         const list = res.data || [];
         setModuleRegistrations(list);

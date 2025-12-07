@@ -30,7 +30,7 @@ function Students() {
 
   function updateStudents() {
     axios
-      .get(`${API_ENDPOINT}/students`)
+      .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
       .then((response) => {
         if (response.data && response.data._embedded) {
           setStudents(response.data._embedded.students);
@@ -54,7 +54,7 @@ function Students() {
     setSuccess(null); 
 
     axios
-      .delete(`${API_ENDPOINT}/students/${id}`)
+      .delete(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}/${id}`)
       .then(() => {
         setSuccess(`Student ${id} deleted successfully.`);
         updateStudents(); 
@@ -74,7 +74,7 @@ function Students() {
     setSuccess(null);
 
     axios
-      .post(`${API_ENDPOINT}/api/report/students/${id}/email-average-grade`)
+      .post(`${API_ENDPOINT}${API.ADMIN.EMAIL_STUDENT_AVG(id)}`)
       .then((response) => {
         const { averageGrade } = response.data;
         setSuccess(`Success! Average grade (${averageGrade}) calculated and email sent to Student ${id}.`);

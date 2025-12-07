@@ -27,7 +27,7 @@ function GetStudentById() {
     setStudent(null);
 
     axios
-      .get(`${API_ENDPOINT}/students/${id}`)
+      .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}/${id}`)
       .then((response) => {
         setStudent(response.data);
       })

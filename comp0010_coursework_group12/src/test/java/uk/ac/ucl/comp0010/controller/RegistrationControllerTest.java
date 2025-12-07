@@ -55,7 +55,7 @@ class RegistrationControllerTest {
   private RegistrationService registrationService;
 
   @Test
-  @DisplayName("POST /registrations creates registration, return 201, and call service.addRegistration")
+  @DisplayName("POST /admin/registrations creates registration, return 201, and call service.addRegistration")
   void addRegistration_shouldReturn201AndCallService() throws Exception {
 
     String json = """
@@ -66,7 +66,7 @@ class RegistrationControllerTest {
     """;
 
     mockMvc.perform(
-            post("/registrations")
+            post("/admin/registrations")
                 .contentType(APPLICATION_JSON)
                 .content(json)
         )
@@ -78,10 +78,10 @@ class RegistrationControllerTest {
   }
 
   @Test
-  @DisplayName("POST /registrations lacks para, return 400 without calling service")
+  @DisplayName("POST /admin/registrations lacks para, return 400 without calling service")
   void addRegistration_missingParams_shouldReturn400() throws Exception {
     mockMvc.perform(
-            post("/registrations")
+            post("/admin/registrations")
             // no userName / moduleCode
         )
         .andExpect(status().isBadRequest());
@@ -90,7 +90,7 @@ class RegistrationControllerTest {
   }
 
   @Test
-  @DisplayName("DELETE /registrations deletes registration, return 204, and call service.deleteRegistration")
+  @DisplayName("DELETE /admin/registrations deletes registration, return 204, and call service.deleteRegistration")
   void deleteRegistration_shouldReturn204AndCallService() throws Exception {
 
     String json = """
@@ -101,7 +101,7 @@ class RegistrationControllerTest {
     """;
 
     mockMvc.perform(
-            delete("/registrations")
+            delete("/admin/registrations")
                 .contentType(APPLICATION_JSON)
                 .content(json)
         )
@@ -114,10 +114,10 @@ class RegistrationControllerTest {
 
 
   @Test
-  @DisplayName("when DELETE /registrations lacks para, return 400 without calling service")
+  @DisplayName("when DELETE /admin/registrations lacks para, return 400 without calling service")
   void deleteRegistration_missingParams_shouldReturn400() throws Exception {
     mockMvc.perform(
-            delete("/registrations")
+            delete("/admin/registrations")
         )
         .andExpect(status().isBadRequest());
 
@@ -126,7 +126,7 @@ class RegistrationControllerTest {
 
 
   @Test
-  @DisplayName("GET /registrations/student/{userName} should return list of DTOs")
+  @DisplayName("GET /admin/registrations/student/{userName} should return list of DTOs")
   void getStudentRegistrations_shouldReturnListOfDtos() throws Exception {
     // mock Student and Modules
     Student student = mock(Student.class);
@@ -153,7 +153,7 @@ class RegistrationControllerTest {
         .thenReturn(registrations);
 
     mockMvc
-        .perform(get("/registrations/student/charlie"))
+        .perform(get("/admin/registrations/student/charlie"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(2))
         .andExpect(jsonPath("$[?(@.userName=='charlie')]").exists())
@@ -162,19 +162,19 @@ class RegistrationControllerTest {
   }
 
   @Test
-  @DisplayName("GET /registrations/student/{userName} should return empty list when none")
+  @DisplayName("GET /admin/registrations/student/{userName} should return empty list when none")
   void getStudentRegistrations_whenEmpty_shouldReturnEmptyList() throws Exception {
     when(registrationService.getStudentRegistrations(eq("nobody")))
         .thenReturn(Set.of());
 
     mockMvc
-        .perform(get("/registrations/student/nobody"))
+        .perform(get("/admin/registrations/student/nobody"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(0));
   }
 
   @Test
-  @DisplayName("GET /registrations/module/{moduleCode} should return list of DTOs")
+  @DisplayName("GET /admin/registrations/module/{moduleCode} should return list of DTOs")
   void getModuleRegistrations_shouldReturnListOfDtos() throws Exception {
     // mock Students
     Student student1 = mock(Student.class);
@@ -202,7 +202,7 @@ class RegistrationControllerTest {
         .thenReturn(registrations);
 
     mockMvc
-        .perform(get("/registrations/module/COMP9999"))
+        .perform(get("/admin/registrations/module/COMP9999"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(2))
         .andExpect(jsonPath("$[?(@.moduleCode=='COMP9999')]").exists())
@@ -211,13 +211,13 @@ class RegistrationControllerTest {
   }
 
   @Test
-  @DisplayName("GET /registrations/module/{moduleCode} should return empty list when none")
+  @DisplayName("GET /admin/registrations/module/{moduleCode} should return empty list when none")
   void getModuleRegistrations_whenEmpty_shouldReturnEmptyList() throws Exception {
     when(registrationService.getModuleRegistrations(eq("EMPTY")))
         .thenReturn(Set.of());
 
     mockMvc
-        .perform(get("/registrations/module/EMPTY"))
+        .perform(get("/admin/registrations/module/EMPTY"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(0));
   }

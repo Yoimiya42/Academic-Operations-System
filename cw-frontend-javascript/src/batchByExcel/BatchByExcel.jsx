@@ -25,7 +25,7 @@ function BatchByExcel() {
 
     try {
       const res = await axios.post(
-        `${API_ENDPOINT}/excel-to-grades/upload`,
+        `${API_ENDPOINT}${API.ADMIN.EXCEL_UPLOAD}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
@@ -127,7 +127,7 @@ function BatchByExcel() {
                        <Button
                          variant="contained"
                          component="a"
-                         href={`${API_ENDPOINT}/excel-to-grades/excel-template`}
+                         href={`${API_ENDPOINT}${API.ADMIN.EXCEL_TEMPLATE}`}
                        >
                          Download Excel Template
                        </Button>

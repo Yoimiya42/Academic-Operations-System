@@ -15,7 +15,7 @@ import uk.ac.ucl.comp0010.service.ReportService;
  * REST controller for custom reporting functionalities.
  * Refactored to use DTOs and Facade pattern.
  *
- * @author Tianyi
+ * @author Tiany
  */
 @RestController
 @RequestMapping("/api/report")

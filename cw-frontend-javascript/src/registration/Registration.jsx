@@ -69,7 +69,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.post(`${API_ENDPOINT}/registrations`, {
+    axios.post(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}`, {
       userName: addStudent.userName,
       moduleCode: addModule.code,
     })
@@ -94,7 +94,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.delete(`${API_ENDPOINT}/registrations`, {
+    axios.delete(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}`, {
       data: {
         userName: delStudent.userName,
         moduleCode: delModule.code,
@@ -122,7 +122,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.get(`${API_ENDPOINT}/registrations/student/${encodeURIComponent(queryStudent.userName)}`)
+    axios.get(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}/student/${encodeURIComponent(queryStudent.userName)}`)
       .then((res) => {
         const list = res.data || [];
         setStudentRegistrations(list);
@@ -151,7 +151,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.get(`${API_ENDPOINT}/registrations/module/${encodeURIComponent(queryModule.code)}`)
+    axios.get(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}/module/${encodeURIComponent(queryModule.code)}`)
       .then((res) => {
         const list = res.data || [];
         setModuleRegistrations(list);

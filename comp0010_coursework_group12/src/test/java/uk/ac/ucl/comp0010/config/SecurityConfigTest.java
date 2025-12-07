@@ -26,8 +26,7 @@ class SecurityConfigTest {
         .andExpect(status().is4xxClientError());
   }
 
-  @Test
-  @WithMockUser(username = "admin", roles = {"ADMIN"})
+  @WithMockUser(username = "admin", authorities = {"ADMIN"})
   void adminEndpoint_ShouldAllowAdmin() throws Exception {
     mockMvc.perform(get("/admin/test"))
         .andExpect(status().isOk());
@@ -41,7 +40,7 @@ class SecurityConfigTest {
   }
 
   @Test
-  @WithMockUser(roles = {"TEACHER"})
+  @WithMockUser(authorities = {"TEACHER"})
   void teacherEndpoint_ShouldAllowTeacher() throws Exception {
     mockMvc.perform(get("/teachers/test"))
         .andExpect(status().isOk());

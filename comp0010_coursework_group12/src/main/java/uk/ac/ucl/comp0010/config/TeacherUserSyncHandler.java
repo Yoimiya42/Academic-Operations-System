@@ -85,6 +85,8 @@ public class TeacherUserSyncHandler {
 
     log.info(">>> [EVENT] Teacher user created: " + teacherUsername);
     log.info(">>> Default password: " + rawPassword);
-    System.out.println("Auto-created User account for Teacher: " + teacherUsername + " with pw " + rawPassword);
+    System.out.println("Auto-created User account for Teacher: "
+        + teacherUsername + " with pw "
+        + rawPassword);
   }
 }

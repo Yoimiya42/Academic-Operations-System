@@ -25,6 +25,8 @@ public enum ResultCode {
 
   UNAUTHORIZED(401000, "Unauthorized"),
 
+  FORBIDDEN(403000, "Forbidden"),
+
   RESOURCE_ALREADY_EXISTS(409000, "Resource already exists"),
 
   NOT_FOUND(404000, "Resource not found"),

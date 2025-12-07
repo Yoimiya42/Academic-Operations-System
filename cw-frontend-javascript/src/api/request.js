@@ -15,9 +15,11 @@ const request = axios.create(
 // Request interceptor to add token to headers
 request.interceptors.request.use(
   (config) => {
-    const token = getToken();
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (!config.url.includes("/auth/login")) {
+      const token = getToken();
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
     return config;
   },

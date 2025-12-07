@@ -19,6 +19,7 @@ function AddModule(props) {
     code: "",
     name: "",
     mnc: false,
+    teacherUsername: ""
   };
 
   const [module, setModule] = React.useState(emptyModule);
@@ -38,8 +39,8 @@ function AddModule(props) {
   }
 
   function validateForm() {
-    if (!module.code || !module.name) {
-      setFormError("Module Code and Module Name are required.");
+    if (!module.code || !module.name || !module.teacherUsername) {
+      setFormError("Module Code, Module Name and Teacher Username are required.");
       return false;
     }
     setFormError(null);
@@ -115,6 +116,14 @@ function AddModule(props) {
         onChange={handleChange}
         helperText="Required."
         error={formError && !module.name}
+      />
+      <TextField
+        label="Teacher Username"
+        name="teacherUsername"
+        value={module.teacherUsername}
+        onChange={handleChange}
+        helperText={`Required. This will create a teacher account with a default password: 'teach-'+ moduleCode`}
+        error={formError && !module.teacherUsername}
       />
       <br />
       <FormControlLabel

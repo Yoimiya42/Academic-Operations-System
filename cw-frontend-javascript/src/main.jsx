@@ -17,6 +17,7 @@ import Grades from "./grade/Grades";
 import Registration from "./registration/Registration";
 import BatchByExcel from "./batchByExcel/BatchByExcel";
 import Login from "./pages/Login";
+import TeacherDashboard from "./teacher/TeacherDashboard.jsx";
 
 import StudentDashboard from "./pages/StudentDashboard.jsx";
 
@@ -81,6 +82,15 @@ const router = createBrowserRouter([
     element: (
       <AuthRoute allowedRoles={["STUDENT"]}>
         <StudentDashboard />
+      </AuthRoute>
+    ),
+  },
+  // TeacherDashboard
+  {
+    path: "/teacherdashboard",
+    element: (
+      <AuthRoute>
+        <TeacherDashboard />
       </AuthRoute>
     ),
   },

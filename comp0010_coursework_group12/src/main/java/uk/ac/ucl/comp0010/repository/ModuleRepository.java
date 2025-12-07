@@ -1,5 +1,6 @@
 package uk.ac.ucl.comp0010.repository;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -23,4 +24,7 @@ public interface ModuleRepository extends JpaRepository<Module, String> {
    *         or an empty {@link Optional} otherwise
    */
   Optional<Module> findByCode(@Param("code")String code);
+
+  List<Module> findByTeacherUsername(String username);
+
 }

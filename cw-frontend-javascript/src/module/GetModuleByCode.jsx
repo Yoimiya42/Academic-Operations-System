@@ -31,11 +31,13 @@ function GetModuleByCode() {
       .then((response) => {
         setModule(response.data);
       })
-      .catch((response) => {
-        if (response.response && response.response.status === 404) {
-          setError(`Module with Code ${code.toUpperCase()} not found.`);
+      .catch((error) => { 
+        const errorData = error.response?.data;
+        const backendMsg = errorData?.message || JSON.stringify(errorData) || error.message;
+        if (error.response && error.response.status === 404) {
+             setError(`Not Found: ${backendMsg}`);
         } else {
-          setError(response.message);
+             setError(`Error: ${backendMsg}`);
         }
       });
   }

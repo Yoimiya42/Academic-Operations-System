@@ -63,11 +63,12 @@ function AddModule(props) {
         props.update();
         setModule(emptyModule); 
       })
-      .catch((response) => {
+      .catch((error) => {
+        const errorData = error.response?.data;
+        const errorMessage = errorData?.message || JSON.stringify(errorData) || "(Check if Module Code already exists)";
+
         props.onError(
-          `ADD Error: ${response.message} - ${
-            response.response?.data || "(Check if Module Code already exists)"
-          }`
+          `ADD Error: ${error.message} - ${errorMessage}`
         );
       });
   }
@@ -88,11 +89,12 @@ function AddModule(props) {
         props.update();
         setModule(emptyModule);
       })
-      .catch((response) => {
+      .catch((error) => {
+        const errorData = error.response?.data;
+        const errorMessage = errorData?.message || JSON.stringify(errorData) || "(Check if Module Code already exists)";
+
         props.onError(
-          `UPDATE Error: ${response.message} - ${
-            response.response?.data || "(Check if Module Code exists)"
-          }`
+          `ADD Error: ${error.message} - ${errorMessage}`
         );
       });
   }

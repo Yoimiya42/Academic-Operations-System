@@ -38,15 +38,12 @@ class TeacherControllerTest {
   @Autowired
   private GradeRepository gradeRepo;
 
-  @Autowired
-  private ObjectMapper objectMapper;
-
   private Module module;
   private Student student;
   private Grade grade;
 
   @BeforeEach
-  void setup() throws NoSuchFieldException, IllegalAccessException {
+  void setup() {
     module = new Module ("SWE", "COMP0010", true);
     module.setTeacherUsername("teacherA");
     moduleRepo.save(module);

@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /**
- * Data Transfer Object representing a grade returned to the client.
+ * Data Transfer Object representing a module returned to the client.
  * This DTO is used in API responses and contains a flattened view of
  * the {@link Module} entity, avoiding direct exposure of JPA entities.
  *

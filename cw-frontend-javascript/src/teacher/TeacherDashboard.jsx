@@ -55,7 +55,7 @@ function TeacherDashboard() {
       }
     } catch (err) {
       console.error(err);
-      alert("Failed to load modules");
+      setError("Failed to load modules");
     }
   };
 

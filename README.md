@@ -33,15 +33,30 @@ pom.xml is changed.
 - Run the command, `npm run dev`, in the frontend folder 'cw-frontend-javascript'
 - Open your browser and access http://localhost:5173
 
-# To verify:
+# To Verify:
 - In backend folder, execute `mvn compile test checkstyle:check spotbugs:check verify site` (as stated in the cw description).
 
 # Features:
+**Basically, you can...**
 - Basic features include adding/deleting/editing/querying 
 data of students, modules, registration and grades. 
 - Computes and gives metadata like average grade on modules.
-Additionally, you can... 
-- Login as teachers/administrators to acquire different access
+
+**Additionally, you can...** 
+- Login as teachers/administrators to acquire different access...
 - Batch process grades (on adding new grades) by uploading excel (template provided to download)
 - REALLY send email to students, notifying them about their grades and average grade.
+
+**Access rights of login system...**
+- admin can **access all features of this database system**.
+- teachers can **change existing grades** on the module it teaches.
+- students can **view their grades on a page with its metadata**.
+
+# Notes before use
+**ON LOGIN SYSTEM**:
+- Default Password for admin is username: admin, password: 123456
+- Teacher accounts are created with modules by admin, 
+- with username as input and default password ("teach-" + modulecode)
+- Student accounts are created with students by admin,
+- with username as input and default password "password"
  

@@ -18,7 +18,6 @@ import uk.ac.ucl.comp0010.service.ReportService;
  * @author Tiany
  */
 @RestController
-@RequestMapping("/api/report")
 public class ReportController {
 
   @Autowired
@@ -30,7 +29,7 @@ public class ReportController {
    * @param id the ID of the student.
    * @return a ResponseEntity containing the GradeReportDTO.
    */
-  @GetMapping("/students/{id}/average-grade")
+  @GetMapping("/admin/report/students/{id}/average-grade")
   public ResponseEntity<GradeReportDto> getStudentAvgGrade(@PathVariable("id") Long id) {
     GradeReportDto report = reportService.computeStudentAvgGrade(id);
     return ResponseEntity.ok(report);
@@ -42,7 +41,7 @@ public class ReportController {
    * @param code the unique module code.
    * @return a ResponseEntity containing the GradeReportDTO.
    */
-  @GetMapping("/modules/{code}/average-grade")
+  @GetMapping("/admin/report/modules/{code}/average-grade")
   public ResponseEntity<GradeReportDto> getModuleAvgGrade(@PathVariable("code") String code) {
     GradeReportDto report = reportService.computeModuleAvgGrade(code);
     return ResponseEntity.ok(report);
@@ -54,7 +53,7 @@ public class ReportController {
    * @param studentId the ID of the student.
    * @return a ResponseEntity containing the GradeReportDTO with status message.
    */
-  @PostMapping("/students/{id}/email-average-grade")
+  @PostMapping("/admin/report/students/{id}/email-average-grade")
   public ResponseEntity<GradeReportDto> emailStudentAvgGrade(@PathVariable("id") Long studentId) {
     GradeReportDto report = reportService.computeAndEmailStudentAvgGrade(studentId);
     return ResponseEntity.ok(report);
@@ -67,7 +66,7 @@ public class ReportController {
    * @param principal the security principal containing authentication details of the current user;
    * @return a ResponseEntity containing the GradeReportDTO with status message.
    */
-  @GetMapping("/my-average-grade")
+  @GetMapping("/student/me/average-grade")
   public ResponseEntity<GradeReportDto> getMyAverageGrade(Principal principal) {
     if (principal == null) {
       return ResponseEntity.status(401).build();

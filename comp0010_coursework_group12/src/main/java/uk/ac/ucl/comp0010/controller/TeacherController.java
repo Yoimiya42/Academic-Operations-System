@@ -35,7 +35,7 @@ import uk.ac.ucl.comp0010.service.GradeService;
 
 @Slf4j
 @RestController
-@RequestMapping("/teachers/me")
+@RequestMapping("/teacher/me")
 public class TeacherController {
 
   private final ModuleRepository moduleRepository;

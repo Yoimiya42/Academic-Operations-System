@@ -208,7 +208,6 @@
                 <configuration>
                     <excludes>
                         <exclude>**/*Application*</exclude>
-                        <exclude>**/exception/**</exclude>
                     </excludes>
                 </configuration>
                 <executions>

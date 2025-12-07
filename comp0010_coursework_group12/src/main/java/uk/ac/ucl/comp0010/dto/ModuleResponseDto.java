@@ -2,6 +2,8 @@ package uk.ac.ucl.comp0010.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * Data Transfer Object representing a module returned to the client.
@@ -10,7 +12,7 @@ import lombok.Data;
  *
  * @author Fangming Luan
  */
-@Data
+@Getter
 @AllArgsConstructor
 public class ModuleResponseDto {
   private String code;

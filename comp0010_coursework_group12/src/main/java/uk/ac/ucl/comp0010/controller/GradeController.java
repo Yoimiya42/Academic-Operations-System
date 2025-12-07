@@ -136,7 +136,7 @@ public class GradeController {
    * @return a {@link ResponseEntity} containing a list of {@link GradeResponseDto} objects
    *     and an HTTP 200 OK status.
    */
-  @GetMapping("/student/my/grades")
+  @GetMapping("/student/me/grades")
   public ResponseEntity<List<GradeResponseDto>> getMyGrades(Principal principal) {
     List<GradeResponseDto> grades = gradeService.listGradesByUsername(principal.getName());
     return ResponseEntity.ok(grades);

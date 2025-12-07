@@ -4,8 +4,8 @@ export const API = {
   },
 
   STUDENT: {
-    GRADES: "/student/me/grades",
-    AVERAGE_GRADE: "/student/me/average-grade", // ReportController
+    GRADES: "/student/me/grades", // GradeController - getMyGrades
+    AVERAGE_GRADE: "/student/me/average-grade", // ReportController - getMyAverageGrade
   },
 
   TEACHER: {
@@ -15,9 +15,12 @@ export const API = {
   },
 
   ADMIN: {
-    REGISTRATIONS: "/admin/registrations",
-    
-    GRADES: "/admin/grades",
+    REGISTRATIONS: "/admin/registrations", // RegistrationController - addRegistration, deleteRegistration
+    STUDENT_REGISTRATIONS: (username) => `/admin/registrations/student/${username}`, // RegistrationController
+    MODULE_REGISTRATIONS: (moduleCode) => `/admin/registrations/module/${moduleCode}`, // RegistrationController
+
+    GRADES: "/admin/grades", // GradeController - listGrades, addGrade
+    GRADE: (gradeId) => `/admin/grades/${gradeId}`, // GradeController - readGrade, updateGrade, deleteGrade
 
     EXCEL_TEMPLATE: "/admin/excel/template",
     EXCEL_UPLOAD: "/admin/excel/upload",

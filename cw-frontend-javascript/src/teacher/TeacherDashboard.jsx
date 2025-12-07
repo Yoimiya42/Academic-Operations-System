@@ -162,7 +162,7 @@ function TeacherDashboard() {
       )}
       <Divider sx={{ mt: 3, mb: 2 }}>
         <Typography variant="subtitle1" color="text.secondary">
-          Grades To Change
+          Grades To Change (Only existing grades shown)
         </Typography>
       </Divider>
       {/* Grade list */}

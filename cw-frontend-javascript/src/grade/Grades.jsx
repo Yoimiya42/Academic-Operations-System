@@ -5,11 +5,12 @@ import {
   Breadcrumbs,
   Button,
   Collapse,
-  Grid2,
+  Grid,
   IconButton,
   Link,
+  MenuItem,
+  Select,
   Stack,
-  TextField,
   Typography,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -20,7 +21,7 @@ import AddGrade from "./AddGrade";
 
 function GradeRow({ grade, onEdit, onDelete }) {
   return (
-    <Grid2
+    <Grid
       key={grade.gradeId}
       container
       style={{
@@ -29,19 +30,15 @@ function GradeRow({ grade, onEdit, onDelete }) {
         alignItems: "center",
       }}
     >
-      <Grid2 item xs={1}>
-        {grade.gradeId}
-      </Grid2>
-      <Grid2 item xs={3}>
+      <Grid item xs={1}>{grade.gradeId}</Grid>
+      <Grid item xs={3}>
         {grade.studentName} ({grade.studentId})
-      </Grid2>
-      <Grid2 item xs={3}>
+      </Grid>
+      <Grid item xs={3}>
         {grade.moduleName} ({grade.moduleCode})
-      </Grid2>
-      <Grid2 item xs={2}>
-        {grade.score}
-      </Grid2>
-      <Grid2 item xs={3}>
+      </Grid>
+      <Grid item xs={2}>{grade.score}</Grid>
+      <Grid item xs={3}>
         <Stack direction="row" spacing={1}>
           <Button
             variant="outlined"
@@ -59,8 +56,8 @@ function GradeRow({ grade, onEdit, onDelete }) {
             <DeleteIcon />
           </IconButton>
         </Stack>
-      </Grid2>
-    </Grid2>
+      </Grid>
+    </Grid>
   );
 }
 
@@ -71,8 +68,25 @@ function Grades() {
   const [filters, setFilters] = React.useState({ studentId: "", moduleCode: "" });
   const [selectedGrade, setSelectedGrade] = React.useState();
 
+  const [students, setStudents] = React.useState([]);
+  const [modules, setModules] = React.useState([]);
+
   React.useEffect(() => {
     updateGrades();
+
+    axios
+      .get(`${API_ENDPOINT}/students`)
+      .then((res) => {
+        setStudents(res.data._embedded.students || []);
+      })
+      .catch(() => setError("Failed to load students list"));
+
+    axios
+      .get(`${API_ENDPOINT}/modules`)
+      .then((res) => {
+        setModules(res.data._embedded.modules || []);
+      })
+      .catch(() => setError("Failed to load modules list"));
   }, []);
 
   function updateGrades(filterOverride) {
@@ -81,6 +95,7 @@ function Grades() {
 
     const params = {};
     const filter = filterOverride || filters;
+
     if (filter.studentId) params.studentId = filter.studentId;
     if (filter.moduleCode) params.moduleCode = filter.moduleCode;
 
@@ -89,8 +104,8 @@ function Grades() {
       .then((response) => {
         setGrades(response.data?.data ?? []);
       })
-      .catch((response) => {
-        setError(response.message);
+      .catch(() => {
+        setError("Failed to load grades");
         setGrades([]);
       });
   }
@@ -105,8 +120,8 @@ function Grades() {
         setSuccess(`Grade ${id} deleted successfully.`);
         updateGrades();
       })
-      .catch((response) => {
-        setError(response.message);
+      .catch(() => {
+        setError("Delete failed");
       });
   }
 
@@ -125,9 +140,6 @@ function Grades() {
     updateGrades(empty);
   }
 
-  const closeError = () => setError(null);
-  const closeSuccess = () => setSuccess(null);
-
   return (
     <App>
       <Breadcrumbs sx={{ marginBottom: "30px" }}>
@@ -137,13 +149,14 @@ function Grades() {
         <Typography sx={{ color: "text.primary" }}>Grades</Typography>
       </Breadcrumbs>
 
+      {/* Error / Success Alerts */}
       <Collapse in={!!error}>
-        <Alert severity="error" onClose={closeError} sx={{ mb: 2 }}>
+        <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 2 }}>
           {error}
         </Alert>
       </Collapse>
       <Collapse in={!!success}>
-        <Alert severity="success" onClose={closeSuccess} sx={{ mb: 2 }}>
+        <Alert severity="success" onClose={() => setSuccess(null)} sx={{ mb: 2 }}>
           {success}
         </Alert>
       </Collapse>
@@ -152,20 +165,46 @@ function Grades() {
         Grade List
       </Typography>
 
+      {/* Filters Section */}
       <Stack direction={{ xs: "column", md: "row" }} spacing={2} sx={{ mb: 2 }}>
-        <TextField
-          label="Filter by Student ID"
+        
+        {/* Student Select Dropdown */}
+        <Select
           name="studentId"
-          type="number"
           value={filters.studentId}
           onChange={handleFilterChange}
-        />
-        <TextField
-          label="Filter by Module Code"
+          displayEmpty
+          sx={{ minWidth: "250px" }}
+        >
+          <MenuItem value="">
+            <em>All Students</em>
+          </MenuItem>
+          {students.map((s) => (
+            <MenuItem key={s.id} value={s.id}>
+              {`${s.firstName} ${s.lastName} (${s.id})`}
+            </MenuItem>
+          ))}
+        </Select>
+
+        {/* Module Select Dropdown */}
+        <Select
           name="moduleCode"
           value={filters.moduleCode}
           onChange={handleFilterChange}
-        />
+          displayEmpty
+          sx={{ minWidth: "250px" }}
+        >
+          <MenuItem value="">
+            <em>All Modules</em>
+          </MenuItem>
+          {modules.map((m) => (
+            <MenuItem key={m.code} value={m.code}>
+              {`${m.code} ${m.name}`}
+            </MenuItem>
+          ))}
+        </Select>
+
+        {/* Buttons */}
         <Stack direction="row" spacing={1} alignItems="center">
           <Button variant="contained" onClick={applyFilters}>
             Apply Filters
@@ -176,10 +215,12 @@ function Grades() {
         </Stack>
       </Stack>
 
+      {/* Grades Table */}
       {!error && grades.length < 1 && <Alert color="warning">No grades</Alert>}
+
       {grades.length > 0 && (
         <>
-          <Grid2
+          <Grid
             container
             style={{
               padding: "10px 0",
@@ -187,22 +228,13 @@ function Grades() {
               fontWeight: "bold",
             }}
           >
-            <Grid2 item xs={1}>
-              ID
-            </Grid2>
-            <Grid2 item xs={3}>
-              Student
-            </Grid2>
-            <Grid2 item xs={3}>
-              Module
-            </Grid2>
-            <Grid2 item xs={2}>
-              Score
-            </Grid2>
-            <Grid2 item xs={3}>
-              Actions
-            </Grid2>
-          </Grid2>
+            <Grid item xs={1}>ID</Grid>
+            <Grid item xs={3}>Student</Grid>
+            <Grid item xs={3}>Module</Grid>
+            <Grid item xs={2}>Score</Grid>
+            <Grid item xs={3}>Actions</Grid>
+          </Grid>
+
           {grades.map((g) => (
             <GradeRow
               key={g.gradeId}
@@ -213,8 +245,9 @@ function Grades() {
           ))}
         </>
       )}
+
       <br />
-      <br />
+      
       <AddGrade
         update={updateGrades}
         onError={setError}

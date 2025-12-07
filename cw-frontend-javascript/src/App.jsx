@@ -1,11 +1,32 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
+import { Container, Box, Button } from "@mui/material";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { clearUser } from "./store/modules/user";
 import "./App.css";
-import { Container } from "@mui/material";
 
 function App(props) {
-  return <Container>{props.children}</Container>;
+const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    dispatch(clearUser());
+    navigate("/login");
+  };
+
+  return (
+    <Container sx={{ position: "relative" }}>
+      <Box className="logout-button-wrapper">
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={handleLogout}
+        >
+          Logout
+        </Button>
+      </Box>
+      {props.children}
+    </Container>
+  );
 }
 
 export default App;

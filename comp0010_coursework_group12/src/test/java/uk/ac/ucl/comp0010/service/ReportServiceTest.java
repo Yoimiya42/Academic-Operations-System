@@ -1,12 +1,15 @@
 package uk.ac.ucl.comp0010.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -17,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import uk.ac.ucl.comp0010.component.GradeCalculator;
 import uk.ac.ucl.comp0010.dto.GradeReportDto;
@@ -39,6 +43,7 @@ class ReportServiceTest {
 
   @Mock private GradeCalculator gradeCalculator;
 
+  @Spy
   @InjectMocks
   private ReportService reportService;
 
@@ -193,5 +198,50 @@ class ReportServiceTest {
     reportService.computeAndEmailStudentAvgGrade(studentId);
 
     verify(emailService, never()).sendSimpleMail(anyString(), anyString(), anyString());
+  }
+
+  @Test
+  void computeStudentAvgGradeByUsername_ShouldDelegateToComputeById() {
+    String username = "testUser";
+    Long studentId = 100L;
+
+    Student mockStudent = new Student(studentId, null, null, username, null);
+
+    when(studentRepository.findByUserName(username)).thenReturn(Optional.of(mockStudent));
+
+    GradeReportDto expectedReport = new GradeReportDto(
+        studentId,
+        null,
+        "STUDENT",      // type
+        85.0,           // averageGrade
+        "OK"
+    );
+
+    doReturn(expectedReport).when(reportService).computeStudentAvgGrade(studentId);
+
+    GradeReportDto result = reportService.computeStudentAvgGradeByUsername(username);
+
+    assertNotNull(result);
+    assertEquals(expectedReport, result);
+    assertEquals(85.0, result.averageGrade());
+    assertEquals("STUDENT", result.type());
+
+    verify(studentRepository).findByUserName(username);
+    verify(reportService).computeStudentAvgGrade(studentId);
+  }
+
+  @Test
+  void computeStudentAvgGradeByUsername_ShouldThrowException_WhenStudentNotFound() {
+    String username = "unknownUser";
+    when(studentRepository.findByUserName(username)).thenReturn(Optional.empty());
+
+    ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> {
+      reportService.computeStudentAvgGradeByUsername(username);
+    });
+
+    assertEquals(ResultCode.STUDENT_NOT_FOUND, exception.getResultCode());
+    assertTrue(exception.getMessage().contains(username));
+
+    verify(reportService, never()).computeStudentAvgGrade(anyLong());
   }
 }

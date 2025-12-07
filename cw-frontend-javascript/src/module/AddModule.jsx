@@ -1,5 +1,5 @@
 import React from "react";
-import axios from "axios";
+import request from "../api/request";
 import {
   Paper,
   TextField,
@@ -57,7 +57,7 @@ function AddModule(props) {
 
     if (!validateForm()) return; 
 
-    axios
+    request
       .post(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`, module)
       .then(() => {
         props.onSuccess(`Module ${module.code} added successfully!`);
@@ -83,7 +83,7 @@ function AddModule(props) {
 
     if (!validateForm()) return;
 
-    axios
+    request
       .put(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}/${module.code}`, module)
       .then(() => {
         props.onSuccess(`Module ${module.code} updated successfully!`);

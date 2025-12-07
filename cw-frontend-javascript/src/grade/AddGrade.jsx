@@ -1,5 +1,5 @@
 import React from "react";
-import axios from "axios";
+import request from "../api/request";
 import {
   Alert,
   Button,
@@ -27,14 +27,14 @@ function AddGrade(props) {
   const [success, setSuccess] = React.useState();
 
   React.useEffect(() => {
-    axios
+    request
       .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
       .then((response) => {
         setStudents(response.data._embedded.students);
       })
       .catch((response) => setError(response.message));
 
-    axios
+    request
       .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
       .then((response) => setModules(response.data._embedded.modules))
       .catch((response) => setError(response.message));
@@ -69,7 +69,7 @@ function AddGrade(props) {
       return;
     } 
 
-    axios
+    request
       .post(`${API_ENDPOINT}${API.ADMIN.GRADES}`, {
         studentId: grade.studentId ? Number(grade.studentId) : null,
         moduleCode: grade.moduleCode,
@@ -95,7 +95,7 @@ function AddGrade(props) {
       return;
     } 
 
-    axios
+    request
       .put(`${API_ENDPOINT}${API.ADMIN.GRADE(grade.gradeId)}`, {
         studentId: grade.studentId ? Number(grade.studentId) : null,
         moduleCode: grade.moduleCode,

@@ -39,7 +39,7 @@ function AddStudent(props) {
     if (props.onError) props.onError(null);
     if (props.onSuccess) props.onSuccess(null);
 
-    axios
+    request
       .post(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`, student)
       .then(() => {
         const successMsg = `Student ${student.userName} added successfully!`;
@@ -72,7 +72,7 @@ function AddStudent(props) {
       return;
     }
 
-    axios
+    request
       .put(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}/${student.id}`, student)
       .then(() => {
         const successMsg = `Student ${student.id} updated successfully!`;

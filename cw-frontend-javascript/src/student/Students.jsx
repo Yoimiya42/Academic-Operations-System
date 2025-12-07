@@ -1,5 +1,5 @@
 import React from "react";
-import axios from "axios";
+import request from "../api/request";
 
 import {
   Breadcrumbs,
@@ -30,7 +30,7 @@ function Students() {
   }, []);
 
   function updateStudents() {
-    axios
+    request
       .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
       .then((response) => {
         if (response.data && response.data._embedded) {
@@ -54,7 +54,7 @@ function Students() {
     setError(null); 
     setSuccess(null); 
 
-    axios
+    request
       .delete(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}/${id}`)
       .then(() => {
         setSuccess(`Student ${id} deleted successfully.`);
@@ -74,7 +74,7 @@ function Students() {
     setError(null);
     setSuccess(null);
 
-    axios
+    request
       .post(`${API_ENDPOINT}${API.ADMIN.EMAIL_STUDENT_AVG(id)}`)
       .then((response) => {
         const { averageGrade } = response.data;

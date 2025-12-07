@@ -1,5 +1,5 @@
 import React from "react";
-import axios from "axios";
+import request from "../api/request";
 import {
   Alert,
   Breadcrumbs,
@@ -75,14 +75,14 @@ function Grades() {
   React.useEffect(() => {
     updateGrades();
 
-    axios
+    request
       .get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
       .then((res) => {
         setStudents(res.data._embedded.students || []);
       })
       .catch(() => setError("Failed to load students list"));
 
-    axios
+    request
       .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
       .then((res) => {
         setModules(res.data._embedded.modules || []);
@@ -100,7 +100,7 @@ function Grades() {
     if (filter.studentId) params.studentId = filter.studentId;
     if (filter.moduleCode) params.moduleCode = filter.moduleCode;
 
-    axios
+    request
       .get(`${API_ENDPOINT}${API.ADMIN.GRADES}`, { params })
       .then((response) => {
         setGrades(response.data?.data ?? []);
@@ -115,7 +115,7 @@ function Grades() {
     setError(null);
     setSuccess(null);
 
-    axios
+    request
       .delete(`${API_ENDPOINT}${API.ADMIN.GRADE(id)}`)
       .then(() => {
         setSuccess(`Grade ${id} deleted successfully.`);

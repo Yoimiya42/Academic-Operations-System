@@ -31,7 +31,7 @@ function StudentAvgLookup() {
 
     try {
       // backend API: /api/report/students/{id}/average-grade
-      const response = await axios.get(`${API_ENDPOINT}${API.ADMIN.REPORT_STUDENT_AVG(studentId)}`);
+      const response = await request.get(`${API_ENDPOINT}${API.ADMIN.REPORT_STUDENT_AVG(studentId)}`);
       setResult({ 
         id: studentId, 
         average: response.data.averageGrade.toFixed(2) 
@@ -51,7 +51,7 @@ function StudentAvgLookup() {
     setError(null);
 
     try {
-      await axios.post(`${API_ENDPOINT}${API.ADMIN.REPORT_STUDENT_EMAIL(studentId)}`);
+      await request.post(`${API_ENDPOINT}${API.ADMIN.REPORT_STUDENT_EMAIL(studentId)}`);
       setEmailSuccess(`Email Successfully send to Student ${studentId}`);
     } catch(e) {
       const errorData = e.response?.data;

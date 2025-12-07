@@ -1,5 +1,5 @@
 import React from "react";
-import axios from "axios";
+import request from "../api/request";
 import {
   Breadcrumbs,
   Link,
@@ -49,11 +49,11 @@ function Registration() {
 
   // ── Load students & modules once ────────────────────────────────────────
   React.useEffect(() => {
-    axios.get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
+    request.get(`${API_ENDPOINT}${API.ADMIN.SDR_STUDENTS}`)
       .then(res => setStudents(res.data._embedded?.students || []))
       .catch(() => setStudents([]));
 
-    axios.get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
+    request.get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}`)
       .then(res => setModules(res.data._embedded?.modules || []))
       .catch(() => setModules([]));
   }, []);
@@ -70,7 +70,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.post(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}`, {
+    request.post(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}`, {
       userName: addStudent.userName,
       moduleCode: addModule.code,
     })
@@ -95,7 +95,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.delete(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}`, {
+    request.delete(`${API_ENDPOINT}${API.ADMIN.REGISTRATIONS}`, {
       data: {
         userName: delStudent.userName,
         moduleCode: delModule.code,
@@ -123,7 +123,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.get(`${API_ENDPOINT}${API.ADMIN.STUDENT_REGISTRATIONS(encodeURIComponent(queryStudent.userName))}`)
+    request.get(`${API_ENDPOINT}${API.ADMIN.STUDENT_REGISTRATIONS(encodeURIComponent(queryStudent.userName))}`)
       .then((res) => {
         const list = res.data || [];
         setStudentRegistrations(list);
@@ -152,7 +152,7 @@ function Registration() {
     }
 
     setLoading(true);
-    axios.get(`${API_ENDPOINT}${API.ADMIN.MODULE_REGISTRATIONS(encodeURIComponent(queryModule.code))}`)
+    request.get(`${API_ENDPOINT}${API.ADMIN.MODULE_REGISTRATIONS(encodeURIComponent(queryModule.code))}`)
       .then((res) => {
         const list = res.data || [];
         setModuleRegistrations(list);

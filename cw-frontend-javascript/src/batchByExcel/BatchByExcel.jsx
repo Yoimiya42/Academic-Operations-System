@@ -3,6 +3,7 @@ import { API_ENDPOINT } from "../config";
 import { API } from "../api/endpoints";
 import React, { useState } from "react";
 import axios from "axios";
+import request from "../api/request";
 import { Alert, AlertTitle, Breadcrumbs, Button, Grid, Link, Typography } from "@mui/material";
 
 
@@ -25,7 +26,7 @@ function BatchByExcel() {
     formData.append("file", file);
 
     try {
-      const res = await axios.post(
+      const res = await request.post(
         `${API_ENDPOINT}${API.ADMIN.EXCEL_UPLOAD}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }

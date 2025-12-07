@@ -1,5 +1,5 @@
 import React from "react";
-import axios from "axios";
+import request from "../api/request";
 import {
   Paper,
   TextField,
@@ -27,7 +27,7 @@ function GetModuleByCode() {
     setError(null);
     setModule(null);
 
-    axios
+    request
       .get(`${API_ENDPOINT}${API.ADMIN.SDR_MODULES}/${code.toUpperCase()}`) 
       .then((response) => {
         setModule(response.data);

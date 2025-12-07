@@ -412,5 +412,28 @@ public class StudentRepositoryTest {
     assertThat(found).isEmpty();
   }
 
+  @Test
+  void testGetGradeReturnsNullWhenModuleIsNull() {
+    Grade result = testStudent.getGrade(null);
+    assertThat(result).isNull();
+  }
+
+  @Test
+  void testGetGrade_CoversContinueBranch_WhenModuleIsNull() {
+    Grade brokenGrade = new Grade();
+    brokenGrade.setScore(0);
+    testStudent.addGrade(brokenGrade);
+
+    testStudent.getGrades().add(brokenGrade);
+
+    testStudent.addGrade(85, testModule1);
+
+    Module dummyModule = new Module();
+    dummyModule.setCode("NON_EXISTENT_CODE");
+
+    Grade result = testStudent.getGrade(dummyModule);
+
+    assertThat(result).isNull();
+  }
 
 }

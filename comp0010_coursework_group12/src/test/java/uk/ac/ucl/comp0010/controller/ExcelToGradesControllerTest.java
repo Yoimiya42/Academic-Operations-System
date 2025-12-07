@@ -44,7 +44,7 @@ class ExcelToGradesControllerTest {
    */
   @Test
   void downloadExcelTemplate_returnsFileAttachment() throws Exception {
-    mockMvc.perform(get("/excel-to-grades/excel-template"))
+    mockMvc.perform(get("/admin/excel/template"))
         .andExpect(status().isOk())
         .andExpect(header().string(
             "Content-Disposition",
@@ -65,7 +65,7 @@ class ExcelToGradesControllerTest {
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             new byte[0]);
 
-    mockMvc.perform(multipart("/excel-to-grades/upload").file(emptyFile))
+    mockMvc.perform(multipart("/admin/excel/upload").file(emptyFile))
         .andExpect(status().isBadRequest())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.successCount", is(0)))
@@ -91,7 +91,7 @@ class ExcelToGradesControllerTest {
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             fakeContent);
 
-    mockMvc.perform(multipart("/excel-to-grades/upload").file(excelFile))
+    mockMvc.perform(multipart("/admin/excel/upload").file(excelFile))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.successCount", is(2)))

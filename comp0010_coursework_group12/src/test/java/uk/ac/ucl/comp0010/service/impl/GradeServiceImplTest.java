@@ -398,4 +398,68 @@ class GradeServiceImplTest {
     verify(gradeRepository, never()).findAllByModuleCode(anyString());
   }
 
+  @Test
+  void testCreateGrade_NullScore_ThrowsIllegalArgumentException() {
+    GradeRequestDto req = new GradeRequestDto(student.getId(), module.getCode(), null);
+
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+      gradeService.createGrade(req);
+    });
+
+    assertEquals("Score cannot be null", exception.getMessage());
+    verifyNoInteractions(gradeRepository);
+  }
+
+  @Test
+  void testCreateGrade_NegativeScore_ThrowsIllegalArgumentException() {
+    GradeRequestDto req = new GradeRequestDto(student.getId(), module.getCode(), -5);
+
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+      gradeService.createGrade(req);
+    });
+
+    assertEquals("Score must be between 0 and 100", exception.getMessage());
+    verifyNoInteractions(gradeRepository);
+  }
+
+  @Test
+  void testCreateGrade_ScoreGreaterThan100_ThrowsIllegalArgumentException() {
+    GradeRequestDto req = new GradeRequestDto(student.getId(), module.getCode(), 101);
+
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+      gradeService.createGrade(req);
+    });
+
+    assertEquals("Score must be between 0 and 100", exception.getMessage());
+    verifyNoInteractions(gradeRepository);
+  }
+
+  @Test
+  void testListGradesByUsername_Success() {
+    String username = student.getUserName();
+    when(gradeRepository.findAllByStudentUserName(username)).thenReturn(List.of(grade));
+
+    List<GradeResponseDto> results = gradeService.listGradesByUsername(username);
+
+    assertNotNull(results);
+    assertEquals(1, results.size());
+    assertEquals(grade.getScore(), results.get(0).getScore());
+    assertEquals(grade.getStudent().getUserName(), username);
+
+    verify(gradeRepository, times(1)).findAllByStudentUserName(username);
+  }
+
+  @Test
+  void testListGradesByUsername_NoGradesFound_ReturnsEmptyList() {
+    String username = "unknownUser";
+    when(gradeRepository.findAllByStudentUserName(username)).thenReturn(List.of());
+
+    List<GradeResponseDto> results = gradeService.listGradesByUsername(username);
+
+    assertNotNull(results);
+    assertTrue(results.isEmpty());
+
+    verify(gradeRepository, times(1)).findAllByStudentUserName(username);
+  }
+
 }

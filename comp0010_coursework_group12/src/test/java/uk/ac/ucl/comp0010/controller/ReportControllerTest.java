@@ -145,4 +145,41 @@ public class ReportControllerTest {
 
     verify(reportService, times(1)).computeAndEmailStudentAvgGrade(studentNotExistsId);
   }
+
+  @Test
+  void testGetMyAverageGrade_Success() throws Exception {
+    String username = "testUser";
+    Double expectedAvg = 88.5;
+
+    GradeReportDto mockReport = new GradeReportDto(
+        100L,           // studentId
+        null,           // moduleCode
+        "STUDENT",      // type
+        expectedAvg,    // averageGrade
+        "My grade report" // message
+    );
+
+    when(reportService.computeStudentAvgGradeByUsername(username)).thenReturn(mockReport);
+
+    java.security.Principal mockPrincipal = org.mockito.Mockito.mock(java.security.Principal.class);
+    when(mockPrincipal.getName()).thenReturn(username);
+
+    // mock logged-in user
+    mockMvc.perform(get("/api/report/my-average-grade")
+            .principal(mockPrincipal))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.studentId", is(100)))
+        .andExpect(jsonPath("$.averageGrade", is(expectedAvg)))
+        .andExpect(jsonPath("$.type", is("STUDENT")));
+
+    verify(reportService, times(1)).computeStudentAvgGradeByUsername(username);
+  }
+
+  @Test
+  void testGetMyAverageGrade_Unauthorized_WhenPrincipalIsNull() throws Exception {
+    mockMvc.perform(get("/api/report/my-average-grade"))
+        .andExpect(status().isUnauthorized()); // Expect 401
+
+    verify(reportService, times(0)).computeStudentAvgGradeByUsername(org.mockito.ArgumentMatchers.anyString());
+  }
 }

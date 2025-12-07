@@ -44,8 +44,8 @@ data of students, modules, registration and grades.
 
 **Additionally, you can...** 
 - Login as teachers/administrators to acquire different access...
-- Batch process grades (on adding new grades) by uploading excel (template provided to download)
-- REALLY send email to students, notifying them about their grades and average grade.
+- Batch process grades (on adding new grades) by uploading excel (template provided to download).
+- REALLY send email to students in the students page for admin, notifying them about their grades and average grade.
 
 **Access rights of login system...**
 - admin can **access all features of this database system**.

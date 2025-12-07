@@ -70,7 +70,6 @@ public class Module {
     this.name = name;
     this.code = code;
     this.mnc = mnc;
-    this.teacherUsername = "Teacher"+code; //dummy!
   }
 
   // Getters and Setters

@@ -61,7 +61,7 @@ public class TeacherUserSyncHandler {
    */
   @HandleAfterCreate
   public void handleModuleCreated(Module module) {
-    String teacherUsername = "Teacher" + module.getCode();
+    String teacherUsername = module.getTeacherUsername();
     if (teacherUsername == null || teacherUsername.isBlank()) {
       System.out.println("Teacher creation aborted due to blank teacherUserName");
       return;

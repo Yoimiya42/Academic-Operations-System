@@ -71,6 +71,5 @@ public class StudentUserSyncHandler {
 
     log.info(">>> [EVENT] Student user created: " + username);
     log.info(">>> Default password: " + "password");
-    System.out.println("Auto-created User account for Student: " + username);
   }
 }

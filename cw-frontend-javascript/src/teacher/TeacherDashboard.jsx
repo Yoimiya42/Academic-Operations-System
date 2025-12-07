@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  Divider,
   TextField,
   Stack
 } from "@mui/material";
@@ -159,7 +160,11 @@ function TeacherDashboard() {
           {modules.find((m) => m.code === selectedModule)?.name}
         </Typography>
       )}
-
+      <Divider sx={{ mt: 3, mb: 2 }}>
+        <Typography variant="subtitle1" color="text.secondary">
+          Grades To Change (Only existing grades shown)
+        </Typography>
+      </Divider>
       {/* Grade list */}
       <Paper elevation={3} sx={{ mt: 2, p: 2 }}>
         {moduleGrades.map((g) => (

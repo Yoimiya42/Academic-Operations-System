@@ -55,7 +55,7 @@ public class StudentControllerTest {
 
   @Test
   void testGetStudentById_SdrEndpoint() throws Exception {
-    mockMvc.perform(get("/students/" + testStudent.getId()))
+    mockMvc.perform(get("/sdr/students/" + testStudent.getId()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.userName", is("JamesW")))
         .andExpect(jsonPath("$.firstName", is("James")));
@@ -63,7 +63,7 @@ public class StudentControllerTest {
 
   @Test
   void testGetAllStudents_SdrEndpoint() throws Exception {
-    mockMvc.perform(get("/students"))
+    mockMvc.perform(get("/sdr/students"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$._embedded.students[0].userName", is("JamesW")));
   }
@@ -73,7 +73,7 @@ public class StudentControllerTest {
     Student newStudent = new Student(2L, "Peter", "Zhang", "PeterZ", "pz@outlook.com");
     String studentJson = objectMapper.writeValueAsString(newStudent);
 
-    mockMvc.perform(post("/students")
+    mockMvc.perform(post("/sdr/students")
             .contentType(MediaType.APPLICATION_JSON)
             .content(studentJson))
         .andExpect(status().isCreated())
@@ -83,7 +83,7 @@ public class StudentControllerTest {
 
   @Test
   void testDeleteStudent_SdrEndpoint() throws Exception {
-    mockMvc.perform(delete("/students/" + testStudent.getId()))
+    mockMvc.perform(delete("/sdr/students/" + testStudent.getId()))
         .andExpect(status().isNoContent());
 
     assertFalse(studentRepository.findById(testStudent.getId()).isPresent());
@@ -94,7 +94,7 @@ public class StudentControllerTest {
     Student duplicateStudent = new Student(2L, "New", "Student", "JamesW", "ns@outlook.com");
     String studentJson = objectMapper.writeValueAsString(duplicateStudent);
 
-    mockMvc.perform(post("/students")
+    mockMvc.perform(post("/sdr/students")
             .contentType(MediaType.APPLICATION_JSON)
             .content(studentJson))
         // Expect to get 409 Conflict Code
@@ -113,7 +113,7 @@ public class StudentControllerTest {
 
     String studentJson = objectMapper.writeValueAsString(badStudent);
 
-    mockMvc.perform(post("/students")
+    mockMvc.perform(post("/sdr/students")
             .contentType(MediaType.APPLICATION_JSON)
             .content(studentJson))
         // Expect 400 Bad Request
@@ -132,7 +132,7 @@ public class StudentControllerTest {
 
     String studentJson = objectMapper.writeValueAsString(badStudent);
 
-    mockMvc.perform(post("/students")
+    mockMvc.perform(post("/sdr/students")
             .contentType(MediaType.APPLICATION_JSON)
             .content(studentJson))
         .andExpect(status().isBadRequest())
@@ -150,7 +150,7 @@ public class StudentControllerTest {
 
     String studentJson = objectMapper.writeValueAsString(badStudent);
 
-    mockMvc.perform(post("/students")
+    mockMvc.perform(post("/sdr/students")
             .contentType(MediaType.APPLICATION_JSON)
             .content(studentJson))
         .andExpect(status().isBadRequest()) // 400

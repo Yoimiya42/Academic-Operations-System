@@ -1,5 +1,6 @@
 package uk.ac.ucl.comp0010.controller;
 
+import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -115,9 +116,9 @@ public class TeacherController {
    */
   @PutMapping("/modules/{moduleCode}/grades/{gradeId}")
   public ResponseEntity<Result<GradeResponseDto>> updateGrade(
-      @PathVariable String moduleCode,
-      @PathVariable Long gradeId,
-      @RequestBody GradeRequestDto req,
+      @Valid @PathVariable String moduleCode,
+      @Valid @PathVariable Long gradeId,
+      @Valid @RequestBody GradeRequestDto req,
       Principal principal) {
 
     Module module = queryModule(moduleCode);

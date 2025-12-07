@@ -97,10 +97,21 @@ function TeacherDashboard() {
   // Update grade
   // ---------------------------------------
   const updateScore = async () => {
+    // Validate currentScore before making API call
+    const scoreNum = Number(currentScore);
+    if (
+      isNaN(scoreNum) ||
+      !Number.isFinite(scoreNum) ||
+      scoreNum < 0 ||
+      scoreNum > 100
+    ) {
+      setError("Score must be a number between 0 and 100.");
+      return;
+    }
     try {
       await axios.put(
         `${API_ENDPOINT}/teachers/me/modules/${selectedModule}/grades/${currentGradeId}`,
-        { score: Number(currentScore) },
+        { score: scoreNum },
         getAuthConfig()
       );
 

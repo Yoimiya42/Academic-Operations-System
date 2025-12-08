@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import request from "../api/request";
 import {
   Container,
   Typography,
@@ -68,7 +69,7 @@ function TeacherDashboard() {
       setSelectedModule(moduleCode);
 
       const res = await request.get(
-        `${API.TEACHER.MODULE_GRADES(moduleCode)}`,
+        `${API.TEACHER.MODULES_GRADES(moduleCode)}`,
         getAuthConfig()
       );
 
@@ -111,7 +112,7 @@ function TeacherDashboard() {
     }
     try {
       await request.put(
-        `${API.TEACHER.UPDATE_GRADES(selectedModule)}/${currentGradeId}`,
+        `${API.TEACHER.UPDATE_GRADE(selectedModule, currentGradeId)}`,
         {
             studentId: moduleGrades.find(g => g.gradeId === currentGradeId).studentId,
             moduleCode: selectedModule,

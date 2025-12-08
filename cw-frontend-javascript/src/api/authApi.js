@@ -1,5 +1,5 @@
 
-import  request  from "./request";
+import  loginRequest  from "./loginRequest";
 
 /**
  * Login API
@@ -16,7 +16,7 @@ import  request  from "./request";
  * }
  */
 export function loginApi({ username, password }) {
-  return request.post("/auth/login", {
+  return loginRequest.post("/auth/login", {
     username,
     password,
   });

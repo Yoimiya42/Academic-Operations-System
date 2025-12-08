@@ -105,4 +105,35 @@ class JwtAuthenticationFilterTest {
     assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     verify(chain).doFilter(request, response);
   }
+
+  @Test
+  void testDoFilterInternal_tokenFromRequestParameter()
+      throws ServletException, IOException {
+    String token = "paramToken";
+    String username = "userFromParam";
+
+    MockHttpServletRequest request = new MockHttpServletRequest();
+
+    request.setParameter("token", token);
+
+    MockHttpServletResponse response = new MockHttpServletResponse();
+    FilterChain chain = mock(FilterChain.class);
+
+    when(jwtUtil.extractUsername(token)).thenReturn(username);
+
+    UserDetails userDetails = User.withUsername(username)
+        .password("password")
+        .roles("STUDENT")
+        .build();
+
+    when(userDetailsService.loadUserByUsername(username)).thenReturn(userDetails);
+    when(jwtUtil.isTokenValid(token, userDetails)).thenReturn(true);
+
+    filter.doFilter(request, response, chain);
+
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+
+    verify(chain).doFilter(request, response);
+  }
+
 }

@@ -61,7 +61,7 @@ public class ModuleControllerTest {
 
   @Test
   void testGetModuleById_SdrEndpoint() throws Exception {
-    mockMvc.perform(get("/sdr/modules/" + testModuleCode)) // 4. 使用 String ID
+    mockMvc.perform(get("/modules/" + testModuleCode)) // 4. 使用 String ID
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.name", is("SWE")))
         .andExpect(jsonPath("$.mnc", is(true)));
@@ -69,7 +69,7 @@ public class ModuleControllerTest {
 
   @Test
   void testGetAllModules_SdrEndpoint() throws Exception {
-    mockMvc.perform(get("/sdr/modules"))
+    mockMvc.perform(get("/modules"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$._embedded.modules[0].name", is("SWE")));
   }
@@ -79,7 +79,7 @@ public class ModuleControllerTest {
     Module newModule = new Module("Algebra", "MATH0014", false);
     String moduleJson = objectMapper.writeValueAsString(newModule);
 
-    mockMvc.perform(post("/sdr/modules")
+    mockMvc.perform(post("/modules")
             .contentType(MediaType.APPLICATION_JSON)
             .content(moduleJson))
         .andExpect(status().isCreated()) // http 201
@@ -88,7 +88,7 @@ public class ModuleControllerTest {
 
   @Test
   void testDeleteModule_SdrEndpoint() throws Exception {
-    mockMvc.perform(delete("/sdr/modules/" + testModuleCode))
+    mockMvc.perform(delete("/modules/" + testModuleCode))
         .andExpect(status().isNoContent()); // http 204
 
     // check whether repo delete such module
@@ -104,7 +104,7 @@ public class ModuleControllerTest {
 
     String moduleJson = objectMapper.writeValueAsString(badModule);
 
-    mockMvc.perform(post("/sdr/modules")
+    mockMvc.perform(post("/modules")
             .contentType(MediaType.APPLICATION_JSON)
             .content(moduleJson))
         .andExpect(status().isBadRequest()) // http 400
@@ -121,7 +121,7 @@ public class ModuleControllerTest {
 
     String moduleJson = objectMapper.writeValueAsString(badModule);
 
-    mockMvc.perform(post("/sdr/modules")
+    mockMvc.perform(post("/modules")
             .contentType(MediaType.APPLICATION_JSON)
             .content(moduleJson))
         .andExpect(status().isBadRequest()) // 400

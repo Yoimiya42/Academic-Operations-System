@@ -47,9 +47,6 @@ public class DefaultAdminInitializer implements CommandLineRunner {
 
       log.info("Initial Administrator User created successfully: {}",
           adminUsername);
-    } else {
-      log.debug("Admin user already exists. "
-          + "Skipping initialization for user: {}", adminUsername);
     }
   }
 }

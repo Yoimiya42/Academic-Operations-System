@@ -36,7 +36,7 @@ class SecurityConfigTest {
   @Test
   @WithMockUser(username = "admin", authorities = {"ADMIN"})
   void sdrEndpoint_ShouldAllowAdmin() throws Exception {
-    mockMvc.perform(get("/sdr/modules"))
+    mockMvc.perform(get("/modules"))
         .andExpect(status().isOk());
   }
 

@@ -201,7 +201,7 @@ class GradeControllerTest {
   }
 
   @Test
-  @DisplayName("GET/grades/my-grades - list by username (Principal)")
+  @DisplayName("GET/student/me/grades - list by username (Principal)")
   void testGetMyGrades() throws Exception {
     String username = "Yoimiya";
 
@@ -211,7 +211,7 @@ class GradeControllerTest {
     when(gradeService.listGradesByUsername(username))
         .thenReturn(List.of(gradeResponseDto));
 
-    mockMvc.perform(get("/grades/my-grades")
+    mockMvc.perform(get("/student/me/grades")
             .principal(mockPrincipal))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].gradeId").value(10L))

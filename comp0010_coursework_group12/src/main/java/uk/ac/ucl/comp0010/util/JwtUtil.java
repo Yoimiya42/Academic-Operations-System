@@ -85,8 +85,4 @@ public class JwtUtil {
     byte[] keyBytes = Decoders.BASE64.decode(secret);
     return Keys.hmacShaKeyFor(keyBytes);
   }
-
-  public Object validateToken(String invalidToken, String testUsername) {
-    return null;
-  }
 }

@@ -165,7 +165,7 @@ public class ReportControllerTest {
     when(mockPrincipal.getName()).thenReturn(username);
 
     // mock logged-in user
-    mockMvc.perform(get("/api/report/my-average-grade")
+    mockMvc.perform(get("/student/me/average-grade")
             .principal(mockPrincipal))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.studentId", is(100)))
@@ -177,7 +177,7 @@ public class ReportControllerTest {
 
   @Test
   void testGetMyAverageGrade_Unauthorized_WhenPrincipalIsNull() throws Exception {
-    mockMvc.perform(get("/api/report/my-average-grade"))
+    mockMvc.perform(get("/student/me/average-grade"))
         .andExpect(status().isUnauthorized()); // Expect 401
 
     verify(reportService, times(0)).computeStudentAvgGradeByUsername(org.mockito.ArgumentMatchers.anyString());

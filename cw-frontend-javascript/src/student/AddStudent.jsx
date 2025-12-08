@@ -25,6 +25,8 @@ function AddStudent(props) {
   const [error, setError] = React.useState();
   const [success, setSuccess] = React.useState();
 
+  const isUpdate = Boolean(student.id);
+
   function handleChange(e) {
     const { name, value } = e.target;
     // id must be number
@@ -110,6 +112,10 @@ function AddStudent(props) {
         name="userName"
         value={student.userName}
         onChange={handleChange}
+        disabled={isUpdate}  
+        helperText={isUpdate 
+          ? "Username cannot be changed after creation." 
+          : "Once created, it cannot be modified. We will generate a student account with the same username for them to log in."}
       />
       <TextField
         label="email"

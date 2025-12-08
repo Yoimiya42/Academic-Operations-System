@@ -2,9 +2,16 @@
 
 This Spring Boot application provides a role-based grade management backend for administrators, teachers, and students. It uses JWT authentication, H2 in-memory storage, and Spring Data REST to expose partial CRUD endpoints.
 
+## Table of Contents:
+- [Installation & Setup (IMPORTANT)](#installation--setup)
+- [Quickstart and Credentials (IMPORTANT)](#quickstart-and-credentials-important)
+- [Project Review](#project-review)
+- [Features](#features)
+  - [Authentication (Login System)](#authentication-login-system)
+  - [Role-Based Access Control (RBAC)](#role-based-access-control-rbac)
+- [Content of pom.xml](#content-of-pom.xml)
 ---
 ## Installation & Setup
-
 1. **Prerequisites**: JDK 21 and Maven (or the included `mvnw` wrapper).
 2. **Install dependencies & run tests**:
    ```bash
@@ -26,32 +33,99 @@ This Spring Boot application provides a role-based grade management backend for 
 ---
 
 ## Quickstart and Credentials (IMPORTANT)
+Initially, you can only and must log in as an ADMIN with the following credentials (you can change in `application.properties`):
+>ADMIN_Username: `admin`  
+>ADMIN_Password: `12345678`
 
-- **Admin**(change in `application.properties`): 
-  - Username: `admin`  
-  - Password: `12345678`
-- **Teacher**(created when you add a module as ADMIN): 
-  - Username: `teacherUsername`  
-  - Password: `teach-{moduleCode}` .
-- **Student** (created when you add a student as ADMIN): 
-  - Username: `student.username`  
-  - Password: `password`
+We pre-load some modules and student items to help you quickly get started and explore our system.
+You can click `Batch Grades By Excel` > `DOWNLOAD EXCEL TEMPLATE`, you can open this to add more data and click `UPLOAD & PROCESS` to import these data into the system quickly.
+ 
+Of course, you can manually add, modify, or delete the corresponding data at any time in `Modules`, `Students`, `Registrations`, and `Grades` pages after logging in as ADMIN.
+
+When you create a new module in `modules` page, a TEACHER user will be automatically created with the following credentials:
+>Username: `{teacherUsername}`  
+>Password: `teach-{ModuleCode}`
+
+For example, if you create a module with 
+- `Module Code`:COMP0010
+- `Module Name`:SWE
+- `Teacher Username`:teacher1
+
+the corresponding TEACHER account will have:
+- Username: `teacher1`
+- Password: `teach-COMP0010`
+
+When you create a new student in `students` page, a STUDENT user will be automatically created with the following credentials:
+>Username: `{studentUsername}`  
+>Password: `password` (exactly these 8 characters)
+
+You can click the `LOG OUT` button at any time and switch between different users, and you will notice that the system presents distinct content depending on the user’s role. 
+
+[⬆️Back to top](#table-of-contents)
+
+---
+
 ## Project Review
 
 - **Tech stack**: Spring Boot 3.5, H2 for in-memory storage, JWT for stateless auth, Lombok for boilerplate reduction, Spring Data REST for quick CRUD exposure, and SpringDoc for API docs.
 - **Code quality**: Checkstyle, SpotBugs, and JaCoCo are enforced during the Maven build; coverage must meet 90% line ratio.
 - **Data model**: Tables for `user_account`, `student`, `module`, `grade`, and `registration` with relational constraints. User accounts link to students/teachers by username.
+
+[⬆️Back to to](#table-of-contents)
+
 ---
 
 ## Features
-- Basic features include adding/deleting/editing/querying 
-data of students, modules, registration and grades. 
-- Computes and gives metadata like average grade on modules.
-Additionally, you can... 
-- Login as teachers/administrators to acquire different access
-- Batch process grades (on adding new grades) by uploading excel (template provided to download)
-- REALLY send email to students, notifying them about their grades and average grade.
- 
+
+### Authentication (Login System)
+
+The authentication module verifies the identity of a user and issues a secure JSON Web Token (JWT) upon successful login.
+
+#### Login Workflow
+
+1. The client submits a username and password to the `/auth/login` endpoint.
+2. The backend validates the credentials against the user database.
+3. A JWT is generated, containing:
+   - the authenticated username
+   - the user’s role (e.g., `ROLE_ADMIN`, `ROLE_TEACHER`, `ROLE_STUDENT`)
+   - an expiration timestamp
+4. The token is returned to the frontend, which stores it locally.
+5. All subsequent requests to protected endpoints include the token in the `Authorization: Bearer <token>` header.
+
+#### Security Considerations
+
+- Passwords are securely hashed using industry-standard algorithms (e.g., `BCrypt`).
+- Invalid credentials return appropriate HTTP status codes (401 Unauthorized).
+- Token integrity is ensured using a server-side signing key. 
+Authentication ensures that **only verified users** can interact with protected system resources. If you attempt to access the URL like `http://localhost:5173/grades` directly without logging in, you will be redirected to the login page.
+
+### Role-Based Access Control (RBAC)
+RBAC defines what actions an authenticated user is permitted to perform. The system supports three distinct user roles:
+
+- **STUDENT**: Only can view their own registered modules and corresponding grades.
+- **TEACHER**: View the grades of students under the module he is responsible for and modify these grades.
+Backend Authorization (Spring Security)
+- **ADMIN**: 
+  - Create STUDENT and TEACHER accounts.
+  - Full access to manage students, modules, registrations, and grades.
+  - Send emails to students informing them of their average scores.
+
+#### Backend Authorization (Aligned With SecurityConfig)
+
+Backend authorization rules are defined in the `config/SecurityConfig.java`.  
+The backend validates the JWT from each request and checks whether the embedded role is authorised to access the endpoint.
+
+#### Frontend Route Guarding
+
+The frontend performs additional authorization checks to ensure consistent behaviour:
+- Users without a valid token are redirected to the login page.
+- Users attempting to access routes not permitted by their role are blocked and redirected (e.g., When you log in as a STUDENT and attempt to access all students' grades like `localhost:2800/admin/grades` by modifying the URL or using tools like Postman, you will encounter access failures and be alerted that "you do not have permission to access those resources").
+- Role-specific dashboards are displayed after login (e.g., TEACHER can only see their own `teacherDashboard`).
+  
+By combining backend and frontend checks, RBAC guarantees that the system maintains reliable, multi-layered security enforcement.
+
+[⬆️Back to top](#table-of-contents)
+
 ---
 ## Content of `pom.xml`
 ### Dependencies
@@ -87,3 +161,5 @@ Additionally, you can...
 | maven-site-plugin | 3.20.0 | Site generation (plugin management and reporting) |
 | maven-project-info-reports-plugin | 3.6.2 | Project info reports |
 | maven-javadoc-plugin | 3.10.0 | Javadoc generation with doclint enabled except missing comments |
+
+[⬆️Back to top](#table-of-contents)

@@ -31,10 +31,10 @@ This Spring Boot application provides a role-based grade management backend for 
   - Username: `admin`  
   - Password: `12345678`
 - **Teacher**(created when you add a module as ADMIN): 
-  - Username: `teacherUsername`  
+  - Username: teacher.teacherUsername  
   - Password: `teach-{moduleCode}` .
 - **Student** (created when you add a student as ADMIN): 
-  - Username: `student.username`  
+  - Username: student.username  
   - Password: `password`
 ## Project Review
 

@@ -13,6 +13,8 @@ function BatchByExcel() {
   const [errors, setErrors] = useState([]);
   const [showAllErrors, setShowAllErrors] = useState(false);
 
+  const token = localStorage.getItem("token");
+
   function handleFileChange(event) {
       setFile(event.target.files[0]);
   }
@@ -129,7 +131,7 @@ function BatchByExcel() {
                        <Button
                          variant="contained"
                          component="a"
-                         href={`${API_ENDPOINT}${API.ADMIN.EXCEL_TEMPLATE}`}
+                         href={`${API_ENDPOINT}${API.ADMIN.EXCEL_TEMPLATE}?token=${token}`}
                        >
                          Download Excel Template
                        </Button>

@@ -78,6 +78,7 @@ public class SecurityConfig {
             // Public (no login needed)
             .requestMatchers("/auth/login").permitAll()
 
+            .requestMatchers("/admin/excel/template").permitAll()
             // Student API
             .requestMatchers("/student/me/**").hasRole("STUDENT")
 

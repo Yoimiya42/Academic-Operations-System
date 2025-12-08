@@ -106,6 +106,18 @@ function AddModule(props) {
       <Typography variant="h5">Manage Module</Typography>
       <br />
       <TextField
+        label="Teacher Username"
+        name="teacherUsername"
+        value={module.teacherUsername}
+        onChange={handleChange}
+        disabled={isUpdate}  
+        helperText={
+          isUpdate 
+          ? "Username cannot be changed after creation." 
+          : "Once created, it cannot be modified. We will generate a teacher account with the same username for them to log in."
+        }
+      />
+      <TextField
         label="Module Code"
         name="code"
         value={module.code}
@@ -120,18 +132,6 @@ function AddModule(props) {
         onChange={handleChange}
         helperText="Required."
         error={formError && !module.name}
-      />
-      <TextField
-        label="Teacher Username"
-        name="teacherUsername"
-        value={module.teacherUsername}
-        onChange={handleChange}
-        disabled={isUpdate}  
-        helperText={
-          isUpdate 
-          ? "Username cannot be changed after creation." 
-          : "Once created, it cannot be modified. We will generate a teacher account with the same username for them to log in."
-        }
       />
       <br />
       <FormControlLabel

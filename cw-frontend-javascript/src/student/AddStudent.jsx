@@ -62,51 +62,43 @@ function AddStudent(props) {
       });
   }
 
-  function updateRequest() {
-    setError(null);
-    setSuccess(null);
-    if (props.onError) props.onError(null);
-    if (props.onSuccess) props.onSuccess(null);
+function updateRequest() {
+  setError(null);
+  setSuccess(null);
 
-    if (!student.id) {
-      const errorMsg = "Student ID is required to perform an update.";
-      setError(errorMsg);
-      if (props.onError) props.onError(errorMsg);
-      return;
-    }
-
-    request
-      .put(`${API.ADMIN.SDR_STUDENTS}/${student.id}`, student)
-      .then(() => {
-        const successMsg = `Student ${student.id} updated successfully!`;
-        setSuccess(successMsg);
-        if (props.onSuccess) props.onSuccess(successMsg);
-
-        props.update();
-        setStudent(emptyStudent);
-      })
-      .catch((error) => {
-        const errorData = error.response?.data;
-        const backendMsg = errorData?.message || JSON.stringify(errorData) || "(Check if student ID exists)";
-
-        const errorMsg = `UPDATE Error: ${backendMsg}`;
-        setError(errorMsg);
-        if (props.onError) props.onError(errorMsg);
-      });
+  if (!student.id) {
+    setError("Student ID is required for update.");
+    return;
   }
+
+  const updatePayload = {
+    email: student.email,
+    firstName: student.firstName,
+    lastName: student.lastName
+  };
+
+  request.put(`${API.ADMIN.SDR_STUDENTS}/${student.id}`, updatePayload)
+    .then(() => {
+      const msg = `Student ${student.id} updated successfully!`;
+      setSuccess(msg);
+      props.onSuccess?.(msg);
+      props.update();
+      setStudent(emptyStudent);
+    })
+    .catch((error) => {
+      const backendMsg =
+        error.response?.data?.message || JSON.stringify(error.response?.data);
+      const msg = `UPDATE Error: ${backendMsg}`;
+      setError(msg);
+      props.onError?.(msg);
+    });
+}
+
 
   return (
     <Paper sx={{ padding: "30px" }}>
       <Typography variant="h5">Manage Student</Typography>
       <br />
-      <TextField
-        label="Student ID"
-        name="id"
-        value={student.id}
-        onChange={handleChange}
-        helperText="Required for Add and Update."
-        type="number" 
-      />
       <TextField
         label="Username"
         name="userName"
@@ -116,6 +108,14 @@ function AddStudent(props) {
         helperText={isUpdate 
           ? "Username cannot be changed after creation." 
           : "Once created, it cannot be modified. We will generate a student account with the same username for them to log in."}
+      />
+      <TextField
+        label="Student ID"
+        name="id"
+        value={student.id}
+        onChange={handleChange}
+        helperText="Required for Add and Update."
+        type="number" 
       />
       <TextField
         label="email"

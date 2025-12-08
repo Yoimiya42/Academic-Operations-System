@@ -79,6 +79,14 @@ public class SecurityConfig {
             .requestMatchers("/auth/login").permitAll()
 
             .requestMatchers("/admin/excel/template").permitAll()
+
+            .requestMatchers(
+                "/swagger-ui.html",
+                "/swagger-ui/**",
+                "/v3/api-docs/**",
+                "/webjars/**"
+            ).permitAll()
+
             // Student API
             .requestMatchers("/student/me/**").hasRole("STUDENT")
 

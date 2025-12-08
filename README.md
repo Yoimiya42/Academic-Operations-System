@@ -3,36 +3,48 @@
 This Spring Boot application provides a role-based grade management backend for administrators, teachers, and students. It uses JWT authentication, H2 in-memory storage, and Spring Data REST to expose partial CRUD endpoints.
 
 ## Table of Contents:
-- [Installation & Setup (IMPORTANT)](#installation--setup)
-- [Quickstart and Credentials (IMPORTANT)](#quickstart-and-credentials-important)
-- [Project Review](#project-review)
-- [Features](#features)
-  - [Authentication (Login System)](#authentication-login-system)
-  - [Role-Based Access Control (RBAC)](#role-based-access-control-rbac)
-- [Content of pom.xml](#content-of-pom.xml)
+- [Student Grades Management System (Group 12)](#student-grades-management-system-group-12)
+  - [Table of Contents:](#table-of-contents)
+  - [Installation \& Setup (❗IMPORTANT)](#installation--setup-important)
+  - [Quickstart and Credentials (❗IMPORTANT)](#quickstart-and-credentials-important)
+  - [Project Review](#project-review)
+  - [Features](#features)
+    - [1. Authentication (Login System)](#1-authentication-login-system)
+      - [Login Workflow](#login-workflow)
+    - [2. Role-Based Access Control (RBAC)](#2-role-based-access-control-rbac)
+      - [Frontend Route Guarding](#frontend-route-guarding)
+    - [3. Import Data via Excel Files](#3-import-data-via-excel-files)
+    - [4. Send Grade Reports to Students via Email](#4-send-grade-reports-to-students-via-email)
+  - [Content of `pom.xml`](#content-of-pomxml)
+    - [Dependencies](#dependencies)
+    - [Build Plugins](#build-plugins)
 ---
-## Installation & Setup
+## Installation & Setup (❗IMPORTANT)
 1. **Prerequisites**: JDK 21 and Maven (or the included `mvnw` wrapper).
 2. **Install dependencies & run tests**:
    ```bash
    cd comp0010_coursework_group12
    mvn clean install
    ```
-3. **Run the application** (H2 in-memory DB, port 2800):
+3. **Run the application** (H2 in-memory DB, port **2800**):
    ```bash
    mvn spring-boot:run
    ```
 4. **API documentation**: Once running, open `http://localhost:2800/swagger-ui.html` for interactive docs. 
-5. **Frontend (Vite + React) dev server**:
+5. **Frontend (Vite + React) dev server** (port **5173**):
    ```bash
    cd cw-frontend-javascript
    npm install
    npm run dev
    ```
-   The UI expects the backend at `http://localhost:2800`. Update the frontend API base URL if you run the backend on a different port or host.
+
+Open `http://localhost:5173` in your browser to access the UI.
+
+[⬆️Back to top](#table-of-contents)
+
 ---
 
-## Quickstart and Credentials (IMPORTANT)
+## Quickstart and Credentials (❗IMPORTANT)
 Initially, you can only and must log in as an ADMIN with the following credentials (you can change in `application.properties`):
 >ADMIN_Username: `admin`  
 >ADMIN_Password: `12345678`
@@ -77,7 +89,7 @@ You can click the `LOG OUT` button at any time and switch between different user
 
 ## Features
 
-### Authentication (Login System)
+### 1. Authentication (Login System)
 
 The authentication module verifies the identity of a user and issues a secure JSON Web Token (JWT) upon successful login.
 
@@ -91,42 +103,42 @@ The authentication module verifies the identity of a user and issues a secure JS
    - an expiration timestamp
 4. The token is returned to the frontend, which stores it locally.
 5. All subsequent requests to protected endpoints include the token in the `Authorization: Bearer <token>` header.
-
-#### Security Considerations
-
+   
 - Passwords are securely hashed using industry-standard algorithms (e.g., `BCrypt`).
-- Invalid credentials return appropriate HTTP status codes (401 Unauthorized).
-- Token integrity is ensured using a server-side signing key. 
-Authentication ensures that **only verified users** can interact with protected system resources. If you attempt to access the URL like `http://localhost:5173/grades` directly without logging in, you will be redirected to the login page.
+- **only verified users** can interact with protected system resources. If you attempt to access the URL like `http://localhost:5173/grades` directly without logging in, you will be redirected to the login page.
 
-### Role-Based Access Control (RBAC)
+### 2. Role-Based Access Control (RBAC)
 RBAC defines what actions an authenticated user is permitted to perform. The system supports three distinct user roles:
 
-- **STUDENT**: Only can view their own registered modules and corresponding grades.
-- **TEACHER**: View the grades of students under the module he is responsible for and modify these grades.
+- **STUDENT**: 
+  - Only can view their own registered modules and corresponding grades.
+- **TEACHER**: 
+  - View the grades of students under the module the teacher is responsible for.
+  - Update these grades.
 Backend Authorization (Spring Security)
 - **ADMIN**: 
   - Create STUDENT and TEACHER accounts.
   - Full access to manage students, modules, registrations, and grades.
   - Send emails to students informing them of their average scores.
 
-#### Backend Authorization (Aligned With SecurityConfig)
-
-Backend authorization rules are defined in the `config/SecurityConfig.java`.  
-The backend validates the JWT from each request and checks whether the embedded role is authorised to access the endpoint.
-
 #### Frontend Route Guarding
-
-The frontend performs additional authorization checks to ensure consistent behaviour:
-- Users without a valid token are redirected to the login page.
 - Users attempting to access routes not permitted by their role are blocked and redirected (e.g., When you log in as a STUDENT and attempt to access all students' grades like `localhost:2800/admin/grades` by modifying the URL or using tools like Postman, you will encounter access failures and be alerted that "you do not have permission to access those resources").
 - Role-specific dashboards are displayed after login (e.g., TEACHER can only see their own `teacherDashboard`).
-  
-By combining backend and frontend checks, RBAC guarantees that the system maintains reliable, multi-layered security enforcement.
+
+### 3. Import Data via Excel Files
+
+  Add multiple grades by uploading an excel,
+  provides a template excel in a friendly format for user to download.
+  It is exclusively used by admin
+
+### 4. Send Grade Reports to Students via Email
+- Able to calculate the average scores for students and modules in real time
+- ADMIN can send students their average scores via email (you can enter your email address, and you will actually receive it).
 
 [⬆️Back to top](#table-of-contents)
 
 ---
+
 ## Content of `pom.xml`
 ### Dependencies
 

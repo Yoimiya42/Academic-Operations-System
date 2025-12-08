@@ -26,6 +26,7 @@ function AddModule(props) {
   const [module, setModule] = React.useState(emptyModule);
   const [formError, setFormError] = React.useState();
 
+  const isUpdate = Boolean(module.code);
  
   function handleChange(e) {
     const { name, value, checked, type } = e.target;
@@ -125,8 +126,12 @@ function AddModule(props) {
         name="teacherUsername"
         value={module.teacherUsername}
         onChange={handleChange}
-        helperText={`Required. This will create a teacher account with a default password: 'teach-'+ moduleCode`}
-        error={formError && !module.teacherUsername}
+        disabled={isUpdate}  
+        helperText={
+          isUpdate 
+          ? "Username cannot be changed after creation." 
+          : "Once created, it cannot be modified. We will generate a teacher account with the same username for them to log in."
+        }
       />
       <br />
       <FormControlLabel

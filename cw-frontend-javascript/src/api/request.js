@@ -15,21 +15,17 @@ const request = axios.create(
 // Request interceptor to add token to headers
 request.interceptors.request.use(
   (config) => {
-    if (!config.url.includes("/auth/login")) {
-      const token = getToken();
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    }
+    const token = getToken();
+    if (token)  config.headers.Authorization = `Bearer ${token}`;
     return config;
-  },
+    },
   (error) => Promise.reject(error)
 );
 
 // Response interceptor to handle errors globally
 request.interceptors.response.use(
   (response) => {
-    return response.data;
+    return response;
   },
   (error) => {
     if (error.response?.status === 401) {
@@ -40,4 +36,4 @@ request.interceptors.response.use(
   }
 );  
 
-export {request};
+export default request;

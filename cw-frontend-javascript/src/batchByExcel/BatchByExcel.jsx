@@ -1,7 +1,9 @@
 import App from "../App";
 import { API_ENDPOINT } from "../config";
+import { API } from "../api/endpoints";
 import React, { useState } from "react";
 import axios from "axios";
+import request from "../api/request";
 import { Alert, AlertTitle, Breadcrumbs, Button, Grid, Link, Typography } from "@mui/material";
 
 
@@ -10,6 +12,8 @@ function BatchByExcel() {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState([]);
   const [showAllErrors, setShowAllErrors] = useState(false);
+
+  const token = localStorage.getItem("token");
 
   function handleFileChange(event) {
       setFile(event.target.files[0]);
@@ -24,8 +28,8 @@ function BatchByExcel() {
     formData.append("file", file);
 
     try {
-      const res = await axios.post(
-        `${API_ENDPOINT}/excel-to-grades/upload`,
+      const res = await request.post(
+        `${API.ADMIN.EXCEL_UPLOAD}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
@@ -127,7 +131,7 @@ function BatchByExcel() {
                        <Button
                          variant="contained"
                          component="a"
-                         href={`${API_ENDPOINT}/excel-to-grades/excel-template`}
+                         href={`${API_ENDPOINT}${API.ADMIN.EXCEL_TEMPLATE}?token=${token}`}
                        >
                          Download Excel Template
                        </Button>

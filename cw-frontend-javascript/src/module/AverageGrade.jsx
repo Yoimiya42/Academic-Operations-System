@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import axios from "axios";
+import request from "../api/request";
 import { Paper, TextField, Button, Typography, Alert, Box, Stack } from "@mui/material";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function ModuleAvgLookup() {
@@ -25,7 +26,7 @@ function ModuleAvgLookup() {
 
     try {
       // backend API: /api/report/modules/{code}/average-grade
-      const response = await axios.get(`${API_ENDPOINT}/api/report/modules/${moduleCode}/average-grade`);
+      const response = await request.get(`${API.ADMIN.REPORT_MODULE_AVG(moduleCode)}`);
       setResult({ 
         code: moduleCode.toUpperCase(), 
         average: response.data.averageGrade.toFixed(2) 

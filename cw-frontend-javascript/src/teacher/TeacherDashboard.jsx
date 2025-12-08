@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import request from "../api/request";
 import {
   Container,
   Typography,
@@ -15,6 +16,7 @@ import {
   Stack
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function TeacherDashboard() {
@@ -42,8 +44,8 @@ function TeacherDashboard() {
   // ---------------------------------------
   const fetchModules = async () => {
     try {
-      const res = await axios.get(
-        `${API_ENDPOINT}/teachers/me/modules`,
+      const res = await request.get(
+        `${API.TEACHER.MODULES}`,
         getAuthConfig()
       );
 
@@ -67,8 +69,8 @@ function TeacherDashboard() {
     try {
       setSelectedModule(moduleCode);
 
-      const res = await axios.get(
-        `${API_ENDPOINT}/teachers/me/modules/${moduleCode}/grades`,
+      const res = await request.get(
+        `${API.TEACHER.MODULES_GRADES(moduleCode)}`,
         getAuthConfig()
       );
 
@@ -110,8 +112,8 @@ function TeacherDashboard() {
       return;
     }
     try {
-      await axios.put(
-        `${API_ENDPOINT}/teachers/me/modules/${selectedModule}/grades/${currentGradeId}`,
+      await request.put(
+        `${API.TEACHER.UPDATE_GRADE(selectedModule, currentGradeId)}`,
         {
             studentId: moduleGrades.find(g => g.gradeId === currentGradeId).studentId,
             moduleCode: selectedModule,

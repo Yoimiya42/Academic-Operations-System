@@ -1,5 +1,5 @@
 import React from "react";
-import axios from "axios";
+import request from "../api/request";
 import {
   Alert,
   Breadcrumbs,
@@ -16,6 +16,7 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import App from "../App";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 import AddGrade from "./AddGrade";
 
@@ -74,15 +75,15 @@ function Grades() {
   React.useEffect(() => {
     updateGrades();
 
-    axios
-      .get(`${API_ENDPOINT}/students`)
+    request
+      .get(`${API.ADMIN.SDR_STUDENTS}`)
       .then((res) => {
         setStudents(res.data._embedded.students || []);
       })
       .catch(() => setError("Failed to load students list"));
 
-    axios
-      .get(`${API_ENDPOINT}/modules`)
+    request
+      .get(`${API.ADMIN.SDR_MODULES}`)
       .then((res) => {
         setModules(res.data._embedded.modules || []);
       })
@@ -99,8 +100,8 @@ function Grades() {
     if (filter.studentId) params.studentId = filter.studentId;
     if (filter.moduleCode) params.moduleCode = filter.moduleCode;
 
-    axios
-      .get(`${API_ENDPOINT}/grades`, { params })
+    request
+      .get(`${API.ADMIN.GRADES}`, { params })
       .then((response) => {
         setGrades(response.data?.data ?? []);
       })
@@ -114,8 +115,8 @@ function Grades() {
     setError(null);
     setSuccess(null);
 
-    axios
-      .delete(`${API_ENDPOINT}/grades/${id}`)
+    request
+      .delete(`${API.ADMIN.GRADE(id)}`)
       .then(() => {
         setSuccess(`Grade ${id} deleted successfully.`);
         updateGrades();

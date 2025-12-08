@@ -75,10 +75,32 @@ public class SecurityConfig {
             session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .userDetailsService(userDetailsService)
         .authorizeHttpRequests(auth -> auth
+            // Public (no login needed)
             .requestMatchers("/auth/login").permitAll()
+
+            .requestMatchers("/admin/excel/template").permitAll()
+
+            .requestMatchers(
+                "/swagger-ui.html",
+                "/swagger-ui/**",
+                "/v3/api-docs/**",
+                "/webjars/**"
+            ).permitAll()
+
+            // Student API
+            .requestMatchers("/student/me/**").hasRole("STUDENT")
+
+            // Teacher API
+            .requestMatchers("/teacher/me/**").hasRole("TEACHER")
+
+            // Admin-only APIs
             .requestMatchers("/admin/**").hasRole("ADMIN")
-            .requestMatchers("/teachers/**").hasAnyRole("TEACHER", "ADMIN")
-            .anyRequest().permitAll()
+
+            // SDR endpoints (students & modules auto CRUD)
+            .requestMatchers("/sdr/**").hasRole("ADMIN")
+
+            // All other must be authenticated
+            .anyRequest().authenticated()
         )
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

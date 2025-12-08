@@ -29,29 +29,37 @@ class SecurityConfigTest {
   @Test
   @WithMockUser(username = "admin", authorities = {"ADMIN"})
   void adminEndpoint_ShouldAllowAdmin() throws Exception {
-    mockMvc.perform(get("/admin/test"))
+    mockMvc.perform(get("/admin/excel/template"))
         .andExpect(status().isOk());
   }
 
   @Test
-  @WithMockUser(username = "student", roles = {"STUDENT"})
-  void adminEndpoint_ShouldRejectStudent() throws Exception {
-    mockMvc.perform(get("/admin/test"))
+  @WithMockUser(username = "admin", authorities = {"ADMIN"})
+  void sdrEndpoint_ShouldAllowAdmin() throws Exception {
+    mockMvc.perform(get("/modules"))
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  @WithMockUser(username = "student", roles = {"STUDENT", "TEACHER"})
+  void adminEndpoint_ShouldRejectStudentAndTeacher() throws Exception {
+    mockMvc.perform(get("/admin/registrations/"))
         .andExpect(status().isForbidden());
   }
 
   @Test
   @WithMockUser(authorities = {"TEACHER"})
   void teacherEndpoint_ShouldAllowTeacher() throws Exception {
-    mockMvc.perform(get("/teachers/test"))
+    mockMvc.perform(get("/teacher/me/modules"))
         .andExpect(status().isOk());
   }
 
   @Test
   @WithMockUser(roles = {"STUDENT"})
   void teacherEndpoint_ShouldRejectStudent() throws Exception {
-    mockMvc.perform(get("/teachers/test"))
+    mockMvc.perform(get("/teacher/me/modules"))
         .andExpect(status().isForbidden());
   }
+
 
 }

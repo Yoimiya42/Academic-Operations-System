@@ -1,5 +1,6 @@
 import React from "react";
 import axios from "axios";
+import request from "../api/request";
 import {
   Paper,
   TextField,
@@ -10,6 +11,7 @@ import {
   Grid,
   Collapse,
 } from "@mui/material";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function GetStudentById() {
@@ -26,8 +28,8 @@ function GetStudentById() {
     setError(null);
     setStudent(null);
 
-    axios
-      .get(`${API_ENDPOINT}/students/${id}`)
+    request
+      .get(`${API.ADMIN.SDR_STUDENTS}/${id}`)
       .then((response) => {
         setStudent(response.data);
       })

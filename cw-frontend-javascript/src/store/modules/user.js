@@ -57,8 +57,9 @@ export const fetchLogin = (loginForm) => {
     const res = await loginApi(loginForm);
 
     // Backend returns { code, msg, data: { token, role } }
-    const token = res.data.token;
-    const role = res.data.role;
+
+  const token = res.data.data.token;
+  const role  = res.data.data.role;
 
     dispatch(setToken(token));
     dispatch(setRole(role));

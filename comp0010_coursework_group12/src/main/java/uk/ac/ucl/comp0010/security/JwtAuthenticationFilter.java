@@ -91,6 +91,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     if (header != null && header.startsWith("Bearer ")) {
       return header.substring(7);
     }
+
+    String tokenParam = request.getParameter("token");
+    if (tokenParam != null && !tokenParam.isEmpty()) {
+      return tokenParam;
+    }
     return null;
   }
 

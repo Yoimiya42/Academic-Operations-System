@@ -59,7 +59,7 @@ class TeacherControllerTest {
 
   @Test
   void testGetMyModules() throws Exception {
-    mockMvc.perform(get("/teachers/me/modules")
+    mockMvc.perform(get("/teacher/me/modules")
             .principal(() -> "teacherA"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].code").value("COMP0010"))
@@ -68,7 +68,7 @@ class TeacherControllerTest {
 
   @Test
   void testGetModuleGrades_Success() throws Exception {
-    mockMvc.perform(get("/teachers/me/modules/COMP0010/grades")
+    mockMvc.perform(get("/teacher/me/modules/COMP0010/grades")
             .principal(() -> "teacherA"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].score").value(78))
@@ -79,7 +79,7 @@ class TeacherControllerTest {
   void testGetModuleGrades_NotFound() throws Exception {
     String NON_EXISTENT_CODE = "NON_EXISTENT";
 
-    mockMvc.perform(get("/teachers/me/modules/" + NON_EXISTENT_CODE + "/grades")
+    mockMvc.perform(get("/teacher/me/modules/" + NON_EXISTENT_CODE + "/grades")
             .principal(() -> "teacherA"))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("404002"))
@@ -88,7 +88,7 @@ class TeacherControllerTest {
 
   @Test
   void testGetModuleGrades_Forbidden() throws Exception {
-    mockMvc.perform(get("/teachers/me/modules/COMP0010/grades")
+    mockMvc.perform(get("/teacher/me/modules/COMP0010/grades")
             .principal(() -> "anotherTeacher"))
         .andExpect(status().isForbidden());
   }
@@ -104,7 +104,7 @@ class TeacherControllerTest {
         }
         """;
 
-    mockMvc.perform(put("/teachers/me/modules/COMP0010/grades/" + grade.getId())
+    mockMvc.perform(put("/teacher/me/modules/COMP0010/grades/" + grade.getId())
             .principal(() -> "teacherA")
             .contentType(MediaType.APPLICATION_JSON)
             .content(json))
@@ -123,7 +123,7 @@ class TeacherControllerTest {
         }
         """;
 
-    mockMvc.perform(put("/teachers/me/modules/COMP0010/grades/" + grade.getId())
+    mockMvc.perform(put("/teacher/me/modules/COMP0010/grades/" + grade.getId())
             .principal(() -> "anotherTeacher")
             .contentType(MediaType.APPLICATION_JSON)
             .content(json))

@@ -85,13 +85,13 @@ class GradeControllerTest {
   }
 
   @Test
-  @DisplayName("POST/grades - createGrade (return 201)")
+  @DisplayName("POST/admin/grades - createGrade (return 201)")
   void testCreateGrade() throws Exception {
     when(gradeService.createGrade(any(GradeRequestDto.class)))
         .thenReturn(gradeResponseDto);
 
     mockMvc.perform(
-        post("/grades")
+        post("/admin/grades")
             .contentType("application/json")
             .content(objectMapper.writeValueAsString(gradeRequestDto))
     )
@@ -108,11 +108,11 @@ class GradeControllerTest {
   }
 
   @Test
-  @DisplayName("GET/grades/{gradeId} readGrade (returnn 200)")
+  @DisplayName("GET/admin/grades/{gradeId} readGrade (returnn 200)")
   void testReadGrade() throws Exception {
     when(gradeService.readGrade(10L)).thenReturn(gradeResponseDto);
 
-    mockMvc.perform(get("/grades/10"))
+    mockMvc.perform(get("/admin/grades/10"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.gradeId").value(10L))
         .andExpect(jsonPath("$.data.score").value(99))
@@ -125,7 +125,7 @@ class GradeControllerTest {
   }
 
   @Test
-  @DisplayName("PUT/grades/{gradeId} updateGrade (return 200)")
+  @DisplayName("PUT/admin/grades/{gradeId} updateGrade (return 200)")
   void testUpdateGrade() throws Exception {
     GradeResponseDto updated = new GradeResponseDto(
         10L,
@@ -139,7 +139,7 @@ class GradeControllerTest {
     when(gradeService.updateGrade(eq(10L), any())).thenReturn(updated);
 
     mockMvc.perform(
-            put("/grades/10")
+            put("/admin/grades/10")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(gradeRequestDto))
         )
@@ -150,22 +150,22 @@ class GradeControllerTest {
   }
 
   @Test
-  @DisplayName("DELETE/grades/{gradeId} deleteGrade (return 204)")
+  @DisplayName("DELETE/admin/grades/{gradeId} deleteGrade (return 204)")
   void testDeleteGrade() throws Exception {
-    mockMvc.perform(delete("/grades/10"))
+    mockMvc.perform(delete("/admin/grades/10"))
             .andExpect(status().isNoContent());
 
     verify(gradeService).deleteGrade(10L);
   }
 
   @Test
-  @DisplayName("GET/grades?studentId=42 - list by student")
+  @DisplayName("GET/admin/grades?studentId=42 - list by student")
   void testListByStudent() throws Exception {
 
     when(gradeService.listGradesByStudent(42L))
         .thenReturn(List.of(gradeResponseDto));
 
-    mockMvc.perform(get("/grades").param("studentId", "42"))
+    mockMvc.perform(get("/admin/grades").param("studentId", "42"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].studentId").value(42L));
 
@@ -173,13 +173,13 @@ class GradeControllerTest {
   }
 
   @Test
-  @DisplayName("GET/grades?ModuleCode=COMP0010 - list by module")
+  @DisplayName("GET/admin/grades?ModuleCode=COMP0010 - list by module")
   void testListByModule() throws Exception {
 
     when(gradeService.listGradesByModule("COMP0010"))
         .thenReturn(List.of(gradeResponseDto));
 
-    mockMvc.perform(get("/grades").param("moduleCode", "COMP0010"))
+    mockMvc.perform(get("/admin/grades").param("moduleCode", "COMP0010"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].moduleCode").value("COMP0010"));
 
@@ -187,13 +187,13 @@ class GradeControllerTest {
   }
 
   @Test
-  @DisplayName("GET/grades - list all")
+  @DisplayName("GET/admin/grades - list all")
   void testListAll() throws Exception {
 
     when(gradeService.listAllGrades())
         .thenReturn(List.of(gradeResponseDto));
 
-    mockMvc.perform(get("/grades"))
+    mockMvc.perform(get("/admin/grades"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].gradeId").value(10L));
 
@@ -201,7 +201,7 @@ class GradeControllerTest {
   }
 
   @Test
-  @DisplayName("GET/grades/my-grades - list by username (Principal)")
+  @DisplayName("GET/student/me/grades - list by username (Principal)")
   void testGetMyGrades() throws Exception {
     String username = "Yoimiya";
 
@@ -211,7 +211,7 @@ class GradeControllerTest {
     when(gradeService.listGradesByUsername(username))
         .thenReturn(List.of(gradeResponseDto));
 
-    mockMvc.perform(get("/grades/my-grades")
+    mockMvc.perform(get("/student/me/grades")
             .principal(mockPrincipal))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].gradeId").value(10L))

@@ -25,7 +25,7 @@ import uk.ac.ucl.comp0010.service.ExcelToGradesService;
  * @author WaiWai
  */
 @RestController
-@RequestMapping("/excel-to-grades")
+@RequestMapping("/admin/excel")
 public class ExcelToGradesController {
 
   private final ExcelToGradesService excelToGradesService;
@@ -45,7 +45,7 @@ public class ExcelToGradesController {
    * @return HTTP 200 with the Excel file as an attachment
    * @throws IOException if the template file cannot be read
    */
-  @GetMapping("/excel-template")
+  @GetMapping("/template")
   public ResponseEntity<InputStreamResource> downloadExcelTemplate() throws IOException {
     // Load file from classpath
     ClassPathResource templateFile = new ClassPathResource("ModuleGradebookTemplate.xlsx");

@@ -22,7 +22,7 @@ import uk.ac.ucl.comp0010.service.RegistrationService;
  * REST controller for managing user registrations.
  */
 @RestController
-@RequestMapping("/registrations")
+@RequestMapping("/admin/registrations")
 public class RegistrationController {
 
   private final RegistrationService registrationService;

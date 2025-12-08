@@ -1,5 +1,5 @@
 import React from "react";
-import axios from "axios";
+import request from "../api/request";
 import {
   Alert,
   Button,
@@ -10,6 +10,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function AddGrade(props) {
@@ -26,15 +27,15 @@ function AddGrade(props) {
   const [success, setSuccess] = React.useState();
 
   React.useEffect(() => {
-    axios
-      .get(`${API_ENDPOINT}/students`)
+    request
+      .get(`${API.ADMIN.SDR_STUDENTS}`)
       .then((response) => {
         setStudents(response.data._embedded.students);
       })
       .catch((response) => setError(response.message));
 
-    axios
-      .get(`${API_ENDPOINT}/modules`)
+    request
+      .get(`${API.ADMIN.SDR_MODULES}`)
       .then((response) => setModules(response.data._embedded.modules))
       .catch((response) => setError(response.message));
   }, []);
@@ -68,8 +69,8 @@ function AddGrade(props) {
       return;
     } 
 
-    axios
-      .post(`${API_ENDPOINT}/grades`, {
+    request
+      .post(`${API.ADMIN.GRADES}`, {
         studentId: grade.studentId ? Number(grade.studentId) : null,
         moduleCode: grade.moduleCode,
         score: grade.score ? Number(grade.score) : null,
@@ -94,8 +95,8 @@ function AddGrade(props) {
       return;
     } 
 
-    axios
-      .put(`${API_ENDPOINT}/grades/${grade.gradeId}`, {
+    request
+      .put(`${API.ADMIN.GRADE(grade.gradeId)}`, {
         studentId: grade.studentId ? Number(grade.studentId) : null,
         moduleCode: grade.moduleCode,
         score: grade.score ? Number(grade.score) : null,

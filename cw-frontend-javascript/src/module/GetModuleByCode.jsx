@@ -1,5 +1,5 @@
 import React from "react";
-import axios from "axios";
+import request from "../api/request";
 import {
   Paper,
   TextField,
@@ -10,6 +10,7 @@ import {
   Grid,
   Collapse,
 } from "@mui/material";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function GetModuleByCode() {
@@ -26,8 +27,8 @@ function GetModuleByCode() {
     setError(null);
     setModule(null);
 
-    axios
-      .get(`${API_ENDPOINT}/modules/${code.toUpperCase()}`) 
+    request
+      .get(`${API.ADMIN.SDR_MODULES}/${code.toUpperCase()}`) 
       .then((response) => {
         setModule(response.data);
       })

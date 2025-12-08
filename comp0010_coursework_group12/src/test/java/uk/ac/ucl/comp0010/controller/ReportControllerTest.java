@@ -45,7 +45,7 @@ public class ReportControllerTest {
 
     when(reportService.computeStudentAvgGrade(studentId)).thenReturn(mockReport);
 
-    mockMvc.perform(get("/api/report/students/" + studentId + "/average-grade"))
+    mockMvc.perform(get("/admin/report/students/" + studentId + "/average-grade"))
         .andExpect(status().isOk()) // 200
         .andExpect(jsonPath("$.studentId", is(studentId.intValue())))
         .andExpect(jsonPath("$.averageGrade", is(expectedAvg)))
@@ -68,7 +68,7 @@ public class ReportControllerTest {
 
     when(reportService.computeModuleAvgGrade(moduleCode)).thenReturn(mockReport);
 
-    mockMvc.perform(get("/api/report/modules/" + moduleCode + "/average-grade"))
+    mockMvc.perform(get("/admin/report/modules/" + moduleCode + "/average-grade"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.moduleCode", is(moduleCode)))
         .andExpect(jsonPath("$.averageGrade", is(expectedAvg)))
@@ -85,7 +85,7 @@ public class ReportControllerTest {
             "Student not found with id: " + studentId
         ));
 
-    mockMvc.perform(get("/api/report/students/" + studentId + "/average-grade"))
+    mockMvc.perform(get("/admin/report/students/" + studentId + "/average-grade"))
         .andExpect(status().isNotFound()); // 404
   }
 
@@ -99,7 +99,7 @@ public class ReportControllerTest {
             "Module not found with code: " + moduleCode
         ));
 
-    mockMvc.perform(get("/api/report/modules/" + moduleCode + "/average-grade"))
+    mockMvc.perform(get("/admin/report/modules/" + moduleCode + "/average-grade"))
         .andExpect(status().isNotFound());
   }
 
@@ -119,7 +119,7 @@ public class ReportControllerTest {
 
     when(reportService.computeAndEmailStudentAvgGrade(studentId)).thenReturn(mockReport);
 
-    mockMvc.perform(post("/api/report/students/" + studentId + "/email-average-grade"))
+    mockMvc.perform(post("/admin/report/students/" + studentId + "/email-average-grade"))
         .andExpect(status().isOk()) // 200
         .andExpect(jsonPath("$.studentId", is(studentId.intValue())))
         .andExpect(jsonPath("$.averageGrade", is(avgGrade)))
@@ -139,7 +139,7 @@ public class ReportControllerTest {
             expectedMessage
         ));
 
-    mockMvc.perform(post("/api/report/students/" + studentNotExistsId + "/email-average-grade"))
+    mockMvc.perform(post("/admin/report/students/" + studentNotExistsId + "/email-average-grade"))
         .andExpect(status().isNotFound()) // 404
         .andExpect(jsonPath("$.message", is(expectedMessage)));
 
@@ -165,7 +165,7 @@ public class ReportControllerTest {
     when(mockPrincipal.getName()).thenReturn(username);
 
     // mock logged-in user
-    mockMvc.perform(get("/api/report/my-average-grade")
+    mockMvc.perform(get("/student/me/average-grade")
             .principal(mockPrincipal))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.studentId", is(100)))
@@ -177,7 +177,7 @@ public class ReportControllerTest {
 
   @Test
   void testGetMyAverageGrade_Unauthorized_WhenPrincipalIsNull() throws Exception {
-    mockMvc.perform(get("/api/report/my-average-grade"))
+    mockMvc.perform(get("/student/me/average-grade"))
         .andExpect(status().isUnauthorized()); // Expect 401
 
     verify(reportService, times(0)).computeStudentAvgGradeByUsername(org.mockito.ArgumentMatchers.anyString());

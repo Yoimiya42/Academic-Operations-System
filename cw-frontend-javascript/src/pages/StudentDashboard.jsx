@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import request from "../api/request";
 import { Container, Typography, Table, TableBody, TableCell, TableHead, TableRow, Paper, Button, Alert } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 
 function StudentDashboard() {
@@ -24,8 +24,8 @@ function StudentDashboard() {
 
       // get Grades list and compute avg grade
       const [gradesRes, avgRes] = await Promise.all([
-        axios.get(`${API_ENDPOINT}/grades/my-grades`, config), 
-        axios.get(`${API_ENDPOINT}/api/report/my-average-grade`, config)
+        request.get(`${API.STUDENT.GRADES}`, config), 
+        request.get(`${API.STUDENT.AVERAGE_GRADE}`, config)
       ]);
       
       console.log("DEBUG Grades Data:", gradesRes.data);

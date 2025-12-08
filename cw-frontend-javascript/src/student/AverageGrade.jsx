@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import axios from "axios";
+import request from "../api/request";
 import { Paper, TextField, Button, Typography, Alert, Box, Stack, CircularProgress} from "@mui/material";
+import { API } from "../api/endpoints";
 import { API_ENDPOINT } from "../config";
 import EmailIcon from "@mui/icons-material/Email";
 
@@ -30,7 +32,7 @@ function StudentAvgLookup() {
 
     try {
       // backend API: /api/report/students/{id}/average-grade
-      const response = await axios.get(`${API_ENDPOINT}/api/report/students/${studentId}/average-grade`);
+      const response = await request.get(`${API.ADMIN.REPORT_STUDENT_AVG(studentId)}`);
       setResult({ 
         id: studentId, 
         average: response.data.averageGrade.toFixed(2) 
@@ -50,7 +52,7 @@ function StudentAvgLookup() {
     setError(null);
 
     try {
-      await axios.post(`${API_ENDPOINT}/api/report/students/${studentId}/email-average-grade`);
+      await request.post(`${API.ADMIN.EMAIL_STUDENT_AVG(studentId)}`);
       setEmailSuccess(`Email Successfully send to Student ${studentId}`);
     } catch(e) {
       const errorData = e.response?.data;

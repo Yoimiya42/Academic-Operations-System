@@ -28,7 +28,6 @@ import uk.ac.ucl.comp0010.service.GradeService;
  */
 
 @RestController
-@RequestMapping("/grades")
 @Validated
 public class GradeController {
 
@@ -44,7 +43,7 @@ public class GradeController {
    * @param gradeRequestDto grade creation request
    * @return                201 with created grade wrapped in Result
    */
-  @PostMapping
+  @PostMapping("/admin/grades")
   public ResponseEntity<Result<GradeResponseDto>> createGrade(
       @Valid @RequestBody GradeRequestDto gradeRequestDto) {
     GradeResponseDto gradeResponseDto = gradeService.createGrade(gradeRequestDto);
@@ -59,7 +58,7 @@ public class GradeController {
    * @param gradeId grade identifier
    * @return        200 with grade data wrapped in Result
    */
-  @GetMapping("/{gradeId}")
+  @GetMapping("/admin/grades/{gradeId}")
   public ResponseEntity<Result<GradeResponseDto>> readGrade(
       @PathVariable Long gradeId) {
     GradeResponseDto gradeResponseDto = gradeService.readGrade(gradeId);
@@ -76,7 +75,7 @@ public class GradeController {
    * @param gradeRequestDto   grade update request
    * @return                  200 with updated grade wrapped in Result
    */
-  @PutMapping("/{gradeId}")
+  @PutMapping("/admin/grades/{gradeId}")
   public ResponseEntity<Result<GradeResponseDto>> updateGrade(
       @PathVariable Long gradeId,
       @Valid @RequestBody GradeRequestDto gradeRequestDto) {
@@ -93,7 +92,7 @@ public class GradeController {
    * @param gradeId grade identifier
    * @return        204 with empty data payload
    */
-  @DeleteMapping("/{gradeId}")
+  @DeleteMapping("/admin/grades/{gradeId}")
   public ResponseEntity<Result<GradeResponseDto>> deleteGrade(
       @PathVariable Long gradeId) {
     gradeService.deleteGrade(gradeId);
@@ -109,7 +108,7 @@ public class GradeController {
    * @param moduleCode optional moduleCode filter
    * @return          list of grades wrapped in Result
    */
-  @GetMapping
+  @GetMapping("/admin/grades")
   public ResponseEntity<Result<List<GradeResponseDto>>> listGrades(
       @RequestParam(required = false) Long studentId,
       @RequestParam(required = false) String moduleCode) {
@@ -137,7 +136,7 @@ public class GradeController {
    * @return a {@link ResponseEntity} containing a list of {@link GradeResponseDto} objects
    *     and an HTTP 200 OK status.
    */
-  @GetMapping("/my-grades")
+  @GetMapping("/student/me/grades")
   public ResponseEntity<List<GradeResponseDto>> getMyGrades(Principal principal) {
     List<GradeResponseDto> grades = gradeService.listGradesByUsername(principal.getName());
     return ResponseEntity.ok(grades);

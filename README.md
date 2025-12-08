@@ -49,7 +49,10 @@ data of students, modules, registration and grades.
 - Computes and gives metadata like average grade on modules.
 Additionally, you can... 
 - Login as teachers/administrators to acquire different access
-- Batch process grades (on adding new grades) by uploading excel (template provided to download)
+- Batch-By-excel:
+  Add multiple grades by uploading an excel,
+  provides a template excel in a friendly format for user to download.
+  It is exclusively used by admin
 - REALLY send email to students, notifying them about their grades and average grade.
  
 ---

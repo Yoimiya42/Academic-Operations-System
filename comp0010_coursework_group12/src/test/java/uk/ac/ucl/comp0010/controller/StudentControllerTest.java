@@ -127,7 +127,7 @@ public class StudentControllerTest {
     badStudent.put("id", 2L);
     badStudent.put("firstName", "No");
     badStudent.put("lastName", "User");
-    badStudent.put("username", null); // Username is null
+    badStudent.put("userName", null);
     badStudent.put("email", "nouser@test.com");
 
     String studentJson = objectMapper.writeValueAsString(badStudent);
@@ -155,6 +155,42 @@ public class StudentControllerTest {
             .content(studentJson))
         .andExpect(status().isBadRequest()) // 400
         .andExpect(content().string(containsString("Student ID 1 already exists.")));
+  }
+
+  @Test
+  void testCreateStudent_FailsWhenUsernameIsEmpty() throws Exception {
+    Map<String, Object> badStudent = new HashMap<>();
+    badStudent.put("id", 3L);
+    badStudent.put("firstName", "Empty");
+    badStudent.put("lastName", "User");
+    badStudent.put("userName", "");
+    badStudent.put("email", "emptyuser@test.com");
+
+    String studentJson = objectMapper.writeValueAsString(badStudent);
+
+    mockMvc.perform(post("/students")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(studentJson))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().string(containsString("Username cannot be empty")));
+  }
+
+  @Test
+  void testCreateStudent_FailsWhenUsernameIsBlank() throws Exception {
+    Map<String, Object> badStudent = new HashMap<>();
+    badStudent.put("id", 4L);
+    badStudent.put("firstName", "Blank");
+    badStudent.put("lastName", "User");
+    badStudent.put("userName", "   ");
+    badStudent.put("email", "blankuser@test.com");
+
+    String studentJson = objectMapper.writeValueAsString(badStudent);
+
+    mockMvc.perform(post("/students")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(studentJson))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().string(containsString("Username cannot be empty")));
   }
 
 }

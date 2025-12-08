@@ -200,4 +200,26 @@ class GradeControllerTest {
     verify(gradeService).listAllGrades();
   }
 
+  @Test
+  @DisplayName("GET/grades/my-grades - list by username (Principal)")
+  void testGetMyGrades() throws Exception {
+    String username = "Yoimiya";
+
+    java.security.Principal mockPrincipal = org.mockito.Mockito.mock(java.security.Principal.class);
+    when(mockPrincipal.getName()).thenReturn(username);
+
+    when(gradeService.listGradesByUsername(username))
+        .thenReturn(List.of(gradeResponseDto));
+
+    mockMvc.perform(get("/grades/my-grades")
+            .principal(mockPrincipal))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].gradeId").value(10L))
+        .andExpect(jsonPath("$[0].score").value(99))
+        .andExpect(jsonPath("$[0].moduleCode").value("COMP0010"))
+        .andExpect(jsonPath("$[0].studentName").value("Fangming Luan"));
+
+    verify(gradeService, times(1)).listGradesByUsername(username);
+  }
+
 }

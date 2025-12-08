@@ -52,7 +52,7 @@ function StudentAvgLookup() {
     setError(null);
 
     try {
-      await request.post(`${API.ADMIN.REPORT_STUDENT_EMAIL(studentId)}`);
+      await request.post(`${API.ADMIN.EMAIL_STUDENT_AVG(studentId)}`);
       setEmailSuccess(`Email Successfully send to Student ${studentId}`);
     } catch(e) {
       const errorData = e.response?.data;

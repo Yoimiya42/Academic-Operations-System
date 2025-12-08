@@ -143,9 +143,6 @@ function updateRequest() {
         <Button onClick={addRequest} variant="contained" color="primary">
           Add New Student
         </Button>
-        <Button onClick={updateRequest} variant="contained" color="secondary">
-          Update Existing Student
-        </Button>
       </Stack>
       <br />
       <br />
